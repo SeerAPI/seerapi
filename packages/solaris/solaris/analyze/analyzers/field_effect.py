@@ -7,7 +7,7 @@ from solaris.analyze.typing_ import AnalyzeResult
 from solaris.analyze.utils import CategoryMap
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.effect_buff import EffectBuffItem
+    from seer_config_parser.parsers.effect_buff import EffectBuffItem
 
 
 class FieldEffectAnalyzer(BaseDataSourceAnalyzer):

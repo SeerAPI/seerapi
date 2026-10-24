@@ -19,7 +19,7 @@ from ..typing_ import AnalyzeResult
 from ..utils import CategoryMap, create_category_map
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.mintmark import MintmarkConfig, MintMarkItem
+    from seer_config_parser.parsers.mintmark import MintmarkConfig, MintMarkItem
 
 
 def _create_attr_values(data: 'MintMarkItem') -> dict[str, Any]:

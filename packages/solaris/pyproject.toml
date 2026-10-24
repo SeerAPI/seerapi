@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "seerapi-solaris"
 version = "106.11.0"
-description = "支持Unity端解析的赛尔号客户端数据解析/整理工具"
+description = "赛尔号客户端数据分析与整理工具"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 readme = "README.md"
 keywords = ["seerapi"]
@@ -46,6 +46,7 @@ module-name = "solaris"
 
 [tool.uv.sources]
 seerapi-models = { workspace = true }
+seer-config-parser = { workspace = true }
 
 [tool.ruff]
 extend = "../../pyproject.toml"
@@ -57,4 +58,4 @@ indent-style = "space"
 extend-ignore = ["W191", "E101"]
 
 [dependency-groups]
-dev = ["ruff>=0.13.0", "pytest>=9.0.1"]
+dev = ["ruff>=0.13.0", "pytest>=9.0.1", "seer-config-parser>=2026.10.21"]

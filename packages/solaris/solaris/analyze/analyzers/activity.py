@@ -7,7 +7,7 @@ from solaris.utils import parse_unity_datetime
 from ..base import AnalyzeResult, BaseDataSourceAnalyzer, DataImportConfig
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.activity_center import ActivityCenterInfo
+    from seer_config_parser.parsers.activity_center import ActivityCenterInfo
 
 
 class ActivityAnalyzer(BaseDataSourceAnalyzer):

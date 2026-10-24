@@ -9,7 +9,7 @@ from solaris.analyze.typing_ import AnalyzeResult
 from solaris.utils import CN_TZ, parse_unity_datetime
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.pvp_cost_mode_cost import PvpCostModeCostConfig
+    from seer_config_parser.parsers.pvp_cost_mode_cost import PvpCostModeCostConfig
 
 
 def parse_start_time(time_str: str) -> datetime:

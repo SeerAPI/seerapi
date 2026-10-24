@@ -16,7 +16,7 @@ from solaris.analyze.typing_ import AnalyzeResult
 from solaris.analyze.utils import CategoryMap
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.gems import GemItem as UnityGemItem
+    from seer_config_parser.parsers.gems import GemItem as UnityGemItem
 
 
 def _get_generation_id_from_category(category_id: int) -> int:

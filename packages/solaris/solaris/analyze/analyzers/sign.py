@@ -5,7 +5,7 @@ from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.sign_icon_fight import ItemItem
+    from seer_config_parser.parsers.sign_icon_fight import ItemItem
 
 
 class _SubitemDraft(TypedDict, total=False):

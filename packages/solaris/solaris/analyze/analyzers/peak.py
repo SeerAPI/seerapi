@@ -4,11 +4,12 @@ from typing import TYPE_CHECKING
 from seerapi_models.peak import PeakSeason
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.typing_ import AnalyzeResult
-from solaris.parse.parsers.activity_time_update_config import ActivityTimeUpdateInfo
 from solaris.utils import parse_unity_datetime
 
 if TYPE_CHECKING:
-    pass
+    from seer_config_parser.parsers.activity_time_update_config import (
+        ActivityTimeUpdateInfo,
+    )
 
 
 class PeakSeasonAnalyzer(BaseDataSourceAnalyzer):

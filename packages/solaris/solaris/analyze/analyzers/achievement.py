@@ -16,7 +16,7 @@ from solaris.analyze.typing_ import AnalyzeResult, CsvTable
 from solaris.analyze.utils import CategoryMap, create_category_map
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.achievements import AchievementsConfig
+    from seer_config_parser.parsers.achievements import AchievementsConfig
 
 
 def _from_desc_analyze_attr_bonus(desc: str) -> SixAttributes | None:

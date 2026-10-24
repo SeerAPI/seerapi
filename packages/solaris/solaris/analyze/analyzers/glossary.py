@@ -7,7 +7,7 @@ from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.effect_des import EffectDesConfig
+    from seer_config_parser.parsers.effect_des import EffectDesConfig
 
 
 class GlossaryAnalyzer(BaseDataSourceAnalyzer):

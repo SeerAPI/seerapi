@@ -20,12 +20,12 @@ from solaris.analyze.utils import create_category_map
 from solaris.utils import split_string_arg
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.equip import EquipItem as UnityEquipItem
-    from solaris.parse.parsers.items_optimize import (
+    from seer_config_parser.parsers.equip import EquipItem as UnityEquipItem
+    from seer_config_parser.parsers.items_optimize import (
         Item1,
         Item13,
     )
-    from solaris.parse.parsers.suit import SuitConfig
+    from seer_config_parser.parsers.suit import SuitConfig
 
 
 class ClothPosition(TypedDict):

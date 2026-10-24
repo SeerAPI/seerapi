@@ -10,11 +10,14 @@ from solaris.typing import JSONObject
 from solaris.utils import get_nested_value
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.items_optimize.base_item import BaseItemData, DataRoot
-    from solaris.parse.parsers.items_optimize.items_optimize_cat import (
+    from seer_config_parser.parsers.items_optimize.base_item import (
+        BaseItemData,
+        DataRoot,
+    )
+    from seer_config_parser.parsers.items_optimize.items_optimize_cat import (
         ItemsOptimizeCatConfig,
     )
-    from solaris.parse.parsers.items_tip import ItemTipItem
+    from seer_config_parser.parsers.items_tip import ItemTipItem
 
 
 _ItemConfigType: TypeAlias = 'DataRoot[BaseItemData]'

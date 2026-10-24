@@ -3,8 +3,13 @@ from pathlib import Path
 
 import click
 
-from solaris.parse import filter_parser_classes, import_parser_classes, run_all_parser
-from solaris.parse.base import BaseParser
+from seer_config_parser import (
+    __package_name__,
+    filter_parser_classes,
+    import_parser_classes,
+    run_all_parser,
+)
+from seer_config_parser.base import BaseParser
 
 
 def format_parsers(parser_classes: Sequence[type[BaseParser]]) -> str:
@@ -40,7 +45,17 @@ def format_parsers(parser_classes: Sequence[type[BaseParser]]) -> str:
     return string
 
 
-@click.command()
+@click.command(
+    name='seer-config-parser',
+    context_settings={'help_option_names': ['-h', '--help']},
+)
+@click.version_option(
+    None,
+    '-V',
+    '--version',
+    package_name=__package_name__,
+    prog_name='seer-config-parser',
+)
 @click.option(
     '--source-dir',
     type=click.Path(
@@ -65,7 +80,7 @@ def format_parsers(parser_classes: Sequence[type[BaseParser]]) -> str:
     '--package-name',
     type=str,
     multiple=True,
-    default=('solaris.parse.parsers',),
+    default=('seer_config_parser.parsers',),
     show_default=True,
     help='解析器所在的包名',
 )
@@ -78,7 +93,7 @@ def format_parsers(parser_classes: Sequence[type[BaseParser]]) -> str:
     multiple=True,
     help='指定要运行的解析器源文件名（可指定多个），如 -p monsters.bytes -p moves',
 )
-def parse(
+def main(
     source_dir: Path,
     output_dir: Path,
     package_name: tuple[str, ...],
@@ -87,7 +102,7 @@ def parse(
 ) -> None:
     """批量解析赛尔号 Unity 端二进制数据"""
 
-    # 同 analyze：重复的包会让同一个 parser 被导入并执行多次
+    # 重复的包会让同一个 parser 被导入并执行多次
     parser_classes = []
     seen_parsers: set[type[BaseParser]] = set()
     for name in package_name:

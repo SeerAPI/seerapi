@@ -9,9 +9,9 @@ from solaris.analyze.typing_ import AnalyzeResult
 from solaris.utils import CN_TZ
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.pvp_ban import PvpBanConfig
-    from solaris.parse.parsers.pvp_ban_expert import PvpBanExpertConfig
-    from solaris.parse.parsers.pvp_vote import PvpVoteConfig, PvpVoteInfo
+    from seer_config_parser.parsers.pvp_ban import PvpBanConfig
+    from seer_config_parser.parsers.pvp_ban_expert import PvpBanExpertConfig
+    from seer_config_parser.parsers.pvp_vote import PvpVoteConfig, PvpVoteInfo
 
 
 def parse_pool_start_time(time_str: str) -> datetime:

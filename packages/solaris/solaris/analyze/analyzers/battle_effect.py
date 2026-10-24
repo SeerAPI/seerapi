@@ -13,8 +13,8 @@ from ..typing_ import AnalyzeResult
 from ..utils import create_category_map
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.battle_effects import SubEffectItem
-    from solaris.parse.parsers.effect_des import EffectDesItem
+    from seer_config_parser.parsers.battle_effects import SubEffectItem
+    from seer_config_parser.parsers.effect_des import EffectDesItem
 
 
 class BattleEffectPatchTable(TypedDict):

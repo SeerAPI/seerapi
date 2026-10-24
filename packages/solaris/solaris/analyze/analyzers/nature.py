@@ -6,7 +6,7 @@ from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.nature import NatureConfig
+    from seer_config_parser.parsers.nature import NatureConfig
 
 
 def _convert_percent(value: float) -> float:

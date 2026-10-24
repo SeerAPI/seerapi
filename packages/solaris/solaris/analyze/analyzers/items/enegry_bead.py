@@ -10,8 +10,8 @@ from solaris.utils import split_string_arg
 from ._general import BaseItemAnalyzer
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.items_optimize import Item3
-    from solaris.parse.parsers.new_se import NewSeItem as UnityNewSeItem
+    from seer_config_parser.parsers.items_optimize import Item3
+    from seer_config_parser.parsers.new_se import NewSeItem as UnityNewSeItem
 
 
 def _convert_beads_arg(args: list[int], primary: bool = False) -> SixAttributes:

@@ -27,9 +27,6 @@ def import_all_classes(package_name: str, base_class: type[T]) -> list[type[T]]:
 
     Example:
             ```python
-            # 查找所有解析器类
-            parsers = import_all_classes('solaris.parse.parsers', BaseParser)
-
             # 查找所有分析器类（包）
             analyzers = import_all_classes('solaris.analyze', BaseAnalyzer)
 

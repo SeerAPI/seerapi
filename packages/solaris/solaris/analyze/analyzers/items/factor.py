@@ -16,7 +16,7 @@ from solaris.analyze.typing_ import AnalyzeResult
 from ._general import ItemAnalyzer
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.fragment import FragmentConfig
+    from seer_config_parser.parsers.fragment import FragmentConfig
 
 
 class FactorAnalyzer(BaseDataSourcePostAnalyzer):

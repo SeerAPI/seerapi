@@ -7,7 +7,7 @@ from solaris.analyze.typing_ import AnalyzeResult
 from solaris.analyze.utils import CategoryMap
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.buff import BuffInfo
+    from seer_config_parser.parsers.buff import BuffInfo
 
 
 class BuffAnalyzer(BaseDataSourceAnalyzer):

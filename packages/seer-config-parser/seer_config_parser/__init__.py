@@ -1,11 +1,18 @@
 from collections.abc import Sequence
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 import warnings
 
-from solaris.parse.base import BaseParser
-from solaris.utils import change_workdir, import_all_classes
+from seer_config_parser._utils import change_workdir, import_all_classes
+from seer_config_parser.base import BaseParser
 
-PARSER_DEFAULT_PACKAGE_NAME = 'solaris.parse.parsers'
+__package_name__ = 'seer-config-parser'
+try:
+    __version__ = version(__package_name__)
+except PackageNotFoundError:
+    __version__ = None
+
+PARSER_DEFAULT_PACKAGE_NAME = 'seer_config_parser.parsers'
 
 
 def _format_parser_error(parser_cls: type[BaseParser], exc: Exception) -> str:
@@ -61,7 +68,7 @@ def import_parser_classes(
     """导入包下的所有解析器类
 
     Args:
-            package_name: 包名，默认为 "solaris.parse.parsers"
+            package_name: 包名，默认为 "seer_config_parser.parsers"
 
     Returns:
             解析器类列表
@@ -154,6 +161,7 @@ def run_all_parser(
                 _format_parser_error(parser_cls, e) for parser_cls, e in exceptions
             )
         )
+    output_dir.mkdir(parents=True, exist_ok=True)
     with change_workdir(output_dir):
         for parser_cls, data in parsed_data.items():
             parser = parser_cls()

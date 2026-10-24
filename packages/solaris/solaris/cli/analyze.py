@@ -43,7 +43,14 @@ def create_settings(
     return settings
 
 
-@click.group()
+@click.group(
+    name='solaris',
+    invoke_without_command=True,
+    context_settings={'help_option_names': ['-h', '--help']},
+)
+@click.version_option(
+    None, '-V', '--version', package_name=solaris.__package_name__, prog_name='solaris'
+)
 @click.option(
     '-w',
     '--source-dir',
@@ -74,6 +81,10 @@ def analyze(
     package_name: tuple[str, ...],
 ) -> None:
     """分析赛尔号客户端数据并生成API数据或文档。"""
+
+    if ctx.invoked_subcommand is None and not list_analyzers:
+        click.echo(ctx.get_help())
+        return
 
     ctx.ensure_object(dict)
     # 不同的包可能导出同一个分析器类（例如同时指定父包与其子包），

@@ -24,7 +24,7 @@ from solaris.utils import split_string_arg
 from .achievement import AchievementAnalyzer, _achievement_id_generator
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.new_super_design import (
+    from seer_config_parser.parsers.new_super_design import (
         EasyBattle,
         NewSuperDesignConfig,
         NormalBattle,

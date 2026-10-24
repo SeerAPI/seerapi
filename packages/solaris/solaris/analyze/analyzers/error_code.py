@@ -6,7 +6,7 @@ from ..base import BaseDataSourceAnalyzer, DataImportConfig
 from ..typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.language import LanguageConfig
+    from seer_config_parser.parsers.language import LanguageConfig
 
 
 def _extract_key(key: str) -> str:

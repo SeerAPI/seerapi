@@ -13,7 +13,7 @@ from ..base import BaseDataSourceAnalyzer, DataImportConfig
 from ..typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.profilephoto import ProfilephotoConfig
+    from seer_config_parser.parsers.profilephoto import ProfilephotoConfig
 
 
 class DecorationAnalyzer(BaseDataSourceAnalyzer):

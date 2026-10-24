@@ -5,19 +5,19 @@ from typing import TYPE_CHECKING
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.autocard_content import (
+    from seer_config_parser.parsers.autocard_content import (
         AutocardContentConfig,
         AutocardContentInfo,
     )
-    from solaris.parse.parsers.autocard_nature import (
+    from seer_config_parser.parsers.autocard_nature import (
         AutocardNatureConfig,
         AutocardNatureInfo,
     )
-    from solaris.parse.parsers.autocard_role import (
+    from seer_config_parser.parsers.autocard_role import (
         AutocardRoleConfig,
         AutocardRoleInfo,
     )
-    from solaris.parse.parsers.autocard_season_effect import (
+    from seer_config_parser.parsers.autocard_season_effect import (
         AutocardSeasonEffectConfig,
         AutocardSeasonEffectInfo,
     )

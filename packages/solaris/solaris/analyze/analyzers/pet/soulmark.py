@@ -6,12 +6,12 @@ from solaris.analyze.analyzers.pet._general import BasePetAnalyzer
 from solaris.analyze.base import DataImportConfig
 from solaris.analyze.typing_ import AnalyzeResult
 from solaris.analyze.utils import CategoryMap, create_category_map
-from solaris.parse.parsers.effect_icon import EffectIconItem
 from solaris.utils import split_string_arg
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.effect_tag import EffectTagItem
-    from solaris.parse.parsers.pet_effect_icon import PetEffectIconInfo
+    from seer_config_parser.parsers.effect_icon import EffectIconItem
+    from seer_config_parser.parsers.effect_tag import EffectTagItem
+    from seer_config_parser.parsers.pet_effect_icon import PetEffectIconInfo
 
 
 def _generate_soulmark_alias(effect: EidEffectInUse) -> str | None:

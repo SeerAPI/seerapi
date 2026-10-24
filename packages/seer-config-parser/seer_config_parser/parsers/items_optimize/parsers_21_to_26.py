@@ -1,4 +1,4 @@
-from solaris.parse.bytes_reader import BytesReader
+from seer_config_parser.bytes_reader import BytesReader
 
 from .base_item import BaseItemData, BaseItemParser, ExtendedItemData
 

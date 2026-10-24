@@ -13,23 +13,26 @@ from solaris.analyze.base import (
 from solaris.analyze.utils import merge_dict_item
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.awakendetail import TaskItem as AwakenDetailTaskItem
-    from solaris.parse.parsers.effect_icon import EffectIconItem
-    from solaris.parse.parsers.monsters import MonsterItem
-    from solaris.parse.parsers.pet_skin import PetSkinConfig, _SkinItem
-    from solaris.parse.parsers.pet_skin_rewardtype import (
+    from seer_config_parser.parsers.awakendetail import TaskItem as AwakenDetailTaskItem
+    from seer_config_parser.parsers.effect_icon import EffectIconItem
+    from seer_config_parser.parsers.monsters import MonsterItem
+    from seer_config_parser.parsers.pet_skin import PetSkinConfig, _SkinItem
+    from seer_config_parser.parsers.pet_skin_rewardtype import (
         PetSkinRewardtypeConfig,
         PetSkinRewardtypeInfo,
     )
-    from solaris.parse.parsers.petbook import ArchivesStoryConfig, ArchivesStoryInfo
-    from solaris.parse.parsers.skin_shop import SkinShopItem
-    from solaris.parse.parsers.skin_store import (
+    from seer_config_parser.parsers.petbook import (
+        ArchivesStoryConfig,
+        ArchivesStoryInfo,
+    )
+    from seer_config_parser.parsers.skin_shop import SkinShopItem
+    from seer_config_parser.parsers.skin_store import (
         SkinStoreGachaConfig,
         SkinStoreGachaItem,
         SkinStorePoolConfig,
         SkinStorePoolItem,
     )
-    from solaris.parse.parsers.sp_hide_moves import SpHideMovesConfig, SpMovesItem
+    from seer_config_parser.parsers.sp_hide_moves import SpHideMovesConfig, SpMovesItem
 
 
 general_import_config = DataImportConfig(

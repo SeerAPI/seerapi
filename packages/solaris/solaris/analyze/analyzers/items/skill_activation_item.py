@@ -8,7 +8,7 @@ from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.sp_hide_moves import SpMovesItem
+    from seer_config_parser.parsers.sp_hide_moves import SpMovesItem
 
 
 class SkillActivationItemAnalyzer(BaseDataSourceAnalyzer):

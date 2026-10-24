@@ -11,8 +11,8 @@ from solaris.analyze.typing_ import AnalyzeResult
 from solaris.utils import split_string_arg
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.skilltype import SkillType
-    from solaris.parse.parsers.types_relation import TypesRelationConfig
+    from seer_config_parser.parsers.skilltype import SkillType
+    from seer_config_parser.parsers.types_relation import TypesRelationConfig
 
 
 class ElementTypeAnalyzer(BaseDataSourceAnalyzer):

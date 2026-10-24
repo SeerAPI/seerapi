@@ -12,7 +12,7 @@ from ..skill import BaseSkillEffectAnalyzer
 from ._general import BaseItemAnalyzer
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.items_optimize import Item11
+    from seer_config_parser.parsers.items_optimize import Item11
 
 
 if TYPE_CHECKING:

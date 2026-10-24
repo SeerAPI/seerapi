@@ -33,9 +33,9 @@ from .effect_handlers import (
 )
 
 if TYPE_CHECKING:
-    from solaris.parse.parsers.effect_info import EffectInfoItem, ParamTypeItem
-    from solaris.parse.parsers.moves import UnityMoveItem
-    from solaris.parse.parsers.skill_effect import SkillEffectItem
+    from seer_config_parser.parsers.effect_info import EffectInfoItem, ParamTypeItem
+    from seer_config_parser.parsers.moves import UnityMoveItem
+    from seer_config_parser.parsers.skill_effect import SkillEffectItem
 
 
 _formatter = Formatter()
