@@ -1,11 +1,9 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
@@ -27,15 +25,11 @@ class SkillStoneEffectLink(SQLModel, table=True):
     )
 
 
-class SkillStoneEffectBase(BaseResModelWithOptionalId):
+class SkillStoneEffectBase(SQLModel):
     inner_id: int = Field(
         description='技能石效果的内部ID，当技能石为完美技能石时，会使用此ID表示效果'
     )
     prob: float = Field(description='技能石效果激活概率，0到1之间')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'skill_stone_effect'
 
 
 class SkillStoneEffect(SkillStoneEffectBase):
@@ -43,6 +37,9 @@ class SkillStoneEffect(SkillStoneEffectBase):
 
 
 class SkillStoneEffectORM(SkillStoneEffectBase, table=True):
+    __tablename__: ClassVar[str] = 'skill_stone_effect'  # pyright: ignore
+
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
     effect: list['SkillEffectInUseORM'] = Relationship(
         back_populates='skill_stone_effect',
         link_model=SkillStoneEffectLink,
@@ -76,7 +73,6 @@ class SkillStone(SkillStoneBase, ConvertToORM['SkillStoneORM']):
     def to_orm(self) -> 'SkillStoneORM':
         effect_orms = [
             SkillStoneEffectORM(
-                id=effect.id,
                 inner_id=effect.inner_id,
                 prob=effect.prob,
                 skill_stone_id=self.id,
@@ -113,7 +109,7 @@ class SkillStoneORM(SkillStoneBase, table=True):
     )
 
 
-class SkillStoneCategoryBase(BaseCategoryModel):
+class SkillStoneCategoryBase(BaseResModel):
     name: str = Field(description='技能石分类名称')
 
     @classmethod

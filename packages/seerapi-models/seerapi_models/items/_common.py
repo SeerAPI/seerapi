@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseCategoryModel, BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel, ConvertToORM
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -69,7 +69,7 @@ class ItemORM(ItemBase, table=True):
     )
 
 
-class ItemCategoryBase(BaseCategoryModel):
+class ItemCategoryBase(BaseResModel):
     name: str = Field(description='物品分类名称')
     max: int = Field(description='物品最大数量')
 

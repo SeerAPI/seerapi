@@ -1,12 +1,9 @@
-from typing import TYPE_CHECKING, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Optional, cast
 
-from pydantic import BaseModel
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
@@ -14,6 +11,23 @@ from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBa
 if TYPE_CHECKING:
     from .pet import Pet, PetORM
     from .skill import Skill, SkillORM
+
+
+class MintmarkType(BaseResModel):
+    """刻印 API 中内嵌的类型信息。"""
+
+    id: int = Field(
+        primary_key=True, description='刻印类型编号：0=能力，1=技能，3=全能'
+    )
+    name: str = Field(description='刻印类型名称')
+    description: str = Field(description='刻印类型说明')
+
+    @classmethod
+    def resource_name(cls) -> str:
+        return 'mintmark_type'
+
+
+class MintmarkTypeORM(MintmarkType, table=True): ...
 
 
 class SkillMintmarkLink(SQLModel, table=True):
@@ -24,36 +38,51 @@ class SkillMintmarkLink(SQLModel, table=True):
 
 
 class MintmarkMaxAttrORM(SixAttributesORMBase, table=True):
-    ability_mintmark: list['AbilityPartORM'] = Relationship(
-        back_populates='max_attr_value',
-    )
-    universal_mintmark: list['UniversalPartORM'] = Relationship(
-        back_populates='max_attr_value',
-    )
+    __tablename__: ClassVar[str] = 'mintmark_max_attr'  # pyright: ignore
 
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'mintmark_max_attr'
+    mintmark_id: int = Field(primary_key=True, foreign_key='mintmark.id')
+
+    # 两类 part 互斥，共用刻印 ID；最大属性不能同时外键关联两张 part 表。
+    ability_mintmark: Optional['AbilityPartORM'] = Relationship(
+        back_populates='max_attr_value',
+        sa_relationship_kwargs={
+            'primaryjoin': 'AbilityPartORM.mintmark_id == foreign(MintmarkMaxAttrORM.mintmark_id)',
+            'uselist': False,
+            'overlaps': 'max_attr_value,universal_mintmark',
+        },
+    )
+    universal_mintmark: Optional['UniversalPartORM'] = Relationship(
+        back_populates='max_attr_value',
+        sa_relationship_kwargs={
+            'primaryjoin': 'UniversalPartORM.mintmark_id == foreign(MintmarkMaxAttrORM.mintmark_id)',
+            'uselist': False,
+            'overlaps': 'ability_mintmark,max_attr_value',
+        },
+    )
 
 
 class MintmarkBaseAttrORM(SixAttributesORMBase, table=True):
-    universal_mintmark: list['UniversalPartORM'] = Relationship(
-        back_populates='base_attr_value',
-    )
+    __tablename__: ClassVar[str] = 'mintmark_base_attr'  # pyright: ignore
 
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'mintmark_base_attr'
+    mintmark_id: int = Field(
+        primary_key=True, foreign_key='universal_mintmark_part.mintmark_id'
+    )
+    universal_mintmark: 'UniversalPartORM' = Relationship(
+        back_populates='base_attr_value',
+        sa_relationship_kwargs={'uselist': False},
+    )
 
 
 class MintmarkExtraAttrORM(SixAttributesORMBase, table=True):
-    universal_mintmark: list['UniversalPartORM'] = Relationship(
-        back_populates='extra_attr_value',
-    )
+    __tablename__: ClassVar[str] = 'mintmark_extra_attr'  # pyright: ignore
 
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'mintmark_extra_attr'
+    mintmark_id: int = Field(
+        primary_key=True, foreign_key='universal_mintmark_part.mintmark_id'
+    )
+    universal_mintmark: 'UniversalPartORM' = Relationship(
+        back_populates='extra_attr_value',
+        sa_relationship_kwargs={'uselist': False},
+    )
 
 
 class PetMintmarkLink(SQLModel, table=True):
@@ -63,7 +92,7 @@ class PetMintmarkLink(SQLModel, table=True):
     )
 
 
-class SkillMintmarkEffect(BaseModel):
+class SkillMintmarkEffect(SQLModel):
     effect: int = Field(description='增幅效果ID')
     arg: int | None = Field(description='增幅效果参数')
 
@@ -71,11 +100,11 @@ class SkillMintmarkEffect(BaseModel):
 class MintmarkBase(BaseResModel):
     name: str = Field(description='名称')
     desc: str = Field(description='刻印描述')
+    rarity: int = Field(description='刻印的稀有度')
 
 
 class MintmarkResRefs(SQLModel):
-    type: ResourceRef['MintmarkTypeCategory'] = Field(description='刻印类型')
-    rarity: ResourceRef['MintmarkRarityCategory'] = Field(description='刻印稀有度')
+    type: MintmarkType = Field(description='刻印类型')
     pet: list[ResourceRef['Pet']] | None = Field(
         default=None, description='表示该刻印仅能安装在这些精灵上，null表示无精灵限制'
     )
@@ -129,8 +158,10 @@ class UniversalMintmark(MintmarkBase, MintmarkResRefs):
         return 'universal_mintmark'
 
 
-class AbilityPartORM(BaseResModelWithOptionalId, table=True):
-    mintmark_id: int = Field(foreign_key='mintmark.id')
+class AbilityPartORM(SQLModel, table=True):
+    __tablename__: ClassVar[str] = 'ability_mintmark_part'  # pyright: ignore
+
+    mintmark_id: int = Field(primary_key=True, foreign_key='mintmark.id')
     mintmark: 'MintmarkORM' = Relationship(
         back_populates='ability_part',
         sa_relationship_kwargs={
@@ -139,18 +170,18 @@ class AbilityPartORM(BaseResModelWithOptionalId, table=True):
     )
     max_attr_value: 'MintmarkMaxAttrORM' = Relationship(
         back_populates='ability_mintmark',
+        sa_relationship_kwargs={
+            'primaryjoin': 'AbilityPartORM.mintmark_id == foreign(MintmarkMaxAttrORM.mintmark_id)',
+            'uselist': False,
+            'overlaps': 'max_attr_value,universal_mintmark',
+        },
     )
-    max_attr_value_id: int | None = Field(
-        default=None, foreign_key='mintmark_max_attr.id'
-    )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'ability_mintmark_part'
 
 
-class SkillPartORM(BaseResModelWithOptionalId, table=True):
-    mintmark_id: int = Field(foreign_key='mintmark.id')
+class SkillPartORM(SQLModel, table=True):
+    __tablename__: ClassVar[str] = 'skill_mintmark_part'  # pyright: ignore
+
+    mintmark_id: int = Field(primary_key=True, foreign_key='mintmark.id')
     mintmark: 'MintmarkORM' = Relationship(
         back_populates='skill_part',
         sa_relationship_kwargs={
@@ -160,13 +191,11 @@ class SkillPartORM(BaseResModelWithOptionalId, table=True):
     effect: int = Field(description='增幅效果ID')
     arg: int | None = Field(default=None, description='增幅效果参数')
 
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'skill_mintmark_part'
 
+class UniversalPartORM(SQLModel, table=True):
+    __tablename__: ClassVar[str] = 'universal_mintmark_part'  # pyright: ignore
 
-class UniversalPartORM(BaseResModelWithOptionalId, table=True):
-    mintmark_id: int = Field(foreign_key='mintmark.id')
+    mintmark_id: int = Field(primary_key=True, foreign_key='mintmark.id')
     mintmark: 'MintmarkORM' = Relationship(
         back_populates='universal_part',
         sa_relationship_kwargs={
@@ -180,21 +209,19 @@ class UniversalPartORM(BaseResModelWithOptionalId, table=True):
     )
     base_attr_value: 'MintmarkBaseAttrORM' = Relationship(
         back_populates='universal_mintmark',
-    )
-    base_attr_value_id: int | None = Field(
-        default=None, foreign_key='mintmark_base_attr.id'
+        sa_relationship_kwargs={'uselist': False},
     )
     max_attr_value: 'MintmarkMaxAttrORM' = Relationship(
         back_populates='universal_mintmark',
-    )
-    max_attr_value_id: int | None = Field(
-        default=None, foreign_key='mintmark_max_attr.id'
+        sa_relationship_kwargs={
+            'primaryjoin': 'UniversalPartORM.mintmark_id == foreign(MintmarkMaxAttrORM.mintmark_id)',
+            'uselist': False,
+            'overlaps': 'ability_mintmark,max_attr_value',
+        },
     )
     extra_attr_value: Optional['MintmarkExtraAttrORM'] = Relationship(
         back_populates='universal_mintmark',
-    )
-    extra_attr_value_id: int | None = Field(
-        default=None, foreign_key='mintmark_extra_attr.id'
+        sa_relationship_kwargs={'uselist': False},
     )
     is_hidden: bool = Field(
         default=False, description='是否为隐藏刻印，隐藏刻印不会在图鉴中显示'
@@ -209,10 +236,6 @@ class UniversalPartORM(BaseResModelWithOptionalId, table=True):
             'uselist': False,
         },
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'universal_mintmark_part'
 
 
 class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
@@ -232,6 +255,7 @@ class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
         default=None,
         description='刻印隐藏属性值，仅当该刻印为全能刻印并具有隐藏属性时有效',
     )
+
     skill: list[ResourceRef['Skill']] | None = Field(
         default=None, description='该刻印所绑定的技能列表，仅当该刻印为技能刻印时有效'
     )
@@ -257,7 +281,7 @@ class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
             'skill_part': None,
             'universal_part': None,
         }
-        type_id = self.type.id
+        type_id = self.type.id  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
         if type_id == 0:
             self = cast(AbilityMintmark, self)
             part_kwargs['ability_part'] = AbilityPartORM(
@@ -299,8 +323,8 @@ class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
             id=self.id,
             name=self.name,
             desc=self.desc,
-            type_id=type_id,
-            rarity_id=self.rarity.id,
+            type_id=type_id,  # pyright: ignore[reportCallIssue] 旧转换暂保留
+            rarity=self.rarity,
             **part_kwargs,
         )
 
@@ -313,20 +337,20 @@ class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
             'rarity': self.rarity,
             'type': self.type,
         }
-        if self.type.id == 0:
+        if self.type.id == 0:  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
             self = cast(AbilityMintmark, self)
             return AbilityMintmark(
                 **general_args,
                 max_attr_value=self.max_attr_value,
             )
-        elif self.type.id == 1:
+        elif self.type.id == 1:  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
             self = cast(SkillMintmark, self)
             return SkillMintmark(
                 **general_args,
                 effect=self.effect,
                 skill=self.skill or [],
             )
-        elif self.type.id == 3:
+        elif self.type.id == 3:  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
             self = cast(UniversalMintmark, self)
             return UniversalMintmark(
                 **general_args,
@@ -336,18 +360,13 @@ class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
                 extra_attr_value=self.extra_attr_value,
             )
 
-        raise ValueError(f'Invalid mintmark type: {self.type.id}')
+        raise ValueError(f'Invalid mintmark type: {self.type.id}')  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
 
 
 class MintmarkORM(MintmarkBase, table=True):
-    type_id: int = Field(foreign_key='mintmark_type.id')
-    type: 'MintmarkTypeCategoryORM' = Relationship(
-        back_populates='mintmark',
-    )
-    rarity_id: int = Field(foreign_key='mintmark_rarity.id')
-    rarity: 'MintmarkRarityCategoryORM' = Relationship(
-        back_populates='mintmark',
-    )
+    type_id: int = Field(foreign_key='mintmark_type.id', index=True)
+    type: MintmarkTypeORM = Relationship(sa_relationship_kwargs={'lazy': 'joined'})
+
     ability_part: Optional['AbilityPartORM'] = Relationship(
         back_populates='mintmark',
         sa_relationship_kwargs={
@@ -388,64 +407,7 @@ class MintmarkORM(MintmarkBase, table=True):
         return 'mintmark'
 
 
-class MintmarkRarityBase(BaseCategoryModel):
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'mintmark_rarity'
-
-
-class MintmarkRarityCategory(
-    MintmarkRarityBase, ConvertToORM['MintmarkRarityCategoryORM']
-):
-    mintmark: list[ResourceRef['Mintmark']] = Field(
-        default_factory=list, description='刻印列表'
-    )
-
-    @classmethod
-    def get_orm_model(cls) -> type['MintmarkRarityCategoryORM']:
-        return MintmarkRarityCategoryORM
-
-    def to_orm(self) -> 'MintmarkRarityCategoryORM':
-        return MintmarkRarityCategoryORM(id=self.id)
-
-
-class MintmarkRarityCategoryORM(MintmarkRarityBase, table=True):
-    mintmark: list['MintmarkORM'] = Relationship(
-        back_populates='rarity',
-    )
-
-
-class MintmarkTypeBase(BaseCategoryModel):
-    name: str = Field(description='名称')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'mintmark_type'
-
-
-class MintmarkTypeCategory(MintmarkTypeBase, ConvertToORM['MintmarkTypeCategoryORM']):
-    mintmark: list[ResourceRef['Mintmark']] = Field(
-        default_factory=list, description='刻印列表'
-    )
-
-    @classmethod
-    def get_orm_model(cls) -> type['MintmarkTypeCategoryORM']:
-        return MintmarkTypeCategoryORM
-
-    def to_orm(self) -> 'MintmarkTypeCategoryORM':
-        return MintmarkTypeCategoryORM(
-            id=self.id,
-            name=self.name,
-        )
-
-
-class MintmarkTypeCategoryORM(MintmarkTypeBase, table=True):
-    mintmark: list['MintmarkORM'] = Relationship(
-        back_populates='type',
-    )
-
-
-class MintmarkClassBase(BaseCategoryModel):
+class MintmarkClassBase(BaseResModel):
     name: str = Field(description='名称')
 
     @classmethod

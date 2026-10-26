@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseCategoryModel, BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel, ConvertToORM
 from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
@@ -95,7 +95,7 @@ class PetEffectORM(PetEffectBase, EffectSeDataORM, table=True):
     effect_group: 'PetEffectGroupORM' = Relationship(back_populates='effect')
 
 
-class PetEffectGroupBase(BaseCategoryModel):
+class PetEffectGroupBase(BaseResModel):
     name: str = Field(description='名称')
 
     @classmethod

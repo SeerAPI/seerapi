@@ -4,7 +4,6 @@ from pydantic import AliasChoices
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
     ConvertToORM,
 )
@@ -141,7 +140,7 @@ class SoulmarkORM(SoulmarkBase, table=True):
     )
 
 
-class SoulmarkTagBase(BaseCategoryModel):
+class SoulmarkTagBase(BaseResModel):
     name: str = Field(description='魂印标签名称')
 
     @classmethod

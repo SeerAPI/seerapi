@@ -1,8 +1,9 @@
+from typing import ClassVar
+
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 
@@ -56,11 +57,10 @@ class AutocardFieldORM(BaseAutocardField, table=True):
     buffs: list['AutocardFieldBuffORM'] = Relationship(back_populates='field')
 
 
-class AutocardFieldBuffORM(BaseResModelWithOptionalId, Buff, table=True):
+class AutocardFieldBuffORM(Buff, table=True):
+    __tablename__: ClassVar[str] = 'autocard_field_buff'  # pyright: ignore
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
+
     stage: int = Field(description='Buff所属的阶段')
     field_id: int = Field(description='圣域ID', foreign_key='autocard_field.id')
     field: 'AutocardFieldORM' = Relationship(back_populates='buffs')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'autocard_field_buff'

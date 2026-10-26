@@ -1,11 +1,10 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from pydantic import computed_field
 from sqlmodel import Boolean, Column, Computed, Field, Float, Relationship, SQLModel
 
 from seerapi_models.build_model import (
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 from seerapi_models.common import ResourceRef
@@ -16,17 +15,15 @@ if TYPE_CHECKING:
     from .skill import SkillORM
 
 
-class ElementTypeRelation(BaseResModelWithOptionalId):
+class ElementTypeRelation(SQLModel):
     target_type: ResourceRef['ElementType'] = Field(description='目标属性')
     multiple: float = Field(description='克制倍率')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'element_type_relation'
 
 
 class ElementTypeRelationORM(SQLModel, table=True):
     """单属性克制关系表。双属性克制倍率由公式计算得出。"""
+
+    __tablename__: ClassVar[str] = 'element_type_relation'  # pyright: ignore
 
     source_id: int = Field(
         foreign_key='element_type.id', description='攻击方属性', primary_key=True
@@ -48,10 +45,6 @@ class ElementTypeRelationORM(SQLModel, table=True):
             'primaryjoin': 'ElementTypeRelationORM.target_id == ElementTypeORM.id',
         },
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'element_type_relation'
 
 
 class ElementTypeBase(BaseResModel):

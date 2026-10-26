@@ -1,11 +1,9 @@
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
 from .build_model import (
-    BaseCategoryModel,
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 from .common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
@@ -32,17 +30,6 @@ class SkillFriendSkillEffectLink(SQLModel, table=True):
     skill_id: int | None = Field(default=None, foreign_key='skill.id', primary_key=True)
     effect_in_use_id: int | None = Field(
         default=None, foreign_key='skill_effect_in_use.id', primary_key=True
-    )
-
-
-class EffectParamLink(SQLModel, table=True):
-    """技能效果参数链接表"""
-
-    effect_id: int | None = Field(
-        default=None, foreign_key='skill_effect_type.id', primary_key=True
-    )
-    param_in_type_id: int | None = Field(
-        default=None, foreign_key='skill_effect_param_in_type.id', primary_key=True
     )
 
 
@@ -80,15 +67,12 @@ class SkillEffectParam(BaseResModel, ConvertToORM['SkillEffectParamORM']):
 class SkillEffectParamORM(SkillEffectParam, table=True):
     in_type: list['SkillEffectParamInTypeORM'] = Relationship(
         back_populates='param',
+        sa_relationship_kwargs={'passive_deletes': 'all'},
     )
 
 
-class SkillEffectParamInTypeBase(BaseResModelWithOptionalId):
+class SkillEffectParamInTypeBase(SQLModel):
     position: int = Field(description='参数位置')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'skill_effect_param_in_type'
 
 
 class SkillEffectParamInType(
@@ -96,24 +80,21 @@ class SkillEffectParamInType(
 ):
     param: ResourceRef[SkillEffectParam] = Field(description='参数类型引用')
 
-    @classmethod
-    def get_orm_model(cls) -> type['SkillEffectParamInTypeORM']:
-        return SkillEffectParamInTypeORM
-
-    def to_orm(self) -> 'SkillEffectParamInTypeORM':
-        return SkillEffectParamInTypeORM(
-            id=self.id,
-            param_id=self.param.id,
-            position=self.position,
-        )
-
 
 class SkillEffectParamInTypeORM(SkillEffectParamInTypeBase, table=True):
-    param_id: int = Field(foreign_key='skill_effect_param.id')
-    param: 'SkillEffectParamORM' = Relationship(back_populates='in_type')
-    effect: 'SkillEffectTypeORM' = Relationship(
-        back_populates='param', link_model=EffectParamLink
+    """一个技能效果在指定参数位置使用的参数类型。"""
+
+    __tablename__: ClassVar[str] = 'skill_effect_param_in_type'  # pyright: ignore
+
+    effect_id: int = Field(
+        primary_key=True, foreign_key='skill_effect_type.id', ondelete='CASCADE'
     )
+    position: int = Field(primary_key=True, description='参数位置')
+    param_id: int = Field(
+        foreign_key='skill_effect_param.id', index=True, ondelete='RESTRICT'
+    )
+    param: 'SkillEffectParamORM' = Relationship(back_populates='in_type')
+    effect: 'SkillEffectTypeORM' = Relationship(back_populates='param')
 
 
 class SkillEffectTypeBase(BaseResModel):
@@ -161,7 +142,12 @@ class SkillEffectType(SkillEffectTypeBase, ConvertToORM['SkillEffectTypeORM']):
 
 class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
     param: list['SkillEffectParamInTypeORM'] = Relationship(
-        back_populates='effect', link_model=EffectParamLink
+        back_populates='effect',
+        sa_relationship_kwargs={
+            'order_by': 'SkillEffectParamInTypeORM.position',
+            'cascade': 'all, delete-orphan',
+            'passive_deletes': True,
+        },
     )
     tag: list['SkillEffectTypeTagORM'] = Relationship(
         back_populates='effect', link_model=SkillEffectTypeTagLink
@@ -169,7 +155,9 @@ class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
     in_use: list['SkillEffectInUseORM'] = Relationship(back_populates='effect')
 
 
-class SkillCategoryBase(BaseCategoryModel):
+class SkillCategory(BaseResModel):
+    """技能 API 中内嵌的分类信息。"""
+
     name: str = Field(description='技能分类名称')
 
     @classmethod
@@ -177,27 +165,12 @@ class SkillCategoryBase(BaseCategoryModel):
         return 'skill_category'
 
 
-class SkillCategory(SkillCategoryBase, ConvertToORM['SkillCategoryORM']):
-    skill: list[ResourceRef['Skill']] = Field(
-        default_factory=list, description='使用该分类的技能列表'
-    )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillCategoryORM']:
-        return SkillCategoryORM
-
-    def to_orm(self) -> 'SkillCategoryORM':
-        return SkillCategoryORM(
-            id=self.id,
-            name=self.name,
-        )
+class SkillCategoryORM(SkillCategory, table=True): ...
 
 
-class SkillCategoryORM(SkillCategoryBase, table=True):
-    skill: list['SkillORM'] = Relationship(back_populates='category')
+class SkillHideEffect(BaseResModel):
+    """技能 API 中内嵌的隐藏效果。"""
 
-
-class SkillHideEffectBase(BaseCategoryModel):
     name: str = Field(description='技能隐藏效果名称')
     description: str = Field(description='技能隐藏效果描述')
 
@@ -206,28 +179,11 @@ class SkillHideEffectBase(BaseCategoryModel):
         return 'skill_hide_effect'
 
 
-class SkillHideEffect(SkillHideEffectBase, ConvertToORM['SkillHideEffectORM']):
-    skill: list[ResourceRef['Skill']] = Field(
-        default_factory=list, description='使用该隐藏效果的技能列表'
-    )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillHideEffectORM']:
-        return SkillHideEffectORM
-
-    def to_orm(self) -> 'SkillHideEffectORM':
-        return SkillHideEffectORM(
-            id=self.id,
-            name=self.name,
-            description=self.description,
-        )
+class SkillHideEffectORM(SkillHideEffect, table=True):
+    """随数据库发布的隐藏效果字典，不作为独立 API 资源输出。"""
 
 
-class SkillHideEffectORM(SkillHideEffectBase, table=True):
-    skill: list['SkillORM'] = Relationship(back_populates='hide_effect')
-
-
-class SkillEffectTypeTagBase(BaseCategoryModel):
+class SkillEffectTypeTagBase(BaseResModel):
     name: str = Field(description='标签名称')
 
     @classmethod
@@ -273,7 +229,11 @@ class SkillBase(BaseResModel):
 
 
 class Skill(SkillBase, ConvertToORM['SkillORM']):
-    category: ResourceRef[SkillCategory] = Field(description='技能分类')
+    hide_effect: SkillHideEffect | None = Field(
+        default=None,
+        description='技能隐藏效果，每个技能最多一个，null表示没有隐藏效果',
+    )
+    category: SkillCategory = Field(description='技能分类')
     type: ResourceRef['TypeCombination'] = Field(description='技能属性')
     learned_by_pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='可学习该技能的精灵列表'
@@ -284,9 +244,6 @@ class Skill(SkillBase, ConvertToORM['SkillORM']):
     friend_skill_effect: list[SkillEffectInUse] = Field(
         default_factory=list,
         description='旧版伙伴系统强化后的技能效果',
-    )
-    hide_effect: ResourceRef[SkillHideEffect] | None = Field(
-        default=None, description='技能隐藏效果'
     )
     advance: ResourceRef['PetAdvance'] | None = Field(
         default=None,
@@ -308,18 +265,25 @@ class Skill(SkillBase, ConvertToORM['SkillORM']):
             priority=self.priority,
             must_hit=self.must_hit,
             info=self.info,
-            category_id=self.category.id,
+            category_id=self.category.id,  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
             type_id=self.type.id,
-            hide_effect_id=self.hide_effect.id if self.hide_effect else None,
+            hide_effect_id=self.hide_effect.id if self.hide_effect else None,  # pyright: ignore[reportCallIssue, reportAttributeAccessIssue] 旧转换暂保留
             atk_num=self.atk_num,
             advance_id=self.advance.id if self.advance else None,
         )
 
 
 class SkillORM(SkillBase, table=True):
+    hide_effect_id: int | None = Field(
+        default=None, foreign_key='skill_hide_effect.id', index=True
+    )
+    hide_effect: Optional['SkillHideEffectORM'] = Relationship(
+        sa_relationship_kwargs={'lazy': 'joined'},
+    )
+
     factor: list['FactorORM'] = Relationship(back_populates='skill')
-    category_id: int = Field(foreign_key='skill_category.id')
-    category: SkillCategoryORM = Relationship(back_populates='skill')
+    category_id: int = Field(foreign_key='skill_category.id', index=True)
+    category: SkillCategoryORM = Relationship(sa_relationship_kwargs={'lazy': 'joined'})
     type_id: int = Field(foreign_key='element_type_combination.id')
     type: 'TypeCombinationORM' = Relationship(
         back_populates='skill',
@@ -334,11 +298,8 @@ class SkillORM(SkillBase, table=True):
         back_populates='skill', link_model=SkillEffectLink
     )
     friend_skill_effect: list[SkillEffectInUseORM] = Relationship(
-        back_populates='skill', link_model=SkillFriendSkillEffectLink
+        back_populates='friend_skill', link_model=SkillFriendSkillEffectLink
     )
-    hide_effect_id: int | None = Field(default=None, foreign_key='skill_hide_effect.id')
-    hide_effect: SkillHideEffectORM | None = Relationship(back_populates='skill')
-
     pet_links: list['SkillInPetORM'] = Relationship(
         back_populates='skill',
     )

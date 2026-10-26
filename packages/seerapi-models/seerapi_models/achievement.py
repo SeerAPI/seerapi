@@ -1,9 +1,9 @@
 from enum import Enum
-from typing import Optional, cast
+from typing import ClassVar, Optional, cast
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseCategoryModel, BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel, ConvertToORM
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
 
 
@@ -27,6 +27,8 @@ class TitleInfoMixin(SQLModel):
 
 
 class TitleAttrBonusORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'title_attr_bonus'  # pyright: ignore
+
     id: int | None = Field(
         default=None,
         primary_key=True,
@@ -36,10 +38,6 @@ class TitleAttrBonusORM(SixAttributesORMBase, table=True):
     title_part: 'TitlePartORM' = Relationship(
         back_populates='attr_bonus',
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'title_attr_bonus'
 
 
 class BaseAchievement(BaseResModel):
@@ -120,6 +118,8 @@ class Achievement(
             if self.next_level_achievement
             else None,
             title_part=title_part,
+            is_ability_bonus=self.is_ability_bonus,
+            ability_desc=self.ability_desc,
         )
 
     def to_title(self) -> 'Title | None':
@@ -142,7 +142,7 @@ class Achievement(
         )
 
 
-class AchievementORM(BaseAchievement, table=True):
+class AchievementORM(BaseAchievement, AbilityBonusMixin, table=True):
     type_id: int = Field(foreign_key='achievement_type.id')
     type: 'AchievementTypeORM' = Relationship(
         back_populates='achievement',
@@ -224,7 +224,7 @@ class TitlePartORM(BaseResModel, TitleInfoMixin, table=True):
         return 'title_part'
 
 
-class BaseAchievementType(BaseCategoryModel):
+class BaseAchievementType(BaseResModel):
     name: str = Field(description='成就类型名称')
     point_total: int = Field(description='该类型下成就点数总和')
 
@@ -264,7 +264,7 @@ class AchievementTypeORM(BaseAchievementType, table=True):
     )
 
 
-class BaseAchievementBranch(BaseCategoryModel):
+class BaseAchievementBranch(BaseResModel):
     name: str = Field(description='成就分支名称')
     point_total: int = Field(description='该分支下成就点数总和')
     is_series: bool = Field(
@@ -304,23 +304,3 @@ class AchievementBranchORM(BaseAchievementBranch, table=True):
     )
     type_id: int = Field(foreign_key='achievement_type.id')
     type: 'AchievementTypeORM' = Relationship(back_populates='branch')
-
-
-class BaseAchievementCategory(BaseCategoryModel, use_enum_values=True):
-    name: AchievementCategoryNameEnum = Field(
-        description='成就分类名称，'
-        '`hide_achievement`表示分类下隐藏成就，'
-        '`ability_achievement`表示仅包含能力加成成就'
-    )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'achievement_category'
-
-
-class AchievementCategory(BaseAchievementCategory):
-    """成就分类资源，用于在API中便捷地获取成就"""
-
-    achievement: list[ResourceRef['Achievement']] = Field(
-        default_factory=list, description='该分类下的成就'
-    )

@@ -1,9 +1,20 @@
-from typing import Optional
-
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseCategoryModel, BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel, ConvertToORM
 from seerapi_models.common import ResourceRef
+
+
+class ResistanceCategory(BaseResModel):
+    """异常状态 API 中内嵌的抗性类型。"""
+
+    name: str = Field(description='抗性类型名称')
+
+    @classmethod
+    def resource_name(cls) -> str:
+        return 'resistance_category'
+
+
+class ResistanceCategoryORM(ResistanceCategory, table=True): ...
 
 
 class BattleEffectCategoryLink(SQLModel, table=True):
@@ -25,13 +36,10 @@ class BattleEffectBase(BaseResModel):
 
 
 class BattleEffect(BattleEffectBase, ConvertToORM['BattleEffectORM']):
+    resistance: ResistanceCategory = Field(description='抗性类型')
     type: list[ResourceRef['BattleEffectCategory']] = Field(
         default_factory=list,
         description='状态类型，可能同时属于多个类型，例如瘫痪同时属于控制类和限制类异常',
-    )
-    resistance: ResourceRef['ResistanceCategory'] | None = Field(
-        default=None,
-        description='抗性类型',
     )
 
     @classmethod
@@ -43,23 +51,26 @@ class BattleEffect(BattleEffectBase, ConvertToORM['BattleEffectORM']):
             id=self.id,
             name=self.name,
             desc=self.desc,
-            resistance_id=self.resistance.id if self.resistance is not None else None,
+            resistance_id=self.resistance.id if self.resistance is not None else None,  # pyright: ignore[reportArgumentType, reportAttributeAccessIssue] 旧转换暂保留
         )
 
 
 class BattleEffectORM(BattleEffectBase, table=True):
+    resistance_id: int = Field(
+        foreign_key='resistance_category.id',
+        index=True,
+        description='抗性类型编号，2表示无抗性类型',
+    )
+    resistance: ResistanceCategoryORM = Relationship(
+        sa_relationship_kwargs={'lazy': 'joined'},
+    )
+
     type: list['BattleEffectCategoryORM'] = Relationship(
         back_populates='effect', link_model=BattleEffectCategoryLink
     )
-    resistance_id: int | None = Field(
-        default=None, foreign_key='resistance_category.id'
-    )
-    resistance: Optional['ResistanceCategoryORM'] = Relationship(
-        back_populates='effect'
-    )
 
 
-class BattleEffectCategoryBase(BaseCategoryModel):
+class BattleEffectCategoryBase(BaseResModel):
     name: str = Field(description='状态类型名称')
 
     @classmethod
@@ -89,34 +100,3 @@ class BattleEffectCategoryORM(BattleEffectCategoryBase, table=True):
     effect: list['BattleEffectORM'] = Relationship(
         back_populates='type', link_model=BattleEffectCategoryLink
     )
-
-
-class BaseResistanceCategory(BaseCategoryModel):
-    name: str = Field(description='抗性类型名称')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'resistance_category'
-
-
-class ResistanceCategory(
-    BaseResistanceCategory,
-    ConvertToORM['ResistanceCategoryORM'],
-):
-    effect: list[ResourceRef['BattleEffect']] = Field(
-        default_factory=list, description='异常状态列表'
-    )
-
-    @classmethod
-    def get_orm_model(cls) -> type['ResistanceCategoryORM']:
-        return ResistanceCategoryORM
-
-    def to_orm(self) -> 'ResistanceCategoryORM':
-        return ResistanceCategoryORM(
-            id=self.id,
-            name=self.name,
-        )
-
-
-class ResistanceCategoryORM(BaseResistanceCategory, table=True):
-    effect: list['BattleEffectORM'] = Relationship(back_populates='resistance')

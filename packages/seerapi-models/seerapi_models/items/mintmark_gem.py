@@ -2,7 +2,7 @@ from typing import Optional, cast
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseCategoryModel, BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel, ConvertToORM
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
 from seerapi_models.items import Item, ItemORM
 
@@ -18,9 +18,6 @@ class GemBase(BaseResModel):
     id: int = Field(primary_key=True, foreign_key='item.id', description='宝石ID')
     name: str = Field(description='宝石名称')
     level: int = Field(description='宝石等级')
-    generation_id: int = Field(
-        description='宝石世代', foreign_key='gem_generation_category.id'
-    )
 
     @classmethod
     def resource_name(cls) -> str:
@@ -28,6 +25,7 @@ class GemBase(BaseResModel):
 
 
 class GemResRefs(SQLModel):
+    generation_id: int = Field(description='宝石世代')
     prev_level_gem: ResourceRef['Gem'] | None = Field(
         default=None,
         description='该宝石的上一等级的引用，当为None时表示该宝石为最低等级',
@@ -79,7 +77,6 @@ class Gem(GemBase, GemResRefs, ConvertToORM['GemORM']):
             id=self.id,
             name=self.name,
             level=self.level,
-            generation_id=self.generation_id,
             gen1_part=gen1_part,
             gen2_part=gen2_part,
             next_level_gem_id=self.next_level_gem.id if self.next_level_gem else None,
@@ -149,16 +146,17 @@ class GemORM(GemBase, table=True):
             'uselist': False,
         },
     )
-    category_id: int = Field(foreign_key='gem_category.id')
+    category_id: int = Field(foreign_key='gem_category.id', index=True)
     generation: 'GemGenCategoryORM' = Relationship(
-        back_populates='gem',
-    )
-    category: Optional['GemCategoryORM'] = Relationship(
-        back_populates='gem',
         sa_relationship_kwargs={
+            'secondary': 'gem_category',
             'primaryjoin': 'GemORM.category_id == GemCategoryORM.id',
+            'secondaryjoin': 'GemCategoryORM.generation_id == GemGenCategoryORM.id',
+            'uselist': False,
+            'viewonly': True,
         },
     )
+    category: 'GemCategoryORM' = Relationship(back_populates='gems')
     skill_effect_in_use_id: int | None = Field(
         default=None, foreign_key='skill_effect_in_use.id'
     )
@@ -223,10 +221,10 @@ class GemGen2PartORM(BaseResModel, table=True):
         return 'gem_gen2_part'
 
 
-class GemCategoryBase(BaseCategoryModel):
+class GemCategoryBase(BaseResModel):
     name: str = Field(description='名称')
     generation_id: int = Field(
-        description='宝石世代', foreign_key='gem_generation_category.id'
+        description='宝石世代', foreign_key='gem_generation_category.id', index=True
     )
 
     @classmethod
@@ -235,7 +233,7 @@ class GemCategoryBase(BaseCategoryModel):
 
 
 class GemCategory(GemCategoryBase, ConvertToORM['GemCategoryORM']):
-    gem: list[ResourceRef] = Field(default_factory=list, description='宝石列表')
+    gem: list[ResourceRef[Gem]] = Field(default_factory=list, description='宝石列表')
 
     @classmethod
     def get_orm_model(cls) -> type['GemCategoryORM']:
@@ -250,22 +248,22 @@ class GemCategory(GemCategoryBase, ConvertToORM['GemCategoryORM']):
 
 
 class GemCategoryORM(GemCategoryBase, table=True):
-    gem: list['GemORM'] = Relationship(
+    gems: list['GemORM'] = Relationship(
         back_populates='category',
     )
-    generation: list['GemGenCategoryORM'] = Relationship(
-        back_populates='category',
+    generation: 'GemGenCategoryORM' = Relationship(
+        back_populates='categories',
     )
 
 
-class GemGenCategoryBase(BaseCategoryModel):
+class GemGenCategoryBase(BaseResModel):
     @classmethod
     def resource_name(cls) -> str:
         return 'gem_generation_category'
 
 
 class GemGenCategory(GemGenCategoryBase, ConvertToORM['GemGenCategoryORM']):
-    gem_category: list[ResourceRef] = Field(
+    gem_category: list[ResourceRef[GemCategory]] = Field(
         default_factory=list, description='宝石类别列表'
     )
 
@@ -280,12 +278,6 @@ class GemGenCategory(GemGenCategoryBase, ConvertToORM['GemGenCategoryORM']):
 
 
 class GemGenCategoryORM(GemGenCategoryBase, table=True):
-    gem: list['GemORM'] = Relationship(
-        back_populates='generation',
-        sa_relationship_kwargs={
-            'primaryjoin': 'GemORM.generation_id == GemGenCategoryORM.id',
-        },
-    )
-    category: 'GemCategoryORM' = Relationship(
+    categories: list['GemCategoryORM'] = Relationship(
         back_populates='generation',
     )

@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import ClassVar, Optional
 
 from sqlmodel import Field, Relationship
 
@@ -74,6 +74,8 @@ class EnergyBeadORM(EnergyBeadBase, table=True):
 
 
 class EnergyBeadBuffAttrORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'energy_bead_buff_attr'  # pyright: ignore
+
     id: int | None = Field(
         default=None,
         primary_key=True,
@@ -87,7 +89,3 @@ class EnergyBeadBuffAttrORM(SixAttributesORMBase, table=True):
             'primaryjoin': 'EnergyBeadORM.id == EnergyBeadBuffAttrORM.id',
         },
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'energy_bead_buff_attr'

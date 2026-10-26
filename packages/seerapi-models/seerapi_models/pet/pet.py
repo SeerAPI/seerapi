@@ -1,10 +1,8 @@
-from typing import TYPE_CHECKING, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Optional, cast
 
-from pydantic import BaseModel
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
     ConvertToORM,
 )
@@ -44,7 +42,51 @@ if TYPE_CHECKING:
     )
 
 
+class PetGender(BaseResModel):
+    """精灵 API 中内嵌的性别信息。"""
+
+    name: str = Field(description='性别名称')
+    description: str = Field(description='性别说明')
+
+    @classmethod
+    def resource_name(cls) -> str:
+        return 'pet_gender'
+
+
+class PetGenderORM(PetGender, table=True): ...
+
+
+class PetVipBuff(BaseResModel):
+    """精灵 API 中内嵌的 VIP 加成类型。"""
+
+    name: str = Field(description='VIP加成类型名称')
+    description: str = Field(description='VIP加成类型说明')
+
+    @classmethod
+    def resource_name(cls) -> str:
+        return 'pet_vipbuff'
+
+
+class PetVipBuffORM(PetVipBuff, table=True): ...
+
+
+class PetMountType(BaseResModel):
+    """精灵 API 中内嵌的骑乘类型。"""
+
+    name: str = Field(description='骑乘类型名称')
+    description: str = Field(description='骑乘类型说明')
+
+    @classmethod
+    def resource_name(cls) -> str:
+        return 'pet_mount_type'
+
+
+class PetMountTypeORM(PetMountType, table=True): ...
+
+
 class BaseStatORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'pet_base_stats'  # pyright: ignore
+
     id: int | None = Field(
         default=None,
         primary_key=True,
@@ -53,27 +95,23 @@ class BaseStatORM(SixAttributesORMBase, table=True):
     pet: 'PetORM' = Relationship(
         back_populates='base_stats',
         sa_relationship_kwargs={
-            'primaryjoin': 'BaseStatORM.id == PetORM.id',
+            'foreign_keys': '[PetORM.base_stats_id]',
+            'uselist': False,
         },
     )
 
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'pet_base_stats'
-
 
 class YieldingEvORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'pet_yielding_ev'  # pyright: ignore
+
     id: int | None = Field(default=None, primary_key=True, foreign_key='pet.id')
     pet: 'PetORM' = Relationship(
         back_populates='yielding_ev',
         sa_relationship_kwargs={
-            'primaryjoin': 'YieldingEvORM.id == PetORM.id',
+            'foreign_keys': '[PetORM.yielding_ev_id]',
+            'uselist': False,
         },
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'pet_yielding_ev'
 
 
 class DiyStatsRangeORM(BaseResModel, table=True):
@@ -81,7 +119,8 @@ class DiyStatsRangeORM(BaseResModel, table=True):
     pet: 'PetORM' = Relationship(
         back_populates='diy_stats',
         sa_relationship_kwargs={
-            'primaryjoin': 'DiyStatsRangeORM.id == PetORM.id',
+            'foreign_keys': '[PetORM.diy_stats_id]',
+            'uselist': False,
         },
     )
     atk_min: int = Field(description='精灵自定义种族值攻击最小值')
@@ -102,7 +141,7 @@ class DiyStatsRangeORM(BaseResModel, table=True):
         return 'pet_diy_stats_range'
 
 
-class DiyStatsRange(BaseModel):
+class DiyStatsRange(SQLModel):
     min: SixAttributes = Field(description='精灵自定义种族值最小值')
     max: SixAttributes = Field(description='精灵自定义种族值最大值')
 
@@ -126,6 +165,8 @@ class DiyStatsRange(BaseModel):
 
 
 class SkillInPetBase(SQLModel):
+    __tablename__: ClassVar[str] = 'skill_in_pet'  # pyright: ignore
+
     learning_level: int | None = Field(
         default=None,
         description='技能的学习等级，当该技能无法通过升级获得时，该字段为null',
@@ -133,10 +174,6 @@ class SkillInPetBase(SQLModel):
     is_special: bool = Field(default=False, description='是否是特训技能')
     is_advanced: bool = Field(default=False, description='是否是神谕觉醒技能')
     is_fifth: bool = Field(default=False, description='是否是第五技能')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'skill_in_pet'
 
 
 class SkillInPet(SkillInPetBase):
@@ -171,6 +208,7 @@ class PetBase(BaseResModel):
     evolving_lv: int | None = Field(
         default=None, description='精灵进化等级，当精灵无法再通过等级进化时为null'
     )
+    evolution_chain_index: int = Field(description='该精灵在进化链中的位置，从0开始')
     # 其他
     releaseable: bool = Field(description='精灵是否可放生')
     fusion_master: bool = Field(description='精灵是否可作为融合精灵的主宠')
@@ -190,25 +228,24 @@ class PetBase(BaseResModel):
 
 class Pet(PetBase, ConvertToORM['PetORM']):
     type: ResourceRef['TypeCombination'] = Field(description='精灵属性')
-    gender: ResourceRef['PetGenderCategory'] = Field(description='精灵性别')
     base_stats: SixAttributes = Field(description='精灵种族值')
     pet_class: ResourceRef['PetClass'] | None = Field(
         default=None, description='精灵类别，同一进化链中的精灵属于同一类'
     )
-    evolution_chain_index: int = Field(description='该精灵在进化链中的位置，从0开始')
     yielding_ev: SixAttributes = Field(description='击败精灵可获得的学习力')
-    vipbuff: ResourceRef['PetVipBuffCategory'] | None = Field(
-        default=None, description='精灵VIP加成，仅在闪光/暗黑精灵上使用'
-    )
-    mount_type: ResourceRef['PetMountTypeCategory'] | None = Field(
-        default=None, description='精灵骑乘类型，仅在坐骑精灵上使用'
-    )
     diy_stats: DiyStatsRange | None = Field(
         default=None, description='精灵自定义种族值，仅在合体精灵王上使用'
     )
     skill: list['SkillInPet'] = Field(description='精灵可学习的技能')
     soulmark: list[ResourceRef['Soulmark']] | None = Field(
         default=None, description='精灵可持有的魂印'
+    )
+    gender: PetGender = Field(description='精灵性别')
+    vipbuff: PetVipBuff | None = Field(
+        description='精灵VIP加成类型，当精灵没有该加成时为null'
+    )
+    mount_type: PetMountType | None = Field(
+        description='精灵骑乘类型，当精灵不能骑乘时为null'
     )
     # 其他数据
     factor: list[ResourceRef['Factor']] = Field(
@@ -266,7 +303,7 @@ class Pet(PetBase, ConvertToORM['PetORM']):
             )
             for skill in self.skill
         ]
-        return PetORM(
+        return PetORM(  # pyright: ignore[reportCallIssue] 旧转换暂保留
             id=self.id,
             name=self.name,
             yielding_exp=self.yielding_exp,
@@ -277,15 +314,15 @@ class Pet(PetBase, ConvertToORM['PetORM']):
             fusion_sub=self.fusion_sub,
             has_resistance=self.has_resistance,
             type_id=self.type.id,
-            gender_id=self.gender.id,
+            gender=int(self.gender),  # pyright: ignore[reportArgumentType] 旧转换暂保留
             pet_class_id=self.pet_class.id if self.pet_class else None,
             base_stats_id=cast(int, base_stats.id),
             base_stats=base_stats,
             skill_links=skill_links,
             yielding_ev_id=cast(int, yielding_ev.id),
             yielding_ev=yielding_ev,
-            vipbuff_id=self.vipbuff.id if self.vipbuff else None,
-            mount_type_id=self.mount_type.id if self.mount_type else None,
+            vipbuff=int(self.vipbuff),  # pyright: ignore[reportArgumentType] 旧转换暂保留
+            mount_type=int(self.mount_type),  # pyright: ignore[reportArgumentType] 旧转换暂保留
             diy_stats_id=diy_stats.id if diy_stats else None,
             diy_stats=diy_stats,
             resource_id=self.resource_id,
@@ -300,12 +337,27 @@ class Pet(PetBase, ConvertToORM['PetORM']):
 
 
 class PetORM(PetBase, table=True):
+    gender_id: int = Field(foreign_key='pet_gender.id', index=True)
+    gender: PetGenderORM = Relationship(sa_relationship_kwargs={'lazy': 'joined'})
+    vipbuff_id: int = Field(
+        default=0,
+        foreign_key='pet_vipbuff.id',
+        index=True,
+        description='VIP加成类型编号，0表示无加成',
+    )
+    vipbuff: PetVipBuffORM = Relationship(sa_relationship_kwargs={'lazy': 'joined'})
+    mount_type_id: int = Field(
+        default=0,
+        foreign_key='pet_mount_type.id',
+        index=True,
+        description='骑乘类型编号，0表示不能骑乘',
+    )
+    mount_type: PetMountTypeORM = Relationship(
+        sa_relationship_kwargs={'lazy': 'joined'},
+    )
+
     type_id: int = Field(foreign_key='element_type_combination.id')
     type: 'TypeCombinationORM' = Relationship(
-        back_populates='pet',
-    )
-    gender_id: int = Field(foreign_key='pet_gender.id')
-    gender: 'PetGenderORM' = Relationship(
         back_populates='pet',
     )
     pet_class_id: int | None = Field(default=None, foreign_key='pet_class.id')
@@ -316,14 +368,14 @@ class PetORM(PetBase, table=True):
     base_stats: BaseStatORM = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
-            'primaryjoin': 'PetORM.id == BaseStatORM.id',
+            'foreign_keys': '[PetORM.base_stats_id]',
         },
     )
     yielding_ev_id: int = Field(foreign_key='pet_yielding_ev.id')
     yielding_ev: YieldingEvORM = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
-            'primaryjoin': 'PetORM.id == YieldingEvORM.id',
+            'foreign_keys': '[PetORM.yielding_ev_id]',
         },
     )
     # 技能，魂印
@@ -349,20 +401,11 @@ class PetORM(PetBase, table=True):
             'foreign_keys': '[FactorORM.need_pet_id]',
         },
     )
-    # 杂项分类
-    vipbuff_id: int | None = Field(default=None, foreign_key='pet_vipbuff.id')
-    vipbuff: Optional['PetVipBuffORM'] = Relationship(
-        back_populates='pet',
-    )
-    mount_type_id: int | None = Field(default=None, foreign_key='pet_mount_type.id')
-    mount_type: Optional['PetMountTypeORM'] = Relationship(
-        back_populates='pet',
-    )
     diy_stats_id: int | None = Field(default=None, foreign_key='pet_diy_stats_range.id')
     diy_stats: Optional['DiyStatsRangeORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
-            'primaryjoin': 'PetORM.id == DiyStatsRangeORM.id',
+            'foreign_keys': '[PetORM.diy_stats_id]',
         },
     )
     exclusive_mintmark: list['MintmarkORM'] = Relationship(
@@ -456,86 +499,7 @@ class PetClass(PetClassBase, ConvertToORM['PetClassORM']):
 
 
 class PetClassORM(PetClassBase, table=True):
-    evolution_chain: list['PetORM'] = Relationship(back_populates='pet_class')
-
-
-class PetCategoryBase(BaseCategoryModel):
-    name: str = Field(description='名称')
-    description: str = Field(description='描述')
-
-
-class PetCategoryRefs(SQLModel):
-    pet: list[ResourceRef['Pet']] = Field(description='精灵列表')
-
-
-class PetGenderBase(PetCategoryBase):
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'pet_gender'
-
-
-class PetGenderCategory(PetGenderBase, PetCategoryRefs, ConvertToORM['PetGenderORM']):
-    @classmethod
-    def get_orm_model(cls) -> type['PetGenderORM']:
-        return PetGenderORM
-
-    def to_orm(self) -> 'PetGenderORM':
-        return PetGenderORM(
-            id=self.id,
-            name=self.name,
-            description=self.description,
-        )
-
-
-class PetGenderORM(PetGenderBase, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='gender')
-
-
-class PetVipBuffBase(PetCategoryBase):
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'pet_vipbuff'
-
-
-class PetVipBuffCategory(
-    PetVipBuffBase, PetCategoryRefs, ConvertToORM['PetVipBuffORM']
-):
-    @classmethod
-    def get_orm_model(cls) -> type['PetVipBuffORM']:
-        return PetVipBuffORM
-
-    def to_orm(self) -> 'PetVipBuffORM':
-        return PetVipBuffORM(
-            id=self.id,
-            name=self.name,
-            description=self.description,
-        )
-
-
-class PetVipBuffORM(PetVipBuffBase, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='vipbuff')
-
-
-class PetMountTypeBase(PetCategoryBase):
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'pet_mount_type'
-
-
-class PetMountTypeCategory(
-    PetMountTypeBase, PetCategoryRefs, ConvertToORM['PetMountTypeORM']
-):
-    @classmethod
-    def get_orm_model(cls) -> type['PetMountTypeORM']:
-        return PetMountTypeORM
-
-    def to_orm(self) -> 'PetMountTypeORM':
-        return PetMountTypeORM(
-            id=self.id,
-            name=self.name,
-            description=self.description,
-        )
-
-
-class PetMountTypeORM(PetMountTypeBase, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='mount_type')
+    evolution_chain: list['PetORM'] = Relationship(
+        back_populates='pet_class',
+        sa_relationship_kwargs={'order_by': 'PetORM.evolution_chain_index'},
+    )

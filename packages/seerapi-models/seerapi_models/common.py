@@ -14,19 +14,18 @@ from typing_extensions import Self
 
 from pydantic import (
     AliasChoices,
-    ConfigDict,
     WithJsonSchema,
     computed_field,
     field_serializer,
 )
 from sqlalchemy.orm import column_property, declared_attr
 from sqlmodel import JSON, Column, Computed, Field, Numeric, Relationship
+from sqlmodel._compat import SQLModelConfig
 
 from ._utils import move_to_last
 from .build_model import (
     BaseGeneralModel,
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 
@@ -234,7 +233,9 @@ class EidEffectORM(EidEffect, table=True):
     in_use: list['EidEffectInUseORM'] = Relationship(back_populates='effect')
 
 
-class EidEffectInUseBase(BaseResModelWithOptionalId):
+class EidEffectInUseBase(BaseGeneralModel):
+    __tablename__: ClassVar[str] = 'eid_effect_in_use'  # pyright: ignore
+
     effect_args: list[int] | None = Field(
         default=None,
         description='效果参数，当效果参数为空时，该字段为null',
@@ -242,18 +243,12 @@ class EidEffectInUseBase(BaseResModelWithOptionalId):
     )
 
     @classmethod
-    def resource_name(cls) -> str:
-        return 'eid_effect_in_use'
-
-
-class EidEffectInUse(
-    EidEffectInUseBase, BaseGeneralModel, ConvertToORM['EidEffectInUseORM']
-):
-    effect: 'ResourceRef[EidEffect]' = Field(description='效果引用')
-
-    @classmethod
     def schema_path(cls) -> str:
         return 'common/eid_effect_in_use/'
+
+
+class EidEffectInUse(EidEffectInUseBase, ConvertToORM['EidEffectInUseORM']):
+    effect: 'ResourceRef[EidEffect]' = Field(description='效果引用')
 
     @classmethod
     def get_orm_model(cls) -> type['EidEffectInUseORM']:
@@ -261,13 +256,13 @@ class EidEffectInUse(
 
     def to_orm(self) -> 'EidEffectInUseORM':
         return EidEffectInUseORM(
-            id=self.id,
             eid=self.effect.id,
             effect_args=self.effect_args,
         )
 
 
 class EidEffectInUseORM(EidEffectInUseBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
     eid: int = Field(foreign_key='eid_effect.id')
     effect: 'EidEffectORM' = Relationship(back_populates='in_use')
     # 特性，魂印，装备效果，etc...
@@ -284,7 +279,7 @@ class EidEffectInUseORM(EidEffectInUseBase, table=True):
 AttrValue = Annotated[int | float, WithJsonSchema({'type': 'number'})]
 
 
-class SixAttributesBase(BaseResModelWithOptionalId, BaseGeneralModel):
+class SixAttributesBase(BaseGeneralModel):
     """六维属性类"""
 
     atk: AttrValue = Field(sa_type=Numeric, description='攻击')
@@ -347,10 +342,6 @@ class SixAttributes(SixAttributesBase, BaseGeneralModel):
     def total(self) -> float:
         """总属性值"""
         return self.atk + self.def_ + self.sp_atk + self.sp_def + self.spd + self.hp
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'six_attributes'
 
     def _calc_number(
         self,
@@ -439,7 +430,7 @@ class SixAttributes(SixAttributesBase, BaseGeneralModel):
 
 
 class SixAttributesORMBase(SixAttributesBase):
-    model_config = ConfigDict(ignored_types=(declared_attr,))  # type: ignore
+    model_config = SQLModelConfig(ignored_types=(declared_attr,))
 
     @declared_attr
     def total(self):  # type: ignore
@@ -463,7 +454,7 @@ class SixAttributesORMBase(SixAttributesBase):
         )
 
 
-class SkillEffectInUseBase(BaseResModelWithOptionalId):
+class SkillEffectInUseBase(BaseGeneralModel):
     """描述一条“使用中的”技能效果"""
 
     info: str = Field(description='技能效果描述')
@@ -474,18 +465,12 @@ class SkillEffectInUseBase(BaseResModelWithOptionalId):
     )
 
     @classmethod
-    def resource_name(cls) -> str:
-        return 'skill_effect_in_use'
-
-
-class SkillEffectInUse(
-    SkillEffectInUseBase, BaseGeneralModel, ConvertToORM['SkillEffectInUseORM']
-):
-    effect: 'ResourceRef[SkillEffectType]'
-
-    @classmethod
     def schema_path(cls) -> str:
         return 'common/skill_effect_in_use/'
+
+
+class SkillEffectInUse(SkillEffectInUseBase, ConvertToORM['SkillEffectInUseORM']):
+    effect: 'ResourceRef[SkillEffectType]'
 
     @classmethod
     def get_orm_model(cls) -> type['SkillEffectInUseORM']:
@@ -501,14 +486,19 @@ class SkillEffectInUse(
 
 
 class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
+    __tablename__: ClassVar[str] = 'skill_effect_in_use'  # pyright: ignore
+
+    id: int | None = Field(default=None, primary_key=True)
     effect_id: int = Field(foreign_key='skill_effect_type.id')
     effect: 'SkillEffectTypeORM' = Relationship(back_populates='in_use')
     skill: list['SkillORM'] = Relationship(
+        back_populates='skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skilleffectlink',
         }
     )
     friend_skill: list['SkillORM'] = Relationship(
+        back_populates='friend_skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skillfriendskilleffectlink',
         }

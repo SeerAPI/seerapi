@@ -1,13 +1,11 @@
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, ClassVar, Optional
 from typing_extensions import Self
 
 from pydantic import BaseModel
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 from seerapi_models.common import (
@@ -24,23 +22,21 @@ if TYPE_CHECKING:
 
 
 class SuitBonusAttrORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'suit_bonus_attr'  # pyright: ignore
+
+    bonus_id: int = Field(primary_key=True, foreign_key='suit_bonus.id')
     suit_bonus: 'SuitBonusORM' = Relationship(
         back_populates='attribute',
     )
 
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'suit_bonus_attr'
-
 
 class EquipBonusAttrORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'equip_bonus_attr'  # pyright: ignore
+
+    bonus_id: int = Field(primary_key=True, foreign_key='equip_bonus.id')
     equip_bonus: 'EquipBonusORM' = Relationship(
         back_populates='attribute',
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'equip_bonus_attr'
 
 
 class PkAttribute(BaseModel):
@@ -83,12 +79,8 @@ class EquipEffect(SQLModel):
     )
 
 
-class EquipBonusBase(BaseResModelWithOptionalId):
+class EquipBonusBase(SQLModel):
     desc: str = Field(description='部件描述')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'equip_bonus'
 
 
 class EquipBonus(EquipBonusBase, EquipEffect, ConvertToORM['EquipBonusORM']):
@@ -112,7 +104,6 @@ class EquipBonus(EquipBonusBase, EquipEffect, ConvertToORM['EquipBonusORM']):
             effect_in_use_orm = self.eid_effect.to_orm()
 
         return EquipBonusORM(
-            id=self.id,
             desc=self.desc,
             effect_in_use=effect_in_use_orm,
             newse_id=self.newse_id,
@@ -124,6 +115,9 @@ class EquipBonus(EquipBonusBase, EquipEffect, ConvertToORM['EquipBonusORM']):
 
 
 class EquipBonusORM(EquipBonusBase, table=True):
+    __tablename__: ClassVar[str] = 'equip_bonus'  # pyright: ignore
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
+
     equip: 'EquipORM' = Relationship(
         back_populates='bonus',
     )
@@ -133,7 +127,6 @@ class EquipBonusORM(EquipBonusBase, table=True):
         back_populates='equip_bonus',
     )
     newse_id: int | None = Field(default=None)
-    attribute_id: int | None = Field(default=None, foreign_key='equip_bonus_attr.id')
     attribute: Optional['EquipBonusAttrORM'] = Relationship(
         back_populates='equip_bonus',
     )
@@ -197,7 +190,6 @@ class SuitBonusORM(SuitBonusBase, table=True):
     effect_in_use: Optional['EidEffectInUseORM'] = Relationship(
         back_populates='suit_bonus',
     )
-    attribute_id: int | None = Field(default=None, foreign_key='suit_bonus_attr.id')
     attribute: Optional['SuitBonusAttrORM'] = Relationship(
         back_populates='suit_bonus',
     )
@@ -331,7 +323,7 @@ class EquipORM(EquipBase, table=True):
     item: 'ItemORM' = Relationship(back_populates='equip')
 
 
-class EquipTypeBase(BaseCategoryModel):
+class EquipTypeBase(BaseResModel):
     name: str = Field(description='部件类型名称')
 
     @classmethod
@@ -359,7 +351,7 @@ class EquipTypeORM(EquipTypeBase, table=True):
     )
 
 
-class EquipEffectiveOccasionBase(BaseCategoryModel):
+class EquipEffectiveOccasionBase(BaseResModel):
     description: str = Field(description='部件生效场合描述')
 
     @classmethod

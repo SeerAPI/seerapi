@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
     ConvertToORM,
 )
@@ -94,7 +93,7 @@ class PetArchiveStoryEntryORM(PetArchiveStoryEntryBase, table=True):
     book: 'PetArchiveStoryBookORM' = Relationship(back_populates='entries')
 
 
-class PetArchiveStoryBookBase(BaseCategoryModel):
+class PetArchiveStoryBookBase(BaseResModel):
     name: str = Field(description='故事名称')
 
     @classmethod

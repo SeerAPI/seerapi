@@ -1,12 +1,11 @@
 from enum import Enum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlalchemy import UniqueConstraint
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
     BaseResModel,
-    BaseResModelWithOptionalId,
     ConvertToORM,
 )
 from seerapi_models.common import ResourceRef
@@ -35,26 +34,26 @@ class FactorDesignRule(BaseFactorDesignRule):
     id: int = Field(description='关卡内的规则ID')
 
 
-class BaseFactorDesignTask(BaseResModelWithOptionalId):
+class BaseFactorDesignTask(SQLModel):
+    __tablename__: ClassVar[str] = 'factor_design_task'  # pyright: ignore
+
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
+
     desc: str = Field(description='BOSS描述')
     is_single_pet: bool = Field(description='该BOSS是否为单精灵对战')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'factor_design_task'
 
 
 class FactorDesignTask(BaseFactorDesignTask):
     boss_pet: ResourceRef['Pet'] = Field(description='BOSS精灵')
 
 
-class BaseFactorDesignDifficulty(BaseResModelWithOptionalId):
+class BaseFactorDesignDifficulty(SQLModel):
+    __tablename__: ClassVar[str] = 'factor_design_difficulty'  # pyright: ignore
+
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
+
     level: FactorDesignLevel = Field(description='难度标识')
     reward_count: int = Field(description='通关全部关卡后奖励的道具数量')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'factor_design_difficulty'
 
 
 class FactorDesignDifficulty(BaseFactorDesignDifficulty):
@@ -161,6 +160,7 @@ class FactorDesignDifficultyORM(BaseFactorDesignDifficulty, table=True):
 
 
 class FactorDesignTaskORM(BaseFactorDesignTask, table=True):
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
     difficulty_id: int = Field(foreign_key='factor_design_difficulty.id')
     difficulty: 'FactorDesignDifficultyORM' = Relationship(back_populates='tasks')
     position: int = Field(description='BOSS在挑战列表中的位置，从0开始')
@@ -168,8 +168,11 @@ class FactorDesignTaskORM(BaseFactorDesignTask, table=True):
     boss_pet: 'PetORM' = Relationship()
 
 
-class FactorDesignRuleORM(BaseFactorDesignRule, BaseResModelWithOptionalId, table=True):
+class FactorDesignRuleORM(BaseFactorDesignRule, table=True):
+    __tablename__: ClassVar[str] = 'factor_design_rule'  # pyright: ignore
+
     __table_args__ = (UniqueConstraint('design_id', 'rule_id'),)
+    id: int | None = Field(default=None, primary_key=True, exclude=True)
 
     design_id: int = Field(foreign_key='factor_design.id')
     design: 'FactorDesignORM' = Relationship(back_populates='rule_definitions')
@@ -177,10 +180,6 @@ class FactorDesignRuleORM(BaseFactorDesignRule, BaseResModelWithOptionalId, tabl
     difficulty_links: list['FactorDesignDifficultyRuleLink'] = Relationship(
         back_populates='rule'
     )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'factor_design_rule'
 
 
 class FactorDesignDifficultyRuleLink(SQLModel, table=True):

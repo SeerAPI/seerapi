@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseCategoryModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel, ConvertToORM
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from .role import AutocardRole, AutocardRoleORM
 
 
-class BaseAutocardElementType(BaseCategoryModel):
+class BaseAutocardElementType(BaseResModel):
     name: str = Field(description='类型名称')
 
     @classmethod

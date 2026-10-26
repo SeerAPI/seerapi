@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from sqlmodel import Field, Relationship
 
@@ -12,16 +12,14 @@ if TYPE_CHECKING:
 
 
 class AdvanceBaseStatORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'pet_advance_base_stats'  # pyright: ignore
+
     id: int | None = Field(
         default=None,
         primary_key=True,
         foreign_key='pet_advance.id',
     )
     advance: 'PetAdvanceORM' = Relationship(back_populates='base_stats')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'pet_advance_base_stats'
 
 
 class PetAdvanceBase(BaseResModel):

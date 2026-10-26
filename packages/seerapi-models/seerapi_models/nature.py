@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel, ConvertToORM
@@ -5,6 +7,8 @@ from seerapi_models.common import SixAttributes, SixAttributesORMBase
 
 
 class NatureAttrORM(SixAttributesORMBase, table=True):
+    __tablename__: ClassVar[str] = 'nature_attr'  # pyright: ignore
+
     id: int | None = Field(
         default=None,
         primary_key=True,
@@ -12,10 +16,6 @@ class NatureAttrORM(SixAttributesORMBase, table=True):
         description='性格修正属性ID',
     )
     nature: 'NatureORM' = Relationship(back_populates='attributes')
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'nature_attr'
 
 
 class BaseNature(BaseResModel):

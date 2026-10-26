@@ -3,7 +3,6 @@ from typing import Optional
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import (
-    BaseCategoryModel,
     BaseResModel,
     ConvertToORM,
 )
@@ -159,7 +158,7 @@ class AutocardORM(AutocardBase, table=True):
     )
 
 
-class BaseAutocardCardType(BaseCategoryModel):
+class BaseAutocardCardType(BaseResModel):
     name: str = Field(description='类型名称')
 
     @classmethod
