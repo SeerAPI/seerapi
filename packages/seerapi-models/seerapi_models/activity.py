@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlmodel import Field
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 
 
 class BaseActivity(BaseResModel):
@@ -22,21 +22,9 @@ class BaseActivity(BaseResModel):
         return 'activity'
 
 
-class Activity(BaseActivity, ConvertToORM['ActivityORM']):
-    @classmethod
-    def get_orm_model(cls) -> 'type[ActivityORM]':
-        return ActivityORM
-
-    def to_orm(self) -> 'ActivityORM':
-        return ActivityORM(
-            id=self.id,
-            name=self.name,
-            start_time=self.start_time,
-            end_time=self.end_time,
-            is_show=self.is_show,
-            sort_order=self.sort_order,
-            type_id=self.type_id,
-        )
+class Activity(BaseActivity):
+    pass
 
 
-class ActivityORM(BaseActivity, table=True): ...
+class ActivityORM(BaseActivity, table=True):
+    pass

@@ -1,0 +1,35 @@
+"""API 映射与转换契约。"""
+
+from seerapi_models.common import ResourceRef
+from seerapi_models.items._common import Item
+from seerapi_models.items.enegry_bead import EnergyBead, EnergyBeadORM
+
+from ...plans import ConversionPlan, Relation
+from ...registry import register
+from ...state import (
+    convert_model,
+    convert_optional,
+    required,
+)
+
+
+@register(
+    EnergyBeadORM,
+    ConversionPlan(
+        relations=(
+            Relation('ability_buff'),
+            Relation('effect_in_use', required=True),
+        ),
+    ),
+)
+def convert_energy_bead(source: EnergyBeadORM) -> 'EnergyBead':
+    return EnergyBead(
+        id=source.id,
+        name=source.name,
+        desc=source.desc,
+        idx=source.idx,
+        use_times=source.use_times,
+        item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
+        effect=convert_model(source.effect_in_use, source, 'effect'),
+        ability_buff=convert_optional(source.ability_buff, source, 'ability_buff'),
+    )

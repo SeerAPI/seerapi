@@ -1,10 +1,7 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
 
 from sqlalchemy.orm import declared_attr
 from sqlmodel import Field, SQLModel
-
-_TModel = TypeVar('_TModel', bound=SQLModel)
 
 
 class BaseResModel(SQLModel, ABC):
@@ -26,19 +23,6 @@ class BaseResModel(SQLModel, ABC):
         return cls.resource_name()
 
 
-class ConvertToORM(ABC, Generic[_TModel]):
-    @classmethod
-    @abstractmethod
-    def get_orm_model(cls) -> type[_TModel]:
-        """获取SQLModel ORM模型类型"""
-        pass
-
-    @abstractmethod
-    def to_orm(self) -> _TModel:
-        """将Pydantic模型转为SQLModel ORM模型"""
-        pass
-
-
 class BaseGeneralModel(SQLModel, ABC):
     @classmethod
     @abstractmethod
@@ -49,5 +33,4 @@ class BaseGeneralModel(SQLModel, ABC):
 __all__ = [
     'BaseGeneralModel',
     'BaseResModel',
-    'ConvertToORM',
 ]

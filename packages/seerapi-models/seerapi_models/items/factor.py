@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -33,7 +33,7 @@ class BaseFactor(BaseResModel):
         return 'factor'
 
 
-class Factor(BaseFactor, ConvertToORM['FactorORM']):
+class Factor(BaseFactor):
     item: ResourceRef['Item'] = Field(description='因子道具资源引用')
     design: ResourceRef['FactorDesign'] | None = Field(
         default=None,
@@ -55,24 +55,6 @@ class Factor(BaseFactor, ConvertToORM['FactorORM']):
         default=None,
         description='因子可兑换的魂印资源引用，当因子不可兑换魂印时为null',
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['FactorORM']:
-        return FactorORM
-
-    def to_orm(self) -> 'FactorORM':
-        return FactorORM(
-            id=self.id,
-            name=self.name,
-            pet_limit=self.pet_limit,
-            pet_consume=self.pet_consume,
-            skill_consume=self.skill_consume,
-            soulmark_consume=self.soulmark_consume,
-            need_pet_id=self.need_pet.id if self.need_pet else None,
-            pet_id=self.pet.id,
-            skill_id=self.skill.id if self.skill else None,
-            soulmark_id=self.soulmark.id if self.soulmark else None,
-        )
 
 
 class FactorORM(BaseFactor, table=True):

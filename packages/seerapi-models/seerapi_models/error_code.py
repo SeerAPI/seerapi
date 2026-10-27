@@ -1,6 +1,6 @@
 from sqlmodel import Field
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 
 
 class BaseErrorCode(BaseResModel):
@@ -12,17 +12,8 @@ class BaseErrorCode(BaseResModel):
         return 'error_code'
 
 
-class ErrorCode(BaseErrorCode, ConvertToORM['ErrorCodeORM']):
-    @classmethod
-    def get_orm_model(cls) -> 'type[ErrorCodeORM]':
-        return ErrorCodeORM
-
-    def to_orm(self) -> 'ErrorCodeORM':
-        return ErrorCodeORM(
-            id=self.id,
-            name=self.name,
-            message=self.message,
-        )
+class ErrorCode(BaseErrorCode):
+    pass
 
 
 class ErrorCodeORM(BaseErrorCode, table=True):

@@ -2,10 +2,7 @@ from typing import Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 from .element_type import AutocardElementType, AutocardElementTypeORM
@@ -55,7 +52,7 @@ class SpellAutocard(AutocardBase, AutocardResRefs):
         return 'autocard_spellcard'
 
 
-class Autocard(AutocardBase, AutocardResRefs, ConvertToORM['AutocardORM']):
+class Autocard(AutocardBase, AutocardResRefs):
     attack: int | None = Field(
         default=None, description='卡牌攻击力，仅当该卡牌为精灵卡时有效'
     )
@@ -76,54 +73,6 @@ class Autocard(AutocardBase, AutocardResRefs, ConvertToORM['AutocardORM']):
     @classmethod
     def resource_name(cls) -> str:
         return 'autocard'
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[AutocardORM]':
-        return AutocardORM
-
-    def to_orm(self) -> 'AutocardORM':
-        return AutocardORM(
-            id=self.id,
-            attack=self.attack,
-            health=self.health,
-            is_awakened=self.is_awakened,
-            name=self.name,
-            description=self.description,
-            level=self.level,
-            cost=self.cost,
-            awaken_card_id=self.awaken_card.id
-            if self.awaken_card and not card_is_spell(self.type.id)
-            else None,
-            type_id=self.type.id,
-            element_type_id=self.element_type.id,
-            is_token=self.is_token,
-        )
-
-    def to_detailed(self) -> 'PetAutocard | SpellAutocard':
-        general_args = {
-            'id': self.id,
-            'name': self.name,
-            'description': self.description,
-            'level': self.level,
-            'cost': self.cost,
-            'type': self.type,
-            'element_type': self.element_type,
-            'is_token': self.is_token,
-        }
-        if card_is_spell(self.type.id):
-            return SpellAutocard(**general_args)
-
-        assert self.attack is not None
-        assert self.health is not None
-        assert self.is_awakened is not None
-        return PetAutocard(
-            **general_args,
-            attack=self.attack,
-            health=self.health,
-            is_awakened=self.is_awakened,
-            awaken_card=self.awaken_card,
-            non_awaken_card=self.non_awaken_card,
-        )
 
 
 class AutocardORM(AutocardBase, table=True):
@@ -166,18 +115,8 @@ class BaseAutocardCardType(BaseResModel):
         return 'autocard_cardtype'
 
 
-class AutocardCardType(BaseAutocardCardType, ConvertToORM['AutocardCardTypeORM']):
+class AutocardCardType(BaseAutocardCardType):
     autocard: list[ResourceRef['Autocard']] = Field(description='卡牌列表')
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[AutocardCardTypeORM]':
-        return AutocardCardTypeORM
-
-    def to_orm(self) -> 'AutocardCardTypeORM':
-        return AutocardCardTypeORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class AutocardCardTypeORM(BaseAutocardCardType, table=True):

@@ -1,0 +1,241 @@
+"""API 映射与转换契约。"""
+
+from seerapi_models.common import ResourceRef
+from seerapi_models.items._common import Item
+from seerapi_models.items.mintmark_gem import (
+    Gem,
+    GemCategory,
+    GemCategoryORM,
+    GemGen1,
+    GemGen1PartORM,
+    GemGen2,
+    GemGen2PartORM,
+    GemGenCategory,
+    GemGenCategoryORM,
+    GemORM,
+)
+
+from ...plans import REFERENCE, Branch, ConversionPlan, Relation
+from ...registry import register
+from ...state import (
+    APIConversionError,
+    convert_many,
+    loaded_id,
+    required,
+)
+
+GEM_PLAN = ConversionPlan(
+    fields=('next_level_gem_id',),
+    relations=(
+        Relation('category', ConversionPlan(fields=('id', 'generation_id'))),
+        Relation('prev_level_gem', REFERENCE),
+        Relation('skill_effect_in_use'),
+    ),
+    branches=(
+        Branch(
+            lambda source: (
+                source.category is not None and source.category.generation_id == 1
+            ),
+            ConversionPlan(
+                relations=(
+                    Relation(
+                        'gen1_part',
+                        ConversionPlan(
+                            fields=(
+                                'id',
+                                'inlay_rate',
+                                'equivalent_level1_count',
+                                'fail_compensate_level_start',
+                                'fail_compensate_level_end',
+                            )
+                        ),
+                        required=True,
+                    ),
+                )
+            ),
+        ),
+        Branch(
+            lambda source: (
+                source.category is not None and source.category.generation_id == 2
+            ),
+            ConversionPlan(
+                relations=(
+                    Relation(
+                        'gen2_part',
+                        ConversionPlan(fields=('id', 'upgrade_cost')),
+                        required=True,
+                    ),
+                )
+            ),
+        ),
+    ),
+)
+
+
+@register(GemORM, GEM_PLAN)
+def convert_gem(source: GemORM) -> Gem:
+    generation_id = source.category.generation_id
+    previous = (
+        ResourceRef.from_model(
+            Gem, id=loaded_id(source.prev_level_gem, source, 'prev_level_gem')
+        )
+        if source.prev_level_gem is not None
+        else None
+    )
+    following = (
+        ResourceRef.from_model(
+            Gem, id=required(source.next_level_gem_id, source, 'next_level_gem_id')
+        )
+        if source.next_level_gem_id is not None
+        else None
+    )
+    effects = convert_many(source.skill_effect_in_use, source, 'skill_effect_in_use')
+    if generation_id == 1:
+        part = required(source.gen1_part, source, 'gen1_part')
+        return Gem(
+            id=source.id,
+            name=source.name,
+            level=source.level,
+            generation_id=generation_id,
+            category=ResourceRef.from_model(
+                GemCategory, id=required(source.category_id, source, 'category_id')
+            ),
+            item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
+            effect=effects,
+            prev_level_gem=previous,
+            next_level_gem=following,
+            inlay_rate=part.inlay_rate,
+            equivalent_level1_count=part.equivalent_level1_count,
+            fail_compensate_range=(
+                part.fail_compensate_level_start,
+                part.fail_compensate_level_end,
+            ),
+        )
+    if generation_id == 2:
+        second = required(source.gen2_part, source, 'gen2_part')
+        return Gem(
+            id=source.id,
+            name=source.name,
+            level=source.level,
+            generation_id=generation_id,
+            category=ResourceRef.from_model(
+                GemCategory, id=required(source.category_id, source, 'category_id')
+            ),
+            item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
+            effect=effects,
+            prev_level_gem=previous,
+            next_level_gem=following,
+            upgrade_cost=second.upgrade_cost,
+        )
+    raise APIConversionError(
+        source,
+        'category.generation_id',
+        f'不支持的宝石世代：{generation_id}',
+    )
+
+
+GEM_COMMON_PLAN = ConversionPlan(
+    fields=('id', 'name', 'level', 'category_id', 'next_level_gem_id'),
+    relations=GEM_PLAN.relations,
+)
+
+
+def gem_parent(source: GemGen1PartORM | GemGen2PartORM, generation: int) -> GemORM:
+    parent = required(source.gem, source, 'gem')
+    if parent.category.generation_id != generation:
+        raise APIConversionError(
+            source, 'gem.category.generation_id', '宝石世代与分表不匹配'
+        )
+    return parent
+
+
+@register(
+    GemGen1PartORM,
+    ConversionPlan(
+        fields=('fail_compensate_level_start', 'fail_compensate_level_end'),
+        relations=(Relation('gem', GEM_COMMON_PLAN, required=True),),
+    ),
+)
+def convert_gem_gen1(source: GemGen1PartORM) -> GemGen1:
+    parent = gem_parent(source, 1)
+    return GemGen1(
+        id=source.id,
+        name=parent.name,
+        level=parent.level,
+        generation_id=parent.category.generation_id,
+        category=ResourceRef.from_model(GemCategory, id=parent.category_id),
+        item=ResourceRef.from_model(Item, id=parent.id),
+        effect=convert_many(
+            parent.skill_effect_in_use, source, 'gem.skill_effect_in_use'
+        ),
+        prev_level_gem=ResourceRef.from_model(Gem, id=parent.prev_level_gem.id)
+        if parent.prev_level_gem is not None
+        else None,
+        next_level_gem=ResourceRef.from_model(Gem, id=parent.next_level_gem_id)
+        if parent.next_level_gem_id is not None
+        else None,
+        inlay_rate=source.inlay_rate,
+        equivalent_level1_count=source.equivalent_level1_count,
+        fail_compensate_range=(
+            source.fail_compensate_level_start,
+            source.fail_compensate_level_end,
+        ),
+    )
+
+
+@register(
+    GemGen2PartORM,
+    ConversionPlan(relations=(Relation('gem', GEM_COMMON_PLAN, required=True),)),
+)
+def convert_gem_gen2(source: GemGen2PartORM) -> GemGen2:
+    parent = gem_parent(source, 2)
+    return GemGen2(
+        id=source.id,
+        name=parent.name,
+        level=parent.level,
+        generation_id=parent.category.generation_id,
+        category=ResourceRef.from_model(GemCategory, id=parent.category_id),
+        item=ResourceRef.from_model(Item, id=parent.id),
+        effect=convert_many(
+            parent.skill_effect_in_use, source, 'gem.skill_effect_in_use'
+        ),
+        prev_level_gem=ResourceRef.from_model(Gem, id=parent.prev_level_gem.id)
+        if parent.prev_level_gem is not None
+        else None,
+        next_level_gem=ResourceRef.from_model(Gem, id=parent.next_level_gem_id)
+        if parent.next_level_gem_id is not None
+        else None,
+        upgrade_cost=source.upgrade_cost,
+    )
+
+
+@register(
+    GemCategoryORM,
+    ConversionPlan(relations=(Relation('gems', REFERENCE),)),
+)
+def convert_gem_category(source: GemCategoryORM) -> 'GemCategory':
+    return GemCategory(
+        id=source.id,
+        name=source.name,
+        generation_id=source.generation_id,
+        gem=[
+            ResourceRef.from_model(Gem, id=loaded_id(item, source, 'gems', 'id'))
+            for item in source.gems
+        ],
+    )
+
+
+@register(
+    GemGenCategoryORM,
+    ConversionPlan(relations=(Relation('categories', REFERENCE),)),
+)
+def convert_gem_gen_category(source: GemGenCategoryORM) -> 'GemGenCategory':
+    return GemGenCategory(
+        id=source.id,
+        gem_category=[
+            ResourceRef.from_model(
+                GemCategory, id=loaded_id(item, source, 'categories', 'id')
+            )
+            for item in source.categories
+        ],
+    )

@@ -2,10 +2,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
 
 from ._common import Item, ItemORM
@@ -61,36 +58,10 @@ class SkillStoneBase(BaseResModel):
         return 'skill_stone'
 
 
-class SkillStone(SkillStoneBase, ConvertToORM['SkillStoneORM']):
+class SkillStone(SkillStoneBase):
     category: ResourceRef['SkillStoneCategory'] = Field(description='技能石分类')
     item: ResourceRef['Item'] = Field(description='技能石物品资源引用')
     effect: list['SkillStoneEffect'] = Field(description='完美技能石效果列表')
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillStoneORM']:
-        return SkillStoneORM
-
-    def to_orm(self) -> 'SkillStoneORM':
-        effect_orms = [
-            SkillStoneEffectORM(
-                inner_id=effect.inner_id,
-                prob=effect.prob,
-                skill_stone_id=self.id,
-                effect=[e.to_orm() for e in effect.effect],
-            )
-            for effect in self.effect
-        ]
-        return SkillStoneORM(
-            id=self.id,
-            item_id=self.item.id,
-            name=self.name,
-            rank=self.rank,
-            power=self.power,
-            max_pp=self.max_pp,
-            accuracy=self.accuracy,
-            category_id=self.category.id,
-            effect=effect_orms,
-        )
 
 
 class SkillStoneORM(SkillStoneBase, table=True):
@@ -117,23 +88,12 @@ class SkillStoneCategoryBase(BaseResModel):
         return 'skill_stone_category'
 
 
-class SkillStoneCategory(SkillStoneCategoryBase, ConvertToORM['SkillStoneCategoryORM']):
+class SkillStoneCategory(SkillStoneCategoryBase):
     skill_stone: list[ResourceRef['SkillStone']] = Field(
         default_factory=list,
         description='技能石列表',
     )
     type: ResourceRef['TypeCombination'] = Field(description='技能石类型')
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[SkillStoneCategoryORM]':
-        return SkillStoneCategoryORM
-
-    def to_orm(self) -> 'SkillStoneCategoryORM':
-        return SkillStoneCategoryORM(
-            id=self.id,
-            name=self.name,
-            type_id=self.type.id,
-        )
 
 
 class SkillStoneCategoryORM(SkillStoneCategoryBase, table=True):

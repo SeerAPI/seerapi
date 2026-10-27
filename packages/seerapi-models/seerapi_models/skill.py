@@ -2,10 +2,8 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
-from .build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from .api import api_resource
+from .build_model import BaseResModel
 from .common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
 
 if TYPE_CHECKING:
@@ -42,7 +40,7 @@ class SkillEffectTypeTagLink(SQLModel, table=True):
     )
 
 
-class SkillEffectParam(BaseResModel, ConvertToORM['SkillEffectParamORM']):
+class SkillEffectParam(BaseResModel):
     infos: list[str] | None = Field(
         default=None,
         description='参数类型描述列表',
@@ -52,16 +50,6 @@ class SkillEffectParam(BaseResModel, ConvertToORM['SkillEffectParamORM']):
     @classmethod
     def resource_name(cls) -> str:
         return 'skill_effect_param'
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillEffectParamORM']:
-        return SkillEffectParamORM
-
-    def to_orm(self) -> 'SkillEffectParamORM':
-        return SkillEffectParamORM(
-            id=self.id,
-            infos=self.infos,
-        )
 
 
 class SkillEffectParamORM(SkillEffectParam, table=True):
@@ -75,9 +63,7 @@ class SkillEffectParamInTypeBase(SQLModel):
     position: int = Field(description='参数位置')
 
 
-class SkillEffectParamInType(
-    SkillEffectParamInTypeBase, ConvertToORM['SkillEffectParamInTypeORM']
-):
+class SkillEffectParamInType(SkillEffectParamInTypeBase):
     param: ResourceRef[SkillEffectParam] = Field(description='参数类型引用')
 
 
@@ -114,7 +100,7 @@ class SkillEffectTypeBase(BaseResModel):
         return 'skill_effect_type'
 
 
-class SkillEffectType(SkillEffectTypeBase, ConvertToORM['SkillEffectTypeORM']):
+class SkillEffectType(SkillEffectTypeBase):
     param: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
     )
@@ -124,20 +110,6 @@ class SkillEffectType(SkillEffectTypeBase, ConvertToORM['SkillEffectTypeORM']):
     tag: list[ResourceRef['SkillEffectTypeTag']] = Field(
         default_factory=list, description='标签列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillEffectTypeORM']:
-        return SkillEffectTypeORM
-
-    def to_orm(self) -> 'SkillEffectTypeORM':
-        return SkillEffectTypeORM(
-            id=self.id,
-            args_num=self.args_num,
-            info=self.info,
-            pve_effective=self.pve_effective,
-            info_formatting_adjustment=self.info_formatting_adjustment,
-            analyze_info=self.analyze_info,
-        )
 
 
 class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
@@ -165,7 +137,8 @@ class SkillCategory(BaseResModel):
         return 'skill_category'
 
 
-class SkillCategoryORM(SkillCategory, table=True): ...
+class SkillCategoryORM(SkillCategory, table=True):
+    pass
 
 
 class SkillHideEffect(BaseResModel):
@@ -191,17 +164,10 @@ class SkillEffectTypeTagBase(BaseResModel):
         return 'skill_effect_type_tag'
 
 
-class SkillEffectTypeTag(SkillEffectTypeTagBase, ConvertToORM['SkillEffectTypeTagORM']):
+class SkillEffectTypeTag(SkillEffectTypeTagBase):
     effect: list[ResourceRef['SkillEffectType']] = Field(
         default_factory=list, description='技能效果类型列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillEffectTypeTagORM']:
-        return SkillEffectTypeTagORM
-
-    def to_orm(self) -> 'SkillEffectTypeTagORM':
-        return SkillEffectTypeTagORM(id=self.id, name=self.name)
 
 
 class SkillEffectTypeTagORM(SkillEffectTypeTagBase, table=True):
@@ -228,7 +194,8 @@ class SkillBase(BaseResModel):
         return 'skill'
 
 
-class Skill(SkillBase, ConvertToORM['SkillORM']):
+@api_resource(summary='技能')
+class Skill(SkillBase):
     hide_effect: SkillHideEffect | None = Field(
         default=None,
         description='技能隐藏效果，每个技能最多一个，null表示没有隐藏效果',
@@ -249,28 +216,6 @@ class Skill(SkillBase, ConvertToORM['SkillORM']):
         default=None,
         description='技能觉醒信息，仅在该技能是通过神谕觉醒开启的技能时生效',
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[SkillORM]':
-        return SkillORM
-
-    def to_orm(self) -> 'SkillORM':
-        return SkillORM(
-            id=self.id,
-            name=self.name,
-            power=self.power,
-            max_pp=self.max_pp,
-            accuracy=self.accuracy,
-            crit_rate=self.crit_rate,
-            priority=self.priority,
-            must_hit=self.must_hit,
-            info=self.info,
-            category_id=self.category.id,  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
-            type_id=self.type.id,
-            hide_effect_id=self.hide_effect.id if self.hide_effect else None,  # pyright: ignore[reportCallIssue, reportAttributeAccessIssue] 旧转换暂保留
-            atk_num=self.atk_num,
-            advance_id=self.advance.id if self.advance else None,
-        )
 
 
 class SkillORM(SkillBase, table=True):

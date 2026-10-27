@@ -1,9 +1,9 @@
 from enum import Enum
-from typing import ClassVar, Optional, cast
+from typing import ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
 
 
@@ -73,12 +73,7 @@ class AchievementRefsMixin(SQLModel):
     )
 
 
-class Achievement(
-    BaseAchievement,
-    AchievementRefsMixin,
-    AbilityBonusMixin,
-    ConvertToORM['AchievementORM'],
-):
+class Achievement(BaseAchievement, AchievementRefsMixin, AbilityBonusMixin):
     """成就资源"""
 
     title_id: int | None = Field(default=None, description='称号ID')
@@ -86,60 +81,6 @@ class Achievement(
     original_title: str | None = Field(
         default=None, description='成就称号原始名称，包含分隔符'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[AchievementORM]':
-        return AchievementORM
-
-    def to_orm(self) -> 'AchievementORM':
-        if self.title_id is not None:
-            title_part = TitlePartORM(
-                id=self.title_id,
-                achievement_id=self.id,
-                name=cast(str, self.title),
-                original_name=cast(str, self.original_title),
-                ability_desc=self.ability_desc,
-                attr_bonus=TitleAttrBonusORM(**self.attr_bonus.model_dump())
-                if self.attr_bonus
-                else None,
-            )
-        else:
-            title_part = None
-
-        return AchievementORM(
-            id=self.id,
-            name=self.name,
-            point=self.point,
-            desc=self.desc,
-            is_hide=self.is_hide,
-            type_id=self.type.id,
-            branch_id=self.branch.id,
-            next_level_achievement_id=self.next_level_achievement.id
-            if self.next_level_achievement
-            else None,
-            title_part=title_part,
-            is_ability_bonus=self.is_ability_bonus,
-            ability_desc=self.ability_desc,
-        )
-
-    def to_title(self) -> 'Title | None':
-        if self.title_id is None:
-            return None
-
-        kwargs = self.model_dump()
-        title_id = kwargs.pop('title_id')
-        title_name = kwargs.pop('title')
-        achievement_id = kwargs.pop('id')
-        achievement_name = kwargs.pop('name')
-
-        return Title(
-            id=title_id,
-            name=title_name,
-            original_name=kwargs['original_title'],
-            achievement_id=achievement_id,
-            achievement_name=achievement_name,
-            **kwargs,
-        )
 
 
 class AchievementORM(BaseAchievement, AbilityBonusMixin, table=True):
@@ -177,6 +118,7 @@ class AchievementORM(BaseAchievement, AbilityBonusMixin, table=True):
             'uselist': False,
         },
     )
+    # 成就可以没有称号；存在时至多关联一个称号。
     title_part: Optional['TitlePartORM'] = Relationship(
         back_populates='achievement',
         sa_relationship_kwargs={
@@ -187,7 +129,7 @@ class AchievementORM(BaseAchievement, AbilityBonusMixin, table=True):
 
 class BaseTitle(BaseAchievement, AbilityBonusMixin):
     id: int = Field(description='称号ID')
-    achievement_id: int = Field('成就ID，由 SeerAPI 生成，游戏内不存在该ID')
+    achievement_id: int = Field(description='成就ID，由 SeerAPI 生成，游戏内不存在该ID')
     achievement_name: str = Field(description='成就名称')
     name: str = Field(description='称号名称')
     original_name: str = Field(description='称号原始名称，包含分隔符')
@@ -202,15 +144,20 @@ class Title(BaseTitle, AchievementRefsMixin):
 
 
 class TitlePartORM(BaseResModel, TitleInfoMixin, table=True):
+    """成就的可选附属记录；每个称号必须归属于唯一成就。"""
+
     ability_desc: str | None = Field(default=None, description='能力加成描述')
 
-    achievement: list['AchievementORM'] = Relationship(
+    achievement: 'AchievementORM' = Relationship(
         back_populates='title_part',
         sa_relationship_kwargs={
             'primaryjoin': 'TitlePartORM.achievement_id == AchievementORM.id',
+            'uselist': False,
         },
     )
-    achievement_id: int = Field(foreign_key='achievement.id')
+    achievement_id: int = Field(
+        foreign_key='achievement.id', unique=True, nullable=False
+    )
     attr_bonus: Optional['TitleAttrBonusORM'] = Relationship(
         back_populates='title_part',
         sa_relationship_kwargs={
@@ -233,7 +180,7 @@ class BaseAchievementType(BaseResModel):
         return 'achievement_type'
 
 
-class AchievementType(BaseAchievementType, ConvertToORM['AchievementTypeORM']):
+class AchievementType(BaseAchievementType):
     """成就类型资源"""
 
     achievement: list[ResourceRef['Achievement']] = Field(
@@ -242,17 +189,6 @@ class AchievementType(BaseAchievementType, ConvertToORM['AchievementTypeORM']):
     branch: list[ResourceRef['AchievementBranch']] = Field(
         default_factory=list, description='该类型下的成就分支'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['AchievementTypeORM']:
-        return AchievementTypeORM
-
-    def to_orm(self) -> 'AchievementTypeORM':
-        return AchievementTypeORM(
-            id=self.id,
-            name=self.name,
-            point_total=self.point_total,
-        )
 
 
 class AchievementTypeORM(BaseAchievementType, table=True):
@@ -276,26 +212,13 @@ class BaseAchievementBranch(BaseResModel):
         return 'achievement_branch'
 
 
-class AchievementBranch(BaseAchievementBranch, ConvertToORM['AchievementBranchORM']):
+class AchievementBranch(BaseAchievementBranch):
     """成就分支资源，当is_series为True时，分支存放同一个系列的成就，反之仅作为分类使用"""
 
     achievement: list[ResourceRef['Achievement']] = Field(
         default_factory=list, description='该分支下的成就'
     )
     type: ResourceRef['AchievementType'] = Field(description='成就所属的类型')
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[AchievementBranchORM]':
-        return AchievementBranchORM
-
-    def to_orm(self) -> 'AchievementBranchORM':
-        return AchievementBranchORM(
-            id=self.id,
-            name=self.name,
-            is_series=self.is_series,
-            point_total=self.point_total,
-            type_id=self.type.id,
-        )
 
 
 class AchievementBranchORM(BaseAchievementBranch, table=True):

@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -22,22 +22,10 @@ class BasePeakPool(BaseResModel):
         return 'peak_pool'
 
 
-class PeakPool(BasePeakPool, ConvertToORM['PeakPoolORM']):
+class PeakPool(BasePeakPool):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='该池内的精灵'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[PeakPoolORM]':
-        return PeakPoolORM
-
-    def to_orm(self) -> 'PeakPoolORM':
-        return PeakPoolORM(
-            id=self.id,
-            count=self.count,
-            start_time=self.start_time,
-            end_time=self.end_time,
-        )
 
 
 class PeakPoolORM(BasePeakPool, table=True):
@@ -56,22 +44,10 @@ class BasePeakExpertPool(BaseResModel):
         return 'peak_expert_pool'
 
 
-class PeakExpertPool(BasePeakExpertPool, ConvertToORM['PeakExpertPoolORM']):
+class PeakExpertPool(BasePeakExpertPool):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='该池内的精灵'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[PeakExpertPoolORM]':
-        return PeakExpertPoolORM
-
-    def to_orm(self) -> 'PeakExpertPoolORM':
-        return PeakExpertPoolORM(
-            id=self.id,
-            count=self.count,
-            start_time=self.start_time,
-            end_time=self.end_time,
-        )
 
 
 class PeakExpertPoolORM(BasePeakExpertPool, table=True):
@@ -89,23 +65,10 @@ class BasePeakPoolVote(BaseResModel):
         return 'peak_pool_vote'
 
 
-class PeakPoolVote(BasePeakPoolVote, ConvertToORM['PeakPoolVoteORM']):
+class PeakPoolVote(BasePeakPoolVote):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='参与投票的精灵'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[PeakPoolVoteORM]':
-        return PeakPoolVoteORM
-
-    def to_orm(self) -> 'PeakPoolVoteORM':
-        return PeakPoolVoteORM(
-            id=self.id,
-            start_time=self.start_time,
-            end_time=self.end_time,
-            count=self.count,
-            subkey=self.subkey,
-        )
 
 
 class PeakPoolVoteORM(BasePeakPoolVote, table=True):

@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -21,23 +21,10 @@ class BasePeakCostPool(BaseResModel):
         return 'peak_cost_pool'
 
 
-class PeakCostPool(BasePeakCostPool, ConvertToORM['PeakCostPoolORM']):
+class PeakCostPool(BasePeakCostPool):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='该池内的精灵'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[PeakCostPoolORM]':
-        return PeakCostPoolORM
-
-    def to_orm(self) -> 'PeakCostPoolORM':
-        return PeakCostPoolORM(
-            id=self.id,
-            cost=self.cost,
-            name=self.name,
-            start_time=self.start_time,
-            end_time=self.end_time,
-        )
 
 
 class PeakCostPoolORM(BasePeakCostPool, table=True):

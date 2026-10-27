@@ -4,10 +4,7 @@ from typing_extensions import Self
 from pydantic import BaseModel
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
@@ -83,35 +80,13 @@ class EquipBonusBase(SQLModel):
     desc: str = Field(description='部件描述')
 
 
-class EquipBonus(EquipBonusBase, EquipEffect, ConvertToORM['EquipBonusORM']):
+class EquipBonus(EquipBonusBase, EquipEffect):
     attribute: SixAttributes | None = Field(
         default=None, description='属性加成，仅在部件有属性加成时有效'
     )
     other_attribute: OtherAttribute | None = Field(
         default=None, description='其他属性加成，仅在部件有命中/闪避/暴击加成时有效'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['EquipBonusORM']:
-        return EquipBonusORM
-
-    def to_orm(self) -> 'EquipBonusORM':
-        other_attr_kwargs = (
-            self.other_attribute.model_dump() if self.other_attribute else {}
-        )
-        effect_in_use_orm = None
-        if self.eid_effect:
-            effect_in_use_orm = self.eid_effect.to_orm()
-
-        return EquipBonusORM(
-            desc=self.desc,
-            effect_in_use=effect_in_use_orm,
-            newse_id=self.newse_id,
-            attribute=EquipBonusAttrORM(**self.attribute.model_dump())
-            if self.attribute
-            else None,
-            **other_attr_kwargs,
-        )
 
 
 class EquipBonusORM(EquipBonusBase, table=True):
@@ -149,7 +124,7 @@ class SuitBonusBase(BaseResModel):
         return 'suit_bonus'
 
 
-class SuitBonus(SuitBonusBase, EquipEffect, ConvertToORM['SuitBonusORM']):
+class SuitBonus(SuitBonusBase, EquipEffect):
     effective_pets: list[ResourceRef['Pet']] | None = Field(
         default=None,
         description='表示套装效果仅在这些精灵上生效，null表示对所有精灵都生效',
@@ -157,25 +132,6 @@ class SuitBonus(SuitBonusBase, EquipEffect, ConvertToORM['SuitBonusORM']):
     attribute: SixAttributes | None = Field(
         default=None, description='属性加成，仅在套装效果为属性加成时有效'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SuitBonusORM']:
-        return SuitBonusORM
-
-    def to_orm(self) -> 'SuitBonusORM':
-        effect_in_use_orm = None
-        if self.eid_effect:
-            effect_in_use_orm = self.eid_effect.to_orm()
-
-        return SuitBonusORM(
-            id=self.id,
-            desc=self.desc,
-            newse_id=self.newse_id,
-            effect_in_use=effect_in_use_orm,
-            attribute=SuitBonusAttrORM(**self.attribute.model_dump())
-            if self.attribute
-            else None,
-        )
 
 
 class SuitBonusORM(SuitBonusBase, table=True):
@@ -213,27 +169,13 @@ class SuitBase(BaseResModel):
         return 'suit'
 
 
-class Suit(SuitBase, ConvertToORM['SuitORM']):
+class Suit(SuitBase):
     equips: list[ResourceRef['Equip']] = Field(
         default_factory=list, description='部件列表'
     )
     bonus: SuitBonus | None = Field(
         default=None, description='套装效果，仅当该套装为能力加成套装时有效'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SuitORM']:
-        return SuitORM
-
-    def to_orm(self) -> 'SuitORM':
-        return SuitORM(
-            id=self.id,
-            name=self.name,
-            transform=self.transform,
-            tran_speed=self.tran_speed,
-            suit_desc=self.suit_desc,
-            bonus=self.bonus.to_orm() if self.bonus else None,
-        )
 
 
 class SuitORM(SuitBase, table=True):
@@ -259,7 +201,7 @@ class EquipBase(BaseResModel):
         return 'equip'
 
 
-class Equip(EquipBase, ConvertToORM['EquipORM']):
+class Equip(EquipBase):
     item: ResourceRef['Item'] = Field(description='装备部件物品资源引用')
     bonus: EquipBonus | None = Field(
         default=None, description='部件效果，仅当该部件为能力加成部件时有效'
@@ -275,25 +217,6 @@ class Equip(EquipBase, ConvertToORM['EquipORM']):
         default=None,
         description='部件PK加成，战队保卫战等老玩法使用，当三个加成项都为0时为null',
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['EquipORM']:
-        return EquipORM
-
-    def to_orm(self) -> 'EquipORM':
-        pk_kwargs = self.pk_attribute.model_dump() if self.pk_attribute else {}
-        return EquipORM(
-            id=self.id,
-            name=self.name,
-            speed=self.speed,
-            part_type_id=self.part_type.id,
-            suit_id=self.suit.id if self.suit else None,
-            occasion_id=self.occasion.id if self.occasion else None,
-            bonus=self.bonus.to_orm() if self.bonus else None,
-            x_position=self.x_position,
-            y_position=self.y_position,
-            **pk_kwargs,
-        )
 
 
 class EquipORM(EquipBase, table=True):
@@ -331,18 +254,8 @@ class EquipTypeBase(BaseResModel):
         return 'equip_type'
 
 
-class EquipType(EquipTypeBase, ConvertToORM['EquipTypeORM']):
+class EquipType(EquipTypeBase):
     equip: list[ResourceRef] = Field(default_factory=list, description='部件列表')
-
-    @classmethod
-    def get_orm_model(cls) -> type['EquipTypeORM']:
-        return EquipTypeORM
-
-    def to_orm(self) -> 'EquipTypeORM':
-        return EquipTypeORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class EquipTypeORM(EquipTypeBase, table=True):
@@ -359,20 +272,8 @@ class EquipEffectiveOccasionBase(BaseResModel):
         return 'equip_effective_occasion'
 
 
-class EquipEffectiveOccasion(
-    EquipEffectiveOccasionBase, ConvertToORM['EquipEffectiveOccasionORM']
-):
+class EquipEffectiveOccasion(EquipEffectiveOccasionBase):
     equip: list[ResourceRef] = Field(default_factory=list, description='部件列表')
-
-    @classmethod
-    def get_orm_model(cls) -> type['EquipEffectiveOccasionORM']:
-        return EquipEffectiveOccasionORM
-
-    def to_orm(self) -> 'EquipEffectiveOccasionORM':
-        return EquipEffectiveOccasionORM(
-            id=self.id,
-            description=self.description,
-        )
 
 
 class EquipEffectiveOccasionORM(EquipEffectiveOccasionBase, table=True):

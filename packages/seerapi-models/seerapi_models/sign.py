@@ -1,11 +1,6 @@
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
-
-MULTIPLIER = 10000
+from seerapi_models.build_model import BaseResModel
 
 
 class BaseSign(BaseResModel):
@@ -30,35 +25,10 @@ class BaseSign(BaseResModel):
         return 'sign'
 
 
-class Sign(BaseSign, ConvertToORM['SignORM']):
+class Sign(BaseSign):
     subitem: dict[int, 'SignSubitem'] = Field(
         default_factory=dict, description='子项，key为子项内部ID，value为子项对象'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[SignORM]':
-        return SignORM
-
-    def to_orm(self) -> 'SignORM':
-        return SignORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            sort=self.sort,
-            is_show_num=self.is_show_num,
-            num_des=self.num_des,
-            subitem=[
-                SignSubitemORM(
-                    id=self.id * MULTIPLIER + subitem.subitem_id,
-                    subitem_id=subitem.subitem_id,
-                    icon_subid=subitem.icon_subid,
-                    name=subitem.name,
-                    desc=subitem.desc,
-                    sign_id=self.id,
-                )
-                for subitem in self.subitem.values()
-            ],
-        )
 
 
 class SignORM(BaseSign, table=True):

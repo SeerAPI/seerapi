@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
@@ -35,22 +35,8 @@ class VariationEffectBase(BaseResModel):
         return 'pet_variation'
 
 
-class VariationEffect(
-    VariationEffectBase, EffectSeData, ConvertToORM['VariationEffectORM']
-):
+class VariationEffect(VariationEffectBase, EffectSeData):
     """特质效果"""
-
-    @classmethod
-    def get_orm_model(cls) -> type['VariationEffectORM']:
-        return VariationEffectORM
-
-    def to_orm(self) -> 'VariationEffectORM':
-        return VariationEffectORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            effect_in_use=self.effect.to_orm(),
-        )
 
 
 class VariationEffectORM(VariationEffectBase, EffectSeDataORM, table=True):
@@ -67,24 +53,10 @@ class PetEffectBase(EffectSeDataBase):
         return 'pet_effect'
 
 
-class PetEffect(PetEffectBase, EffectSeData, ConvertToORM['PetEffectORM']):
+class PetEffect(PetEffectBase, EffectSeData):
     effect_group: ResourceRef['PetEffectGroup'] = Field(
         description='特性组资源引用，同特性的不同星级属于同一组'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetEffectORM']:
-        return PetEffectORM
-
-    def to_orm(self) -> 'PetEffectORM':
-        return PetEffectORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            effect_in_use=self.effect.to_orm(),
-            star_level=self.star_level,
-            effect_group_id=self.effect_group.id,
-        )
 
 
 class PetEffectORM(PetEffectBase, EffectSeDataORM, table=True):
@@ -103,20 +75,10 @@ class PetEffectGroupBase(BaseResModel):
         return 'pet_effect_group'
 
 
-class PetEffectGroup(PetEffectGroupBase, ConvertToORM['PetEffectGroupORM']):
+class PetEffectGroup(PetEffectGroupBase):
     effect: list[ResourceRef[PetEffect]] = Field(
         default_factory=list, description='特性列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetEffectGroupORM']:
-        return PetEffectGroupORM
-
-    def to_orm(self) -> 'PetEffectGroupORM':
-        return PetEffectGroupORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class PetEffectGroupORM(PetEffectGroupBase, table=True):

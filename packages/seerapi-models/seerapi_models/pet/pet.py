@@ -1,11 +1,9 @@
-from typing import TYPE_CHECKING, ClassVar, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.api import api_resource
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
 
 if TYPE_CHECKING:
@@ -19,8 +17,8 @@ if TYPE_CHECKING:
         SuitBonusORM,
     )
     from seerapi_models.mintmark import MintmarkORM
-    from seerapi_models.peak_cost import PeakCostPool, PeakCostPoolORM
-    from seerapi_models.peak_pool import (
+    from seerapi_models.peak.peak_cost import PeakCostPool, PeakCostPoolORM
+    from seerapi_models.peak.peak_pool import (
         PeakExpertPool,
         PeakExpertPoolORM,
         PeakPool,
@@ -53,7 +51,8 @@ class PetGender(BaseResModel):
         return 'pet_gender'
 
 
-class PetGenderORM(PetGender, table=True): ...
+class PetGenderORM(PetGender, table=True):
+    pass
 
 
 class PetVipBuff(BaseResModel):
@@ -67,7 +66,8 @@ class PetVipBuff(BaseResModel):
         return 'pet_vipbuff'
 
 
-class PetVipBuffORM(PetVipBuff, table=True): ...
+class PetVipBuffORM(PetVipBuff, table=True):
+    pass
 
 
 class PetMountType(BaseResModel):
@@ -81,7 +81,8 @@ class PetMountType(BaseResModel):
         return 'pet_mount_type'
 
 
-class PetMountTypeORM(PetMountType, table=True): ...
+class PetMountTypeORM(PetMountType, table=True):
+    pass
 
 
 class BaseStatORM(SixAttributesORMBase, table=True):
@@ -145,24 +146,6 @@ class DiyStatsRange(SQLModel):
     min: SixAttributes = Field(description='精灵自定义种族值最小值')
     max: SixAttributes = Field(description='精灵自定义种族值最大值')
 
-    def to_orm(self, pet_id: int) -> DiyStatsRangeORM:
-        """将DiyStats转换为DiyStatsRangeORM"""
-        return DiyStatsRangeORM(
-            id=pet_id,
-            atk_min=int(self.min.atk),
-            def_min=int(self.min.def_),
-            sp_atk_min=int(self.min.sp_atk),
-            sp_def_min=int(self.min.sp_def),
-            spd_min=int(self.min.spd),
-            hp_min=int(self.min.hp),
-            atk_max=int(self.max.atk),
-            def_max=int(self.max.def_),
-            sp_atk_max=int(self.max.sp_atk),
-            sp_def_max=int(self.max.sp_def),
-            spd_max=int(self.max.spd),
-            hp_max=int(self.max.hp),
-        )
-
 
 class SkillInPetBase(SQLModel):
     __tablename__: ClassVar[str] = 'skill_in_pet'  # pyright: ignore
@@ -193,7 +176,7 @@ class SkillInPetORM(SkillInPetBase, table=True):
         foreign_key='skill_activation_item.id',
     )
     skill_activation_item: Optional['SkillActivationItemORM'] = Relationship(
-        back_populates='skill_in_pet',
+        back_populates='skill_links',
         sa_relationship_kwargs={
             'primaryjoin': 'SkillInPetORM.skill_activation_item_id == SkillActivationItemORM.id',
         },
@@ -226,7 +209,8 @@ class PetBase(BaseResModel):
         return 'pet'
 
 
-class Pet(PetBase, ConvertToORM['PetORM']):
+@api_resource(summary='精灵')
+class Pet(PetBase):
     type: ResourceRef['TypeCombination'] = Field(description='精灵属性')
     base_stats: SixAttributes = Field(description='精灵种族值')
     pet_class: ResourceRef['PetClass'] | None = Field(
@@ -272,68 +256,6 @@ class Pet(PetBase, ConvertToORM['PetORM']):
     advance: ResourceRef['PetAdvance'] | None = Field(
         default=None, description='精灵觉醒信息'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[PetORM]':
-        return PetORM
-
-    def to_orm(self) -> 'PetORM':
-        base_stats = BaseStatORM(
-            id=self.id,
-            **self.base_stats.model_dump(),
-        )
-        yielding_ev = YieldingEvORM(
-            id=self.id,
-            **self.yielding_ev.model_dump(),
-        )
-        diy_stats = self.diy_stats.to_orm(self.id) if self.diy_stats else None
-        skill_links = [
-            SkillInPetORM(
-                skill_id=skill.skill.id,
-                pet_id=self.id,
-                learning_level=skill.learning_level,
-                is_special=skill.is_special,
-                is_advanced=skill.is_advanced,
-                is_fifth=skill.is_fifth,
-                skill_activation_item_id=(
-                    skill.skill_activation_item.id
-                    if skill.skill_activation_item
-                    else None
-                ),
-            )
-            for skill in self.skill
-        ]
-        return PetORM(  # pyright: ignore[reportCallIssue] 旧转换暂保留
-            id=self.id,
-            name=self.name,
-            yielding_exp=self.yielding_exp,
-            catch_rate=self.catch_rate,
-            evolving_lv=self.evolving_lv,
-            releaseable=self.releaseable,
-            fusion_master=self.fusion_master,
-            fusion_sub=self.fusion_sub,
-            has_resistance=self.has_resistance,
-            type_id=self.type.id,
-            gender=int(self.gender),  # pyright: ignore[reportArgumentType] 旧转换暂保留
-            pet_class_id=self.pet_class.id if self.pet_class else None,
-            base_stats_id=cast(int, base_stats.id),
-            base_stats=base_stats,
-            skill_links=skill_links,
-            yielding_ev_id=cast(int, yielding_ev.id),
-            yielding_ev=yielding_ev,
-            vipbuff=int(self.vipbuff),  # pyright: ignore[reportArgumentType] 旧转换暂保留
-            mount_type=int(self.mount_type),  # pyright: ignore[reportArgumentType] 旧转换暂保留
-            diy_stats_id=diy_stats.id if diy_stats else None,
-            diy_stats=diy_stats,
-            resource_id=self.resource_id,
-            enemy_resource_id=self.enemy_resource_id,
-            peak_pool_id=self.peak_pool.id if self.peak_pool else None,
-            peak_cost_pool_id=self.peak_cost_pool.id if self.peak_cost_pool else None,
-            peak_expert_pool_id=self.peak_expert_pool.id
-            if self.peak_expert_pool
-            else None,
-            peak_pool_vote_id=self.peak_pool_vote_id,
-        )
 
 
 class PetORM(PetBase, table=True):
@@ -475,27 +397,12 @@ class PetClassBase(BaseResModel):
         return 'pet_class'
 
 
-class PetClass(PetClassBase, ConvertToORM['PetClassORM']):
+class PetClass(PetClassBase):
     """描述一个精灵类别，所有第一形态为同一ID的精灵为一类"""
 
     evolution_chain: list[ResourceRef['Pet']] = Field(
         description='精灵进化链，从第一形态到最终形态的精灵列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetClassORM']:
-        return PetClassORM
-
-    def to_orm(self) -> 'PetClassORM':
-        return PetClassORM(
-            id=self.id,
-            is_variant_pet=self.is_variant_pet,
-            is_dark_pet=self.is_dark_pet,
-            is_shine_pet=self.is_shine_pet,
-            is_rare_pet=self.is_rare_pet,
-            is_breeding_pet=self.is_breeding_pet,
-            is_fusion_pet=self.is_fusion_pet,
-        )
 
 
 class PetClassORM(PetClassBase, table=True):

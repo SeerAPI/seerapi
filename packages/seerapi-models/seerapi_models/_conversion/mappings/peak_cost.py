@@ -1,0 +1,30 @@
+"""API 映射与转换契约。"""
+
+from seerapi_models.common import ResourceRef
+from seerapi_models.peak.peak_cost import PeakCostPool, PeakCostPoolORM
+from seerapi_models.pet.pet import Pet
+
+from ..plans import REFERENCE, ConversionPlan, Relation
+from ..registry import register
+from ..state import loaded_id
+
+
+@register(
+    PeakCostPoolORM,
+    ConversionPlan(
+        relations=(Relation('pet', REFERENCE),),
+    ),
+)
+def convert_peak_cost_pool(source: PeakCostPoolORM) -> 'PeakCostPool':
+
+    return PeakCostPool(
+        id=source.id,
+        cost=source.cost,
+        name=source.name,
+        start_time=source.start_time,
+        end_time=source.end_time,
+        pet=[
+            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pet', 'id'))
+            for item in source.pet
+        ],
+    )

@@ -4,10 +4,7 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 from sqlalchemy import UniqueConstraint
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -68,7 +65,7 @@ class BaseFactorDesign(BaseResModel):
         return 'factor_design'
 
 
-class FactorDesign(BaseFactorDesign, ConvertToORM['FactorDesignORM']):
+class FactorDesign(BaseFactorDesign):
     achievement: ResourceRef['Achievement'] | None = Field(
         default=None, description='可通过该因子关卡获得的成就'
     )
@@ -78,47 +75,6 @@ class FactorDesign(BaseFactorDesign, ConvertToORM['FactorDesignORM']):
         default=None,
         description='可在该关卡页面兑换的刻印，当该关卡不支持兑换刻印时为 null',
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['FactorDesignORM']:
-        return FactorDesignORM
-
-    def to_orm(self) -> 'FactorDesignORM':
-        """构造关卡的完整对象图，同一关卡内的规则由多个难度共享。"""
-        definitions: dict[int, FactorDesignRule] = {}
-        for difficulty in self.difficulties:
-            for rule in difficulty.rules:
-                existing = definitions.get(rule.id)
-                if existing is not None and existing != rule:
-                    raise ValueError(
-                        f'Conflicting rule {rule.id} in factor design {self.id}'
-                    )
-                definitions[rule.id] = rule
-
-        rules = {
-            rule_id: FactorDesignRuleORM(
-                rule_id=rule_id,
-                tips=rule.tips,
-                fail_tips=rule.fail_tips,
-                args=list(rule.args),
-                user_info=list(rule.user_info),
-                design_id=self.id,
-            )
-            for rule_id, rule in definitions.items()
-        }
-        return FactorDesignORM(
-            id=self.id,
-            achievement_id=self.achievement.id if self.achievement else None,
-            reward_id=self.reward.id,
-            mintmark_reward_id=self.mintmark_reward.id
-            if self.mintmark_reward
-            else None,
-            rule_definitions=list(rules.values()),
-            difficulties=[
-                _difficulty_to_orm(difficulty, position, rules, self.id)
-                for position, difficulty in enumerate(self.difficulties)
-            ],
-        )
 
 
 class FactorDesignORM(BaseFactorDesign, table=True):
@@ -204,36 +160,3 @@ class FactorDesignDifficultyBannedPetLink(SQLModel, table=True):
         back_populates='banned_pet_links'
     )
     pet: 'PetORM' = Relationship()
-
-
-def _difficulty_to_orm(
-    difficulty: FactorDesignDifficulty,
-    position: int,
-    rules: dict[int, FactorDesignRuleORM],
-    design_id: int,
-) -> FactorDesignDifficultyORM:
-    return FactorDesignDifficultyORM(
-        id=difficulty.id,
-        design_id=design_id,
-        level=difficulty.level,
-        reward_count=difficulty.reward_count,
-        position=position,
-        tasks=[
-            FactorDesignTaskORM(
-                id=task.id,
-                desc=task.desc,
-                is_single_pet=task.is_single_pet,
-                boss_pet_id=task.boss_pet.id,
-                position=task_position,
-            )  # type: ignore
-            for task_position, task in enumerate(difficulty.tasks)
-        ],
-        rule_links=[
-            FactorDesignDifficultyRuleLink(rule=rules[rule.id], position=rule_position)
-            for rule_position, rule in enumerate(difficulty.rules)
-        ],
-        banned_pet_links=[
-            FactorDesignDifficultyBannedPetLink(pet_id=pet.id, position=pet_position)
-            for pet_position, pet in enumerate(difficulty.banned_pets)
-        ],
-    )

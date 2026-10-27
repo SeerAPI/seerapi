@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -33,26 +33,8 @@ class BaseAutocardRole(BaseResModel):
         return 'autocard_role'
 
 
-class AutocardRole(BaseAutocardRole, ConvertToORM['AutocardRoleORM']):
+class AutocardRole(BaseAutocardRole):
     element_type: ResourceRef['AutocardElementType'] = Field(description='角色元素类型')
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[AutocardRoleORM]':
-        return AutocardRoleORM
-
-    def to_orm(self) -> 'AutocardRoleORM':
-        return AutocardRoleORM(
-            id=self.id,
-            name=self.name,
-            description=self.description,
-            health=self.health,
-            skill_desc=self.skill_desc,
-            skill_cost=self.skill_cost,
-            is_passive_skill=self.is_passive_skill,
-            skill_game_limit=self.skill_game_limit,
-            skill_round_limit=self.skill_round_limit,
-            element_type_id=self.element_type.id,
-        )
 
 
 class AutocardRoleORM(BaseAutocardRole, table=True):

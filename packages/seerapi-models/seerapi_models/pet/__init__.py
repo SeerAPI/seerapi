@@ -16,6 +16,14 @@ from .pet import (
     YieldingEvORM,
 )
 from .pet_advance import PetAdvance, PetAdvanceORM
+from .pet_effect import (
+    PetEffect,
+    PetEffectGroup,
+    PetEffectGroupORM,
+    PetEffectORM,
+    VariationEffect,
+    VariationEffectORM,
+)
 from .pet_skin import (
     PetSkin,
     PetSkinCategory,
@@ -48,6 +56,10 @@ __all__ = [
     'PetArchiveStoryEntryORM',
     'PetClass',
     'PetClassORM',
+    'PetEffect',
+    'PetEffectGroup',
+    'PetEffectGroupORM',
+    'PetEffectORM',
     'PetEncyclopediaEntry',
     'PetEncyclopediaEntryORM',
     'PetGender',
@@ -71,5 +83,7 @@ __all__ = [
     'SoulmarkORM',
     'SoulmarkTagCategory',
     'SoulmarkTagORM',
+    'VariationEffect',
+    'VariationEffectORM',
     'YieldingEvORM',
 ]

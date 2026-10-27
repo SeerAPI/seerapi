@@ -39,19 +39,6 @@ class ApiMetadata(BaseModel):
         description='补丁版本',
     )
 
-    def to_orm(self) -> 'ApiMetadataORM':
-        return ApiMetadataORM(
-            api_url=self.api_url,
-            api_version=self.api_version,
-            generator_name=self.generator_name,
-            generator_version=self.generator_version,
-            generate_time=self.generate_time,
-            data_source=self.data_source,
-            data_version=self.data_version,
-            patch_source=self.patch_source,
-            patch_version=self.patch_version,
-        )
-
 
 class ApiMetadataORM(ApiMetadata, SQLModel, table=True):
     __tablename__ = 'api_metadata'  # type: ignore

@@ -3,16 +3,18 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 from pydantic import AliasChoices
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
+from seerapi_models.build_model import BaseResModel
+from seerapi_models.common import (
+    EidEffectInUse,
+    EidEffectInUseORM,
+    ResourceRef,
 )
-from seerapi_models.common import EidEffectInUse, EidEffectInUseORM, ResourceRef
 
 if TYPE_CHECKING:
     from seerapi_models.items import FactorORM
 
-    from .pet import Pet, PetAdvance, PetAdvanceORM, PetORM
+    from .pet import Pet, PetORM
+    from .pet_advance import PetAdvance, PetAdvanceORM
 
 
 class PetSoulmarkLink(SQLModel, table=True):
@@ -53,7 +55,7 @@ class SoulmarkBase(BaseResModel):
         return 'soulmark'
 
 
-class Soulmark(SoulmarkBase, ConvertToORM['SoulmarkORM']):
+class Soulmark(SoulmarkBase):
     __name_fields__: ClassVar[list[str]] = ['effect_alias']
 
     pet: list[ResourceRef['Pet']] = Field(description='可持有该魂印的精灵ID')
@@ -79,23 +81,6 @@ class Soulmark(SoulmarkBase, ConvertToORM['SoulmarkORM']):
         default=None,
         description='觉醒后的魂印资源，该字段仅在该魂印是神谕觉醒魂印时有效',
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['SoulmarkORM']:
-        return SoulmarkORM
-
-    def to_orm(self) -> 'SoulmarkORM':
-        return SoulmarkORM(
-            id=self.id,
-            desc=self.desc,
-            intensified=self.intensified,
-            is_adv=self.is_adv,
-            effect_in_use=self.effect.to_orm() if self.effect else None,
-            intensified_to_id=self.intensified_to.id if self.intensified_to else None,
-            desc_formatting_adjustment=self.desc_formatting_adjustment,
-            pve_effective=self.pve_effective,
-            analyze_desc=self.analyze_desc,
-        )
 
 
 class SoulmarkORM(SoulmarkBase, table=True):
@@ -148,18 +133,8 @@ class SoulmarkTagBase(BaseResModel):
         return 'soulmark_tag'
 
 
-class SoulmarkTagCategory(SoulmarkTagBase, ConvertToORM['SoulmarkTagORM']):
+class SoulmarkTagCategory(SoulmarkTagBase):
     soulmark: list[ResourceRef] = Field(default_factory=list, description='魂印列表')
-
-    @classmethod
-    def get_orm_model(cls) -> type['SoulmarkTagORM']:
-        return SoulmarkTagORM
-
-    def to_orm(self) -> 'SoulmarkTagORM':
-        return SoulmarkTagORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class SoulmarkTagORM(SoulmarkTagBase, table=True):

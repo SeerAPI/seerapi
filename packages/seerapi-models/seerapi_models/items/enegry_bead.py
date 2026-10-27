@@ -2,7 +2,7 @@ from typing import ClassVar, Optional
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
@@ -26,31 +26,12 @@ class EnergyBeadBase(BaseResModel):
         return 'energy_bead'
 
 
-class EnergyBead(EnergyBeadBase, ConvertToORM['EnergyBeadORM']):
+class EnergyBead(EnergyBeadBase):
     item: ResourceRef['Item'] = Field(description='能量珠物品资源引用')
     effect: EidEffectInUse = Field(description='能量珠效果')
     ability_buff: SixAttributes | None = Field(
         default=None, description='能力加成数值，仅当能量珠效果为属性加成时有效'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['EnergyBeadORM']:
-        return EnergyBeadORM
-
-    def to_orm(self) -> 'EnergyBeadORM':
-        return EnergyBeadORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            idx=self.idx,
-            effect_in_use=self.effect.to_orm(),
-            use_times=self.use_times,
-            ability_buff=EnergyBeadBuffAttrORM(
-                **self.ability_buff.model_dump(),
-            )
-            if self.ability_buff
-            else None,
-        )
 
 
 class EnergyBeadORM(EnergyBeadBase, table=True):

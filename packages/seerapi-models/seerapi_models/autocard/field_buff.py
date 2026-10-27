@@ -2,10 +2,7 @@ from typing import ClassVar
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 
 
 class Buff(SQLModel):
@@ -26,31 +23,10 @@ class BaseAutocardField(BaseResModel):
         return 'autocard_field'
 
 
-class AutocardField(BaseAutocardField, ConvertToORM['AutocardFieldORM']):
+class AutocardField(BaseAutocardField):
     buff_stage: dict[int, list[Buff]] = Field(
         description='Buff阶段，包含每个阶段的所有可选项'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['AutocardFieldORM']:
-        return AutocardFieldORM
-
-    def to_orm(self) -> 'AutocardFieldORM':
-        return AutocardFieldORM(
-            id=self.id,
-            name=self.name,
-            buffs=[
-                AutocardFieldBuffORM(
-                    field_id=self.id,
-                    stage=stage,
-                    name=buff.name,
-                    description=buff.description,
-                    open_turn=buff.open_turn,
-                )
-                for stage, buffs in self.buff_stage.items()
-                for buff in buffs
-            ],
-        )
 
 
 class AutocardFieldORM(BaseAutocardField, table=True):

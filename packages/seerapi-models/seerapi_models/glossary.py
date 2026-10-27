@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -40,7 +40,7 @@ class GlossaryEntryBase(BaseResModel):
         return 'glossary_entry'
 
 
-class GlossaryEntry(GlossaryEntryBase, ConvertToORM['GlossaryEntryORM']):
+class GlossaryEntry(GlossaryEntryBase):
     link: list[ResourceRef['GlossaryEntry']] | None = Field(
         default_factory=list,
         description='术语链接，用于指示显示该术语时应同时显示的其他术语',
@@ -48,18 +48,6 @@ class GlossaryEntry(GlossaryEntryBase, ConvertToORM['GlossaryEntryORM']):
     pet: list[ResourceRef['Pet']] | None = Field(
         default=None, description='用于指示该术语是否是特定精灵专属的'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['GlossaryEntryORM']:
-        return GlossaryEntryORM
-
-    def to_orm(self) -> 'GlossaryEntryORM':
-        return GlossaryEntryORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            kind=self.kind,
-        )
 
 
 class GlossaryEntryORM(GlossaryEntryBase, table=True):

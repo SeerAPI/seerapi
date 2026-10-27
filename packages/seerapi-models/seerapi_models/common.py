@@ -23,14 +23,9 @@ from sqlmodel import JSON, Column, Computed, Field, Numeric, Relationship
 from sqlmodel._compat import SQLModelConfig
 
 from ._utils import move_to_last
-from .build_model import (
-    BaseGeneralModel,
-    BaseResModel,
-    ConvertToORM,
-)
+from .build_model import BaseGeneralModel, BaseResModel
 
 if TYPE_CHECKING:
-    from .effect import PetEffectORM, VariationEffectORM
     from .items import (
         EnergyBeadORM,
         EquipBonusORM,
@@ -39,6 +34,7 @@ if TYPE_CHECKING:
         SuitBonusORM,
     )
     from .pet import SoulmarkORM
+    from .pet.pet_effect import PetEffectORM, VariationEffectORM
     from .skill import SkillEffectType, SkillEffectTypeORM, SkillORM
 
 BASE_DATA_URL = 'you_should_set_this_url.example.com'
@@ -204,7 +200,7 @@ class NamedData(BaseGeneralModel, Generic[TResModel]):
         return 'common/named_data/'
 
 
-class EidEffect(BaseResModel, BaseGeneralModel, ConvertToORM['EidEffectORM']):
+class EidEffect(BaseResModel, BaseGeneralModel):
     # info: str | None = Field(
     #     default=None,
     #     description='效果描述，当效果描述为空时，该字段为null',
@@ -220,13 +216,6 @@ class EidEffect(BaseResModel, BaseGeneralModel, ConvertToORM['EidEffectORM']):
     @classmethod
     def resource_name(cls) -> str:
         return 'eid_effect'
-
-    @classmethod
-    def get_orm_model(cls) -> type['EidEffectORM']:
-        return EidEffectORM
-
-    def to_orm(self) -> 'EidEffectORM':
-        return EidEffectORM(id=self.id, args_num=self.args_num)
 
 
 class EidEffectORM(EidEffect, table=True):
@@ -247,18 +236,8 @@ class EidEffectInUseBase(BaseGeneralModel):
         return 'common/eid_effect_in_use/'
 
 
-class EidEffectInUse(EidEffectInUseBase, ConvertToORM['EidEffectInUseORM']):
+class EidEffectInUse(EidEffectInUseBase):
     effect: 'ResourceRef[EidEffect]' = Field(description='效果引用')
-
-    @classmethod
-    def get_orm_model(cls) -> type['EidEffectInUseORM']:
-        return EidEffectInUseORM
-
-    def to_orm(self) -> 'EidEffectInUseORM':
-        return EidEffectInUseORM(
-            eid=self.effect.id,
-            effect_args=self.effect_args,
-        )
 
 
 class EidEffectInUseORM(EidEffectInUseBase, table=True):
@@ -442,17 +421,6 @@ class SixAttributesORMBase(SixAttributesBase):
             )
         )
 
-    def to_model(self) -> 'SixAttributes':
-        return SixAttributes(
-            atk=self.atk,
-            def_=self.def_,
-            sp_atk=self.sp_atk,
-            sp_def=self.sp_def,
-            spd=self.spd,
-            hp=self.hp,
-            percent=self.percent,
-        )
-
 
 class SkillEffectInUseBase(BaseGeneralModel):
     """描述一条“使用中的”技能效果"""
@@ -469,20 +437,8 @@ class SkillEffectInUseBase(BaseGeneralModel):
         return 'common/skill_effect_in_use/'
 
 
-class SkillEffectInUse(SkillEffectInUseBase, ConvertToORM['SkillEffectInUseORM']):
+class SkillEffectInUse(SkillEffectInUseBase):
     effect: 'ResourceRef[SkillEffectType]'
-
-    @classmethod
-    def get_orm_model(cls) -> type['SkillEffectInUseORM']:
-        return SkillEffectInUseORM
-
-    def to_orm(self) -> 'SkillEffectInUseORM':
-        return SkillEffectInUseORM(
-            effect_id=self.effect.id,
-            args=self.args,
-            info=self.info,
-            analyze_info=self.analyze_info,
-        )
 
 
 class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
@@ -495,13 +451,13 @@ class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
         back_populates='skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skilleffectlink',
-        }
+        },
     )
     friend_skill: list['SkillORM'] = Relationship(
         back_populates='friend_skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skillfriendskilleffectlink',
-        }
+        },
     )
     gem: list['GemORM'] = Relationship(
         back_populates='skill_effect_in_use',
@@ -534,3 +490,9 @@ __all__ = [
     'SkillEffectInUseBase',
     'SkillEffectInUseORM',
 ]
+
+
+def effect_alias(effect: EidEffectInUse, *, prefix: str = '') -> str:
+    return prefix + '_'.join(
+        str(value) for value in [effect.effect.id, *(effect.effect_args or [])]
+    )

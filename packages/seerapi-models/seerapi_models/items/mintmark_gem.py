@@ -1,8 +1,8 @@
-from typing import Optional, cast
+from typing import Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
 from seerapi_models.items import Item, ItemORM
 
@@ -39,7 +39,7 @@ class GemResRefs(SQLModel):
     item: ResourceRef['Item'] = Field(description='宝石物品资源引用')
 
 
-class Gem(GemBase, GemResRefs, ConvertToORM['GemORM']):
+class Gem(GemBase, GemResRefs):
     inlay_rate: float | None = Field(default=None, description='镶嵌成功率')
     equivalent_level1_count: int | None = Field(
         default=None, description='相当于多少个1级宝石'
@@ -51,63 +51,6 @@ class Gem(GemBase, GemResRefs, ConvertToORM['GemORM']):
     upgrade_cost: int | None = Field(
         default=None, description='升级到该等级需要的石之砂数量，仅在2代宝石中有效'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['GemORM']:
-        return GemORM
-
-    def to_orm(self) -> 'GemORM':
-        gen1_part = None
-        gen2_part = None
-        if self.generation_id == 1:
-            fail_compensate_range = cast(tuple[int, int], self.fail_compensate_range)
-            gen1_part = GemGen1PartORM(
-                id=self.id,
-                inlay_rate=cast(float, self.inlay_rate),
-                equivalent_level1_count=cast(int, self.equivalent_level1_count),
-                fail_compensate_level_start=fail_compensate_range[0],
-                fail_compensate_level_end=fail_compensate_range[1],
-            )
-        elif self.generation_id == 2:
-            gen2_part = GemGen2PartORM(
-                id=self.id,
-                upgrade_cost=cast(int, self.upgrade_cost),
-            )
-        return GemORM(
-            id=self.id,
-            name=self.name,
-            level=self.level,
-            gen1_part=gen1_part,
-            gen2_part=gen2_part,
-            next_level_gem_id=self.next_level_gem.id if self.next_level_gem else None,
-            category_id=self.category.id,
-            skill_effect_in_use=[effect.to_orm() for effect in self.effect],
-        )
-
-    def to_detailed(self) -> 'GemGen1 | GemGen2':
-        general_args = {
-            'id': self.id,
-            'name': self.name,
-            'level': self.level,
-            'generation_id': self.generation_id,
-            'category': self.category,
-            'effect': self.effect,
-            'prev_level_gem': self.prev_level_gem,
-            'next_level_gem': self.next_level_gem,
-            'item': self.item,
-        }
-        if self.generation_id == 1:
-            return GemGen1(
-                **general_args,
-                inlay_rate=cast(float, self.inlay_rate),
-                equivalent_level1_count=cast(int, self.equivalent_level1_count),
-                fail_compensate_range=cast(tuple[int, int], self.fail_compensate_range),
-            )
-        else:
-            return GemGen2(
-                **general_args,
-                upgrade_cost=cast(int, self.upgrade_cost),
-            )
 
 
 class GemGen1(GemBase, GemResRefs):
@@ -232,19 +175,8 @@ class GemCategoryBase(BaseResModel):
         return 'gem_category'
 
 
-class GemCategory(GemCategoryBase, ConvertToORM['GemCategoryORM']):
+class GemCategory(GemCategoryBase):
     gem: list[ResourceRef[Gem]] = Field(default_factory=list, description='宝石列表')
-
-    @classmethod
-    def get_orm_model(cls) -> type['GemCategoryORM']:
-        return GemCategoryORM
-
-    def to_orm(self) -> 'GemCategoryORM':
-        return GemCategoryORM(
-            id=self.id,
-            name=self.name,
-            generation_id=self.generation_id,
-        )
 
 
 class GemCategoryORM(GemCategoryBase, table=True):
@@ -262,19 +194,10 @@ class GemGenCategoryBase(BaseResModel):
         return 'gem_generation_category'
 
 
-class GemGenCategory(GemGenCategoryBase, ConvertToORM['GemGenCategoryORM']):
+class GemGenCategory(GemGenCategoryBase):
     gem_category: list[ResourceRef[GemCategory]] = Field(
         default_factory=list, description='宝石类别列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['GemGenCategoryORM']:
-        return GemGenCategoryORM
-
-    def to_orm(self) -> 'GemGenCategoryORM':
-        return GemGenCategoryORM(
-            id=self.id,
-        )
 
 
 class GemGenCategoryORM(GemGenCategoryBase, table=True):

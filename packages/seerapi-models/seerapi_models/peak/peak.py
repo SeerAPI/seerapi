@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlmodel import Field
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 
 
 class BasePeakSeason(BaseResModel):
@@ -18,17 +18,8 @@ class BasePeakSeason(BaseResModel):
         return 'peak_season'
 
 
-class PeakSeason(BasePeakSeason, ConvertToORM['PeakSeasonORM']):
-    @classmethod
-    def get_orm_model(cls) -> 'type[PeakSeasonORM]':
-        return PeakSeasonORM
-
-    def to_orm(self) -> 'PeakSeasonORM':
-        return PeakSeasonORM(
-            id=self.id,
-            start_time=self.start_time,
-            end_time=self.end_time,
-        )
+class PeakSeason(BasePeakSeason):
+    pass
 
 
 class PeakSeasonORM(BasePeakSeason, table=True):

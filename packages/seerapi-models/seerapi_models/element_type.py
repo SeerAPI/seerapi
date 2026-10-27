@@ -3,10 +3,7 @@ from typing import TYPE_CHECKING, ClassVar
 from pydantic import computed_field
 from sqlmodel import Boolean, Column, Computed, Field, Float, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -56,30 +53,10 @@ class ElementTypeBase(BaseResModel):
         return 'element_type'
 
 
-class ElementType(ElementTypeBase, ConvertToORM['ElementTypeORM']):
+class ElementType(ElementTypeBase):
     relations: list[ElementTypeRelation] = Field(
         default_factory=list, description='属性克制关系'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['ElementTypeORM']:
-        return ElementTypeORM
-
-    def to_orm(self) -> 'ElementTypeORM':
-        orm = ElementTypeORM(
-            id=self.id,
-            name=self.name,
-            name_en=self.name_en,
-            attack_relations=[
-                ElementTypeRelationORM(
-                    source_id=self.id,
-                    target_id=rel.target_type.id,
-                    multiple=rel.multiple,
-                )
-                for rel in self.relations
-            ],
-        )
-        return orm
 
 
 class ElementTypeORM(ElementTypeBase, table=True):
@@ -123,7 +100,7 @@ class TypeCombinationBase(BaseResModel):
         return 'element_type_combination'
 
 
-class TypeCombination(TypeCombinationBase, ConvertToORM['TypeCombinationORM']):
+class TypeCombination(TypeCombinationBase):
     primary: ResourceRef[ElementType] = Field(description='第一属性')
     secondary: ResourceRef[ElementType] | None = Field(
         default=None, description='第二属性，仅在该属性为双属性时有效'
@@ -133,19 +110,6 @@ class TypeCombination(TypeCombinationBase, ConvertToORM['TypeCombinationORM']):
     @property
     def is_double(self) -> bool:
         return self.secondary is not None
-
-    @classmethod
-    def get_orm_model(cls) -> type['TypeCombinationORM']:
-        return TypeCombinationORM
-
-    def to_orm(self) -> 'TypeCombinationORM':
-        return TypeCombinationORM(
-            id=self.id,
-            name=self.name,
-            name_en=self.name_en,
-            primary_id=self.primary.id,
-            secondary_id=self.secondary.id if self.secondary else None,
-        )
 
 
 class TypeCombinationORM(TypeCombinationBase, table=True):

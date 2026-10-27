@@ -29,7 +29,11 @@ from .mintmark_gem import (
     GemGenCategoryORM,
     GemORM,
 )
-from .skill_activation_item import SkillActivationItem, SkillActivationItemORM
+from .skill_activation_item import (
+    SkillActivationItem,
+    SkillActivationItemORM,
+    SkillActivationTarget,
+)
 from .skill_stone import (
     SkillStone,
     SkillStoneCategory,
@@ -71,6 +75,7 @@ __all__ = [
     'ItemORM',
     'SkillActivationItem',
     'SkillActivationItemORM',
+    'SkillActivationTarget',
     'SkillStone',
     'SkillStoneCategory',
     'SkillStoneCategoryORM',

@@ -1,0 +1,193 @@
+"""成就的 API 映射与加载需求。"""
+
+from seerapi_models.achievement import (
+    Achievement,
+    AchievementBranch,
+    AchievementBranchORM,
+    AchievementORM,
+    AchievementType,
+    AchievementTypeORM,
+    Title,
+    TitlePartORM,
+)
+from seerapi_models.common import ResourceRef
+
+from ..plans import REFERENCE, ConversionPlan, Relation
+from ..registry import register
+from ..state import (
+    convert_optional,
+    loaded_id,
+    required,
+)
+
+ACHIEVEMENT_PLAN = ConversionPlan(
+    fields=(
+        'id',
+        'name',
+        'point',
+        'desc',
+        'is_hide',
+        'is_ability_bonus',
+        'ability_desc',
+        'type_id',
+        'branch_id',
+        'next_level_achievement_id',
+    ),
+    relations=(
+        Relation('prev_level_achievement', REFERENCE),
+        Relation(
+            'title_part',
+            ConversionPlan(
+                fields=('id', 'achievement_id', 'name', 'original_name'),
+                relations=(Relation('attr_bonus'),),
+            ),
+        ),
+    ),
+)
+
+
+@register(AchievementORM, ACHIEVEMENT_PLAN)
+def convert_achievement(source: AchievementORM) -> Achievement:
+    title = source.title_part
+    return Achievement(
+        id=source.id,
+        name=source.name,
+        point=source.point,
+        desc=source.desc,
+        is_hide=source.is_hide,
+        is_ability_bonus=source.is_ability_bonus,
+        ability_desc=source.ability_desc,
+        type=ResourceRef.from_model(
+            AchievementType, id=required(source.type_id, source, 'type_id')
+        ),
+        branch=ResourceRef.from_model(
+            AchievementBranch, id=required(source.branch_id, source, 'branch_id')
+        ),
+        next_level_achievement=ResourceRef.from_model(
+            Achievement,
+            id=required(
+                source.next_level_achievement_id, source, 'next_level_achievement_id'
+            ),
+        )
+        if source.next_level_achievement_id is not None
+        else None,
+        prev_level_achievement=ResourceRef.from_model(
+            Achievement,
+            id=loaded_id(
+                source.prev_level_achievement, source, 'prev_level_achievement'
+            ),
+        )
+        if source.prev_level_achievement is not None
+        else None,
+        title_id=title.id if title is not None else None,
+        title=title.name if title is not None else None,
+        original_title=title.original_name if title is not None else None,
+        attr_bonus=convert_optional(title.attr_bonus, source, 'title_part.attr_bonus')
+        if title is not None
+        else None,
+    )
+
+
+@register(
+    TitlePartORM,
+    ConversionPlan(
+        relations=(
+            Relation(
+                'achievement',
+                ConversionPlan(
+                    fields=ACHIEVEMENT_PLAN.fields,
+                    relations=(Relation('prev_level_achievement', REFERENCE),),
+                ),
+                required=True,
+            ),
+            Relation('attr_bonus'),
+        ),
+    ),
+    exclude_fields=('ability_desc',),
+)
+def convert_title(source: TitlePartORM) -> Title:
+    achievement = required(source.achievement, source, 'achievement')
+    return Title(
+        id=source.id,
+        name=source.name,
+        original_name=source.original_name,
+        achievement_id=achievement.id,
+        achievement_name=achievement.name,
+        point=achievement.point,
+        desc=achievement.desc,
+        is_hide=achievement.is_hide,
+        is_ability_bonus=achievement.is_ability_bonus,
+        ability_desc=achievement.ability_desc,
+        type=ResourceRef.from_model(AchievementType, id=achievement.type_id),
+        branch=ResourceRef.from_model(AchievementBranch, id=achievement.branch_id),
+        next_level_achievement=ResourceRef.from_model(
+            Achievement, id=achievement.next_level_achievement_id
+        )
+        if achievement.next_level_achievement_id is not None
+        else None,
+        prev_level_achievement=ResourceRef.from_model(
+            Achievement,
+            id=loaded_id(
+                achievement.prev_level_achievement,
+                source,
+                'achievement.prev_level_achievement',
+            ),
+        )
+        if achievement.prev_level_achievement is not None
+        else None,
+        attr_bonus=convert_optional(source.attr_bonus, source, 'attr_bonus'),
+    )
+
+
+@register(
+    AchievementTypeORM,
+    ConversionPlan(
+        relations=(
+            Relation('achievement', REFERENCE),
+            Relation('branch', REFERENCE),
+        ),
+    ),
+)
+def convert_achievement_type(source: AchievementTypeORM) -> 'AchievementType':
+    return AchievementType(
+        id=source.id,
+        name=source.name,
+        point_total=source.point_total,
+        achievement=[
+            ResourceRef.from_model(
+                Achievement, id=loaded_id(item, source, 'achievement', 'id')
+            )
+            for item in source.achievement
+        ],
+        branch=[
+            ResourceRef.from_model(
+                AchievementBranch, id=loaded_id(item, source, 'branch', 'id')
+            )
+            for item in source.branch
+        ],
+    )
+
+
+@register(
+    AchievementBranchORM,
+    ConversionPlan(
+        fields=('type_id',),
+        relations=(Relation('achievement', REFERENCE),),
+    ),
+)
+def convert_achievement_branch(source: AchievementBranchORM) -> 'AchievementBranch':
+    return AchievementBranch(
+        id=source.id,
+        name=source.name,
+        point_total=source.point_total,
+        is_series=source.is_series,
+        achievement=[
+            ResourceRef.from_model(
+                Achievement, id=loaded_id(item, source, 'achievement', 'id')
+            )
+            for item in source.achievement
+        ],
+        type=ResourceRef.from_model(
+            AchievementType, id=required(source.type_id, source, 'type_id')
+        ),
+    )

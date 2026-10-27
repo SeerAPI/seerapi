@@ -2,10 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -33,26 +30,8 @@ class PetEncyclopediaEntryBase(BaseResModel):
         return 'pet_encyclopedia_entry'
 
 
-class PetEncyclopediaEntry(
-    PetEncyclopediaEntryBase, ConvertToORM['PetEncyclopediaEntryORM']
-):
+class PetEncyclopediaEntry(PetEncyclopediaEntryBase):
     pet: ResourceRef['Pet'] = Field(description='精灵')
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetEncyclopediaEntryORM']:
-        return PetEncyclopediaEntryORM
-
-    def to_orm(self) -> 'PetEncyclopediaEntryORM':
-        return PetEncyclopediaEntryORM(
-            id=self.id,
-            name=self.name,
-            has_sound=self.has_sound,
-            height=self.height,
-            weight=self.weight,
-            foundin=self.foundin,
-            food=self.food,
-            introduction=self.introduction,
-        )
 
 
 class PetEncyclopediaEntryORM(PetEncyclopediaEntryBase, table=True):
@@ -68,20 +47,9 @@ class PetArchiveStoryEntryBase(BaseResModel):
         return 'pet_archive_story_entry'
 
 
-class PetArchiveStoryEntry(
-    PetArchiveStoryEntryBase, ConvertToORM['PetArchiveStoryEntryORM']
-):
+class PetArchiveStoryEntry(PetArchiveStoryEntryBase):
     pet: ResourceRef['Pet'] = Field(description='精灵')
     book: ResourceRef['PetArchiveStoryBook'] = Field(description='故事系列')
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetArchiveStoryEntryORM']:
-        return PetArchiveStoryEntryORM
-
-    def to_orm(self) -> 'PetArchiveStoryEntryORM':
-        return PetArchiveStoryEntryORM(
-            id=self.id, content=self.content, pet_id=self.pet.id, book_id=self.book.id
-        )
 
 
 class PetArchiveStoryEntryORM(PetArchiveStoryEntryBase, table=True):
@@ -101,22 +69,10 @@ class PetArchiveStoryBookBase(BaseResModel):
         return 'pet_archive_story_book'
 
 
-class PetArchiveStoryBook(
-    PetArchiveStoryBookBase, ConvertToORM['PetArchiveStoryBookORM']
-):
+class PetArchiveStoryBook(PetArchiveStoryBookBase):
     entries: list[ResourceRef[PetArchiveStoryEntryBase]] = Field(
         default_factory=list, description='故事条目'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetArchiveStoryBookORM']:
-        return PetArchiveStoryBookORM
-
-    def to_orm(self) -> 'PetArchiveStoryBookORM':
-        return PetArchiveStoryBookORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class PetArchiveStoryBookORM(PetArchiveStoryBookBase, table=True):

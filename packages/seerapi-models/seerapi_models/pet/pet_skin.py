@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -30,24 +30,11 @@ class PetSkinSeriesSubTypeBase(BaseResModel):
         return 'pet_skin_series_sub_type'
 
 
-class PetSkinSeriesSubType(
-    PetSkinSeriesSubTypeBase, ConvertToORM['PetSkinSeriesSubTypeORM']
-):
+class PetSkinSeriesSubType(PetSkinSeriesSubTypeBase):
     series: ResourceRef['PetSkinSeries'] = Field(description='所属系列')
     skins: list[ResourceRef['PetSkin']] = Field(
         default_factory=list, description='该子类型对应的皮肤列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetSkinSeriesSubTypeORM']:
-        return PetSkinSeriesSubTypeORM
-
-    def to_orm(self) -> 'PetSkinSeriesSubTypeORM':
-        return PetSkinSeriesSubTypeORM(
-            id=self.id,
-            name=self.name,
-            series_id=self.series.id,
-        )
 
 
 class PetSkinSeriesSubTypeORM(PetSkinSeriesSubTypeBase, table=True):
@@ -56,20 +43,13 @@ class PetSkinSeriesSubTypeORM(PetSkinSeriesSubTypeBase, table=True):
     skins: list['PetSkinORM'] = Relationship(back_populates='sub_type')
 
 
-class PetSkinSeries(PetSkinSeriesBase, ConvertToORM['PetSkinSeriesORM']):
+class PetSkinSeries(PetSkinSeriesBase):
     skins: list[ResourceRef['PetSkin']] = Field(
         default_factory=list, description='该系列的皮肤列表'
     )
     sub_types: list[ResourceRef['PetSkinSeriesSubType']] = Field(
         default_factory=list, description='该系列的子类型列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetSkinSeriesORM']:
-        return PetSkinSeriesORM
-
-    def to_orm(self) -> 'PetSkinSeriesORM':
-        return PetSkinSeriesORM(id=self.id, name=self.name)
 
 
 class PetSkinSeriesORM(PetSkinSeriesBase, table=True):
@@ -115,7 +95,7 @@ class PetSkinBase(BaseResModel):
         return 'pet_skin'
 
 
-class PetSkin(PetSkinBase, ConvertToORM['PetSkinORM']):
+class PetSkin(PetSkinBase):
     pet: ResourceRef['Pet'] = Field(description='使用该皮肤的精灵')
     category: ResourceRef['PetSkinCategory'] = Field(
         description='该皮肤所属的稀有度类型'
@@ -128,26 +108,6 @@ class PetSkin(PetSkinBase, ConvertToORM['PetSkinORM']):
         default=None,
         description='该皮肤所属的系列子类型，为null时表示该皮肤直接归属主系列',
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetSkinORM']:
-        return PetSkinORM
-
-    def to_orm(self) -> 'PetSkinORM':
-        return PetSkinORM(
-            id=self.id,
-            name=self.name,
-            resource_id=self.resource_id,
-            card_price=self.card_price,
-            pet_id=self.pet.id,
-            category_id=self.category.id,
-            series_id=self.series.id if self.series else None,
-            sub_type_id=self.sub_type.id if self.sub_type else None,
-            diamond_price=self.diamond_price,
-            skinhouse_price=self.skinhouse_price,
-            discounted_skinhouse_price=self.discounted_skinhouse_price,
-            ticket_num=self.ticket_num,
-        )
 
 
 class PetSkinORM(PetSkinBase, table=True):
@@ -174,17 +134,10 @@ class PetSkinCategoryBase(BaseResModel):
         return 'pet_skin_category'
 
 
-class PetSkinCategory(PetSkinCategoryBase, ConvertToORM['PetSkinCategoryORM']):
+class PetSkinCategory(PetSkinCategoryBase):
     skins: list[ResourceRef['PetSkin']] = Field(
         default_factory=list, description='该系列的皮肤列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['PetSkinCategoryORM']:
-        return PetSkinCategoryORM
-
-    def to_orm(self) -> 'PetSkinCategoryORM':
-        return PetSkinCategoryORM(id=self.id)
 
 
 class PetSkinCategoryORM(PetSkinCategoryBase, table=True):

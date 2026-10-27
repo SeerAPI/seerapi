@@ -1,6 +1,6 @@
-from sqlmodel import Field, Relationship
+from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 from seerapi_models.pet import Pet, SkillInPetORM
 from seerapi_models.skill import Skill
@@ -20,25 +20,25 @@ class SkillActivationItemBase(BaseResModel):
         return 'skill_activation_item'
 
 
-class SkillActivationItem(
-    SkillActivationItemBase, ConvertToORM['SkillActivationItemORM']
-):
-    item: ResourceRef['Item'] = Field(description='道具资源引用')
+class SkillActivationTarget(SQLModel):
+    """同一道具可激活的一个精灵与技能组合。"""
+
     skill: ResourceRef['Skill'] = Field(description='使用该道具激活的技能')
     pet: ResourceRef['Pet'] = Field(description='使用该道具的精灵')
 
-    @classmethod
-    def get_orm_model(cls) -> type['SkillActivationItemORM']:
-        return SkillActivationItemORM
 
-    def to_orm(self) -> 'SkillActivationItemORM':
-        return SkillActivationItemORM(
-            id=self.id,
-            name=self.name,
-            item_number=self.item_number,
-        )
+class SkillActivationItem(SkillActivationItemBase):
+    item: ResourceRef['Item'] = Field(description='道具资源引用')
+    targets: list[SkillActivationTarget] = Field(
+        default_factory=list, description='使用该道具激活的所有精灵与技能组合'
+    )
 
 
 class SkillActivationItemORM(SkillActivationItemBase, table=True):
     item: 'ItemORM' = Relationship(back_populates='skill_activation_item')
-    skill_in_pet: 'SkillInPetORM' = Relationship(back_populates='skill_activation_item')
+    skill_links: list['SkillInPetORM'] = Relationship(
+        back_populates='skill_activation_item',
+        sa_relationship_kwargs={
+            'order_by': '[SkillInPetORM.pet_id, SkillInPetORM.skill_id]'
+        },
+    )

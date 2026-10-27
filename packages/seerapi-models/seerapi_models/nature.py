@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import SixAttributes, SixAttributesORMBase
 
 
@@ -28,25 +28,10 @@ class BaseNature(BaseResModel):
         return 'nature'
 
 
-class Nature(BaseNature, ConvertToORM['NatureORM']):
+class Nature(BaseNature):
     """精灵性格修正模型"""
 
     attributes: SixAttributes = Field(description='性格修正属性')
-
-    @classmethod
-    def get_orm_model(cls) -> type['NatureORM']:
-        return NatureORM
-
-    def to_orm(self) -> 'NatureORM':
-        return NatureORM(
-            id=self.id,
-            name=self.name,
-            des=self.des,
-            des2=self.des2,
-            attributes=NatureAttrORM(
-                **self.attributes.model_dump(),
-            ),
-        )
 
 
 class NatureORM(BaseNature, table=True):

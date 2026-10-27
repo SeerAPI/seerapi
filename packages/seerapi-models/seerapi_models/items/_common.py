@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -26,21 +26,8 @@ class ItemBase(BaseResModel):
         return 'item'
 
 
-class Item(ItemBase, ConvertToORM['ItemORM']):
+class Item(ItemBase):
     category: ResourceRef['ItemCategory'] = Field(description='物品分类')
-
-    @classmethod
-    def get_orm_model(cls) -> type['ItemORM']:
-        return ItemORM
-
-    def to_orm(self) -> 'ItemORM':
-        return ItemORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            max=self.max,
-            category_id=self.category.id,
-        )
 
 
 class ItemORM(ItemBase, table=True):
@@ -78,21 +65,10 @@ class ItemCategoryBase(BaseResModel):
         return 'item_category'
 
 
-class ItemCategory(ItemCategoryBase, ConvertToORM['ItemCategoryORM']):
+class ItemCategory(ItemCategoryBase):
     item: list[ResourceRef['Item']] = Field(
         default_factory=list, description='该分类下的所有物品'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['ItemCategoryORM']:
-        return ItemCategoryORM
-
-    def to_orm(self) -> 'ItemCategoryORM':
-        return ItemCategoryORM(
-            id=self.id,
-            name=self.name,
-            max=self.max,
-        )
 
 
 class ItemCategoryORM(ItemCategoryBase, table=True):

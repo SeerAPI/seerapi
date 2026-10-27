@@ -1,11 +1,8 @@
-from typing import TYPE_CHECKING, ClassVar, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.build_model import (
-    BaseResModel,
-    ConvertToORM,
-)
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
 
 if TYPE_CHECKING:
@@ -27,7 +24,8 @@ class MintmarkType(BaseResModel):
         return 'mintmark_type'
 
 
-class MintmarkTypeORM(MintmarkType, table=True): ...
+class MintmarkTypeORM(MintmarkType, table=True):
+    pass
 
 
 class SkillMintmarkLink(SQLModel, table=True):
@@ -238,7 +236,7 @@ class UniversalPartORM(SQLModel, table=True):
     )
 
 
-class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
+class Mintmark(MintmarkBase, MintmarkResRefs):
     effect: SkillMintmarkEffect | None = Field(
         default=None, description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
@@ -270,97 +268,6 @@ class Mintmark(MintmarkBase, MintmarkResRefs, ConvertToORM['MintmarkORM']):
     @classmethod
     def resource_name(cls) -> str:
         return 'mintmark'
-
-    @classmethod
-    def get_orm_model(cls) -> type['MintmarkORM']:
-        return MintmarkORM
-
-    def to_orm(self) -> 'MintmarkORM':
-        part_kwargs: dict = {
-            'ability_part': None,
-            'skill_part': None,
-            'universal_part': None,
-        }
-        type_id = self.type.id  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
-        if type_id == 0:
-            self = cast(AbilityMintmark, self)
-            part_kwargs['ability_part'] = AbilityPartORM(
-                mintmark_id=self.id,
-                max_attr_value=MintmarkMaxAttrORM(
-                    **self.max_attr_value.model_dump(),
-                ),
-            )
-        elif type_id == 1:
-            self = cast(SkillMintmark, self)
-            part_kwargs['skill_part'] = SkillPartORM(
-                mintmark_id=self.id,
-                effect=self.effect.effect,
-                arg=self.effect.arg,
-            )
-        elif type_id == 3:
-            self = cast(UniversalMintmark, self)
-            part_kwargs['universal_part'] = UniversalPartORM(
-                mintmark_id=self.id,
-                mintmark_class_id=self.mintmark_class.id
-                if self.mintmark_class
-                else None,
-                base_attr_value=MintmarkBaseAttrORM(
-                    **self.base_attr_value.model_dump(),
-                ),
-                max_attr_value=MintmarkMaxAttrORM(
-                    **self.max_attr_value.model_dump(),
-                ),
-                extra_attr_value=MintmarkExtraAttrORM(
-                    **self.extra_attr_value.model_dump(),
-                )
-                if self.extra_attr_value
-                else None,
-                is_hidden=self.is_hidden,
-                connect_id=self.connect.id if self.connect else None,
-            )
-
-        return MintmarkORM(
-            id=self.id,
-            name=self.name,
-            desc=self.desc,
-            type_id=type_id,  # pyright: ignore[reportCallIssue] 旧转换暂保留
-            rarity=self.rarity,
-            **part_kwargs,
-        )
-
-    def to_detailed(self) -> 'AbilityMintmark | SkillMintmark | UniversalMintmark':
-        general_args = {
-            'id': self.id,
-            'name': self.name,
-            'desc': self.desc,
-            'pet': self.pet,
-            'rarity': self.rarity,
-            'type': self.type,
-        }
-        if self.type.id == 0:  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
-            self = cast(AbilityMintmark, self)
-            return AbilityMintmark(
-                **general_args,
-                max_attr_value=self.max_attr_value,
-            )
-        elif self.type.id == 1:  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
-            self = cast(SkillMintmark, self)
-            return SkillMintmark(
-                **general_args,
-                effect=self.effect,
-                skill=self.skill or [],
-            )
-        elif self.type.id == 3:  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
-            self = cast(UniversalMintmark, self)
-            return UniversalMintmark(
-                **general_args,
-                mintmark_class=self.mintmark_class,
-                base_attr_value=self.base_attr_value,
-                max_attr_value=self.max_attr_value,
-                extra_attr_value=self.extra_attr_value,
-            )
-
-        raise ValueError(f'Invalid mintmark type: {self.type.id}')  # pyright: ignore[reportAttributeAccessIssue] 旧转换暂保留
 
 
 class MintmarkORM(MintmarkBase, table=True):
@@ -415,22 +322,10 @@ class MintmarkClassBase(BaseResModel):
         return 'mintmark_class'
 
 
-class MintmarkClassCategory(
-    MintmarkClassBase, ConvertToORM['MintmarkClassCategoryORM']
-):
+class MintmarkClassCategory(MintmarkClassBase):
     mintmark: list[ResourceRef['UniversalMintmark']] = Field(
         default_factory=list, description='刻印列表'
     )
-
-    @classmethod
-    def get_orm_model(cls) -> type['MintmarkClassCategoryORM']:
-        return MintmarkClassCategoryORM
-
-    def to_orm(self) -> 'MintmarkClassCategoryORM':
-        return MintmarkClassCategoryORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class MintmarkClassCategoryORM(MintmarkClassBase, table=True):

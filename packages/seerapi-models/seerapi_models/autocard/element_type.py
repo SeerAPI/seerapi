@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship
 
-from seerapi_models.build_model import BaseResModel, ConvertToORM
+from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
 
 if TYPE_CHECKING:
@@ -18,21 +18,9 @@ class BaseAutocardElementType(BaseResModel):
         return 'autocard_element_type'
 
 
-class AutocardElementType(
-    BaseAutocardElementType, ConvertToORM['AutocardElementTypeORM']
-):
+class AutocardElementType(BaseAutocardElementType):
     autocard: list[ResourceRef['Autocard']] = Field(description='卡牌列表')
     role: list[ResourceRef['AutocardRole']] = Field(description='角色列表')
-
-    @classmethod
-    def get_orm_model(cls) -> 'type[AutocardElementTypeORM]':
-        return AutocardElementTypeORM
-
-    def to_orm(self) -> 'AutocardElementTypeORM':
-        return AutocardElementTypeORM(
-            id=self.id,
-            name=self.name,
-        )
 
 
 class AutocardElementTypeORM(BaseAutocardElementType, table=True):
