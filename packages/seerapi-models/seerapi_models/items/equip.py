@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING, ClassVar, Optional
 from typing_extensions import Self
 
-from pydantic import BaseModel
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
@@ -12,6 +11,7 @@ from seerapi_models.common import (
     SixAttributes,
     SixAttributesORMBase,
 )
+from seerapi_models.core.api import api_resource
 from seerapi_models.items._common import Item, ItemORM
 
 if TYPE_CHECKING:
@@ -36,7 +36,7 @@ class EquipBonusAttrORM(SixAttributesORMBase, table=True):
     )
 
 
-class PkAttribute(BaseModel):
+class PkAttribute(SQLModel):
     """装备PK加成（战队保卫战等远古活动使用）"""
 
     pk_hp: int = Field(description='装备提供的血量加成')
@@ -44,7 +44,7 @@ class PkAttribute(BaseModel):
     pk_fire_range: int = Field(description='装备提供的射击范围加成')
 
 
-class OtherAttribute(BaseModel):
+class OtherAttribute(SQLModel):
     hit_rate: int = Field(default=0, description='命中加成')
     dodge_rate: int = Field(default=0, description='闪避加成')
     crit_rate: int = Field(default=0, description='暴击加成')
@@ -169,6 +169,7 @@ class SuitBase(BaseResModel):
         return 'suit'
 
 
+@api_resource(summary='套装')
 class Suit(SuitBase):
     equips: list[ResourceRef['Equip']] = Field(
         default_factory=list, description='部件列表'
@@ -201,18 +202,19 @@ class EquipBase(BaseResModel):
         return 'equip'
 
 
+@api_resource(summary='装备部件')
 class Equip(EquipBase):
     item: ResourceRef['Item'] = Field(description='装备部件物品资源引用')
     bonus: EquipBonus | None = Field(
         default=None, description='部件效果，仅当该部件为能力加成部件时有效'
     )
-    occasion: ResourceRef['EquipEffectiveOccasion'] | None = Field(
+    occasion: Optional['EquipEffectiveOccasion'] = Field(
         default=None, description='部件生效场合，仅当该部件为能力加成部件时有效'
     )
     suit: ResourceRef[Suit] | None = Field(
         default=None, description='部件所属套装，仅当该部件有套装时有效'
     )
-    part_type: ResourceRef['EquipType'] = Field(description='部件类型')
+    part_type: 'EquipType' = Field(description='部件类型')
     pk_attribute: PkAttribute | None = Field(
         default=None,
         description='部件PK加成，战队保卫战等老玩法使用，当三个加成项都为0时为null',
@@ -220,7 +222,7 @@ class Equip(EquipBase):
 
 
 class EquipORM(EquipBase, table=True):
-    part_type_id: int = Field(foreign_key='equip_type.id')
+    part_type_id: int = Field(foreign_key='equip_type.id', index=True)
     part_type: 'EquipTypeORM' = Relationship(
         back_populates='equip',
     )
@@ -233,9 +235,9 @@ class EquipORM(EquipBase, table=True):
         back_populates='equip',
     )
     occasion_id: int | None = Field(
-        default=None, foreign_key='equip_effective_occasion.id'
+        default=None, foreign_key='equip_effective_occasion.id', index=True
     )
-    occasion: 'EquipEffectiveOccasionORM' = Relationship(
+    occasion: Optional['EquipEffectiveOccasionORM'] = Relationship(
         back_populates='equip',
     )
 
@@ -246,7 +248,7 @@ class EquipORM(EquipBase, table=True):
     item: 'ItemORM' = Relationship(back_populates='equip')
 
 
-class EquipTypeBase(BaseResModel):
+class EquipType(BaseResModel):
     name: str = Field(description='部件类型名称')
 
     @classmethod
@@ -254,17 +256,13 @@ class EquipTypeBase(BaseResModel):
         return 'equip_type'
 
 
-class EquipType(EquipTypeBase):
-    equip: list[ResourceRef] = Field(default_factory=list, description='部件列表')
-
-
-class EquipTypeORM(EquipTypeBase, table=True):
+class EquipTypeORM(EquipType, table=True):
     equip: list['EquipORM'] = Relationship(
         back_populates='part_type',
     )
 
 
-class EquipEffectiveOccasionBase(BaseResModel):
+class EquipEffectiveOccasion(BaseResModel):
     description: str = Field(description='部件生效场合描述')
 
     @classmethod
@@ -272,9 +270,5 @@ class EquipEffectiveOccasionBase(BaseResModel):
         return 'equip_effective_occasion'
 
 
-class EquipEffectiveOccasion(EquipEffectiveOccasionBase):
-    equip: list[ResourceRef] = Field(default_factory=list, description='部件列表')
-
-
-class EquipEffectiveOccasionORM(EquipEffectiveOccasionBase, table=True):
+class EquipEffectiveOccasionORM(EquipEffectiveOccasion, table=True):
     equip: list['EquipORM'] = Relationship(back_populates='occasion')

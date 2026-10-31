@@ -4,6 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from . import Pet, PetORM
@@ -95,11 +96,10 @@ class PetSkinBase(BaseResModel):
         return 'pet_skin'
 
 
+@api_resource(summary='精灵皮肤')
 class PetSkin(PetSkinBase):
     pet: ResourceRef['Pet'] = Field(description='使用该皮肤的精灵')
-    category: ResourceRef['PetSkinCategory'] = Field(
-        description='该皮肤所属的稀有度类型'
-    )
+    category_id: int = Field(description='皮肤稀有度编号；源数据未提供名称或说明')
     series: ResourceRef['PetSkinSeries'] | None = Field(
         default=None,
         description='该皮肤所属的图鉴收集系列（在Unity端图鉴面板中显示），为null时表示该皮肤不属于任何图鉴收集系列',
@@ -113,7 +113,7 @@ class PetSkin(PetSkinBase):
 class PetSkinORM(PetSkinBase, table=True):
     pet_id: int = Field(foreign_key='pet.id')
     pet: 'PetORM' = Relationship(back_populates='skins')
-    category_id: int = Field(foreign_key='pet_skin_category.id')
+    category_id: int = Field(foreign_key='pet_skin_category.id', index=True)
     category: 'PetSkinCategoryORM' = Relationship(back_populates='skins')
     series_id: int | None = Field(default=None, foreign_key='pet_skin_series.id')
     series: Optional['PetSkinSeriesORM'] = Relationship(back_populates='skins')
@@ -123,22 +123,15 @@ class PetSkinORM(PetSkinBase, table=True):
     sub_type: Optional['PetSkinSeriesSubTypeORM'] = Relationship(back_populates='skins')
 
 
-class PetSkinCategoryBase(BaseResModel):
-    id: int = Field(primary_key=True, description='系列ID')
-    # name: str = Field(
-    # 	description='系列名称'
-    # ) TODO: 该字段可能在数据中不存在，暂时忽略，等待游戏内数据或打补丁补充
+class PetSkinCategory(BaseResModel):
+    """保留源数据中的稀有度编号，供数据库约束使用。"""
+
+    id: int = Field(primary_key=True, description='皮肤稀有度编号')
 
     @classmethod
     def resource_name(cls) -> str:
         return 'pet_skin_category'
 
 
-class PetSkinCategory(PetSkinCategoryBase):
-    skins: list[ResourceRef['PetSkin']] = Field(
-        default_factory=list, description='该系列的皮肤列表'
-    )
-
-
-class PetSkinCategoryORM(PetSkinCategoryBase, table=True):
+class PetSkinCategoryORM(PetSkinCategory, table=True):
     skins: list['PetSkinORM'] = Relationship(back_populates='category')

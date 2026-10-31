@@ -1,140 +1,103 @@
+from functools import cached_property
+import logging
 from typing import TYPE_CHECKING
 
-from seerapi_models.common import EidEffect, EidEffectInUse, ResourceRef
-from seerapi_models.pet import Pet, PetAdvance, Soulmark, SoulmarkTagCategory
-from solaris.analyze.analyzers.pet._general import BasePetAnalyzer
-from solaris.analyze.base import DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
-from solaris.analyze.utils import CategoryMap, create_category_map
+from sqlmodel import Session
+
+from seerapi_models.common import EidEffectInUseORM
+from seerapi_models.pet.soulmark import (
+    PetSoulmarkLink,
+    SoulmarkORM,
+    SoulmarkTagLink,
+    SoulmarkTagORM,
+)
+from solaris.analyze.effects import build_eid_effect
 from solaris.utils import split_string_arg
 
+from ._general import BasePetAnalyzer
+
 if TYPE_CHECKING:
-    from seer_config_parser.parsers.effect_icon import EffectIconItem
-    from seer_config_parser.parsers.effect_tag import EffectTagItem
-    from seer_config_parser.parsers.pet_effect_icon import PetEffectIconInfo
-
-
-def _generate_soulmark_alias(effect: EidEffectInUse) -> str | None:
-    return '_'.join(
-        [str(arg) for arg in ['alias', effect.effect.id, *(effect.effect_args or [])]]
+    from seer_config_parser.parsers.effect_icon import EffectIconConfig, EffectIconItem
+    from seer_config_parser.parsers.effect_tag import EffectTagConfig
+    from seer_config_parser.parsers.pet_effect_icon import (
+        PetEffectIconConfig,
+        PetEffectIconInfo,
     )
+
+logger = logging.getLogger(__name__)
 
 
 class SoulmarkAnalyzer(BasePetAnalyzer):
-    @classmethod
-    def get_data_import_config(cls) -> DataImportConfig:
-        return (
-            DataImportConfig(
-                unity_paths=('effectag.json', 'effectIcon.json', 'petEffectIcon.json'),
-            )
-            + super().get_data_import_config()
-        )
-
-    @classmethod
-    def get_result_res_models(cls):
-        return (Soulmark, SoulmarkTagCategory)
-
-    def search_advance_soulmark_data(self, pet_id: int, eid: int) -> int | None:
-        if not (advance_data := self.pet_advance_data.get(pet_id)):
-            return None
-
-        if eid != advance_data['new_eff_id']:
-            return None
-
-        return advance_data['id']
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        soulmark_data: list[EffectIconItem] = self._get_data(
+    def analyze(self, session: Session) -> None:
+        effect_tag_config: 'EffectTagConfig' = self._get_data('unity', 'effectag.json')
+        for item in effect_tag_config['data']:
+            session.add(SoulmarkTagORM(id=item['id'], name=item['tag']))
+        effect_icon_config: 'EffectIconConfig' = self._get_data(
             'unity', 'effectIcon.json'
-        )['root']['effect']
-        tag_data: list[EffectTagItem] = self._get_data('unity', 'effectag.json')['data']
-        pet_effect_icon_data: list['PetEffectIconInfo'] = self._get_data(
+        )
+        soulmarks: list['EffectIconItem'] = effect_icon_config['root']['effect']
+        for item in soulmarks:
+            # 无归属精灵的魂印仍可能被因子兑换等资源引用，必须保留定义。
+            session.add(self._create_soulmark(session, item))
+            self._add_pet_links(session, item)
+            for tag_id in dict.fromkeys(item.get('kind') or []):
+                # effectIcon 的 kind 从 0 起，而 effectag 字典 ID 从 1 起。
+                session.add(SoulmarkTagLink(soulmark_id=item['id'], tag_id=tag_id + 1))
+
+    @cached_property
+    def descriptions(self) -> dict[int, 'PetEffectIconInfo']:
+        pet_effect_icon_config: 'PetEffectIconConfig' = self._get_data(
             'unity', 'petEffectIcon.json'
-        )['data']
-        pet_effect_icon_map: dict[int, 'PetEffectIconInfo'] = {
-            data['effecticonid']: data for data in pet_effect_icon_data
-        }
-        soulmark_map: dict[int, Soulmark] = {}
-        tag_map: CategoryMap[int, SoulmarkTagCategory, ResourceRef['Soulmark']] = (
-            create_category_map(
-                {
-                    data['id']: {'id': data['id'], 'name': data['tag']}
-                    for data in tag_data
-                },
-                model_cls=SoulmarkTagCategory,
-                array_key='soulmark',
-            )
         )
-        soulmark_intensify_map: dict[int, int] = {}
+        return {item['effecticonid']: item for item in pet_effect_icon_config['data']}
 
-        for soulmark_dict in soulmark_data:
-            id_ = soulmark_dict['id']
-            if not (pet_ids := soulmark_dict.get('pet_id')):
-                continue
+    def _create_soulmark(self, session: Session, item: 'EffectIconItem') -> SoulmarkORM:
+        tags = item.get('kind') or []
+        pve_effective = 1 in tags if tags else None
+        description_adjustment = None
+        # 单独的展示配置提供更明确的 PVE 标记，优先于从魂印标签推断的结果。
+        if description := self.descriptions.get(item['id']):
+            description_adjustment = description['Desc']
+            pve_effective = bool(description['affectedBoss'])
+        return SoulmarkORM(
+            id=item['id'],
+            desc=item['tips'],
+            effect_in_use=self._create_effect(session, item),
+            intensified_to_id=item.get('to') or None,
+            intensified=bool(item['intensify']),
+            is_adv=self._is_advanced_soulmark(item),
+            desc_formatting_adjustment=description_adjustment,
+            pve_effective=pve_effective,
+            analyze_desc=item['analyze'],
+        )
 
-            pet_refs = [ResourceRef.from_model(Pet, id=pet_id) for pet_id in pet_ids]
+    @staticmethod
+    def _create_effect(
+        session: Session, item: 'EffectIconItem'
+    ) -> EidEffectInUseORM | None:
+        eid = item.get('effect_id')
+        if not eid:
+            return None
+        args = (
+            split_string_arg(item['args'], handle_float=False)
+            if item.get('args')
+            else None
+        )
+        return build_eid_effect(session, eid, args)
 
-            pve_effective = None
-            tags = []
-            if tag_ids := soulmark_dict.get('kind'):
-                pve_effective = 1 in tag_ids
-                tags = [
-                    ResourceRef.from_model(tag_map[tag_id + 1]) for tag_id in tag_ids
-                ]
+    def _is_advanced_soulmark(self, item: 'EffectIconItem') -> bool:
+        return any(
+            task['new_eff_id'] == item.get('effect_id')
+            for pet_id in item.get('pet_id') or []
+            if (task := self.pet_advance_data.get(pet_id))
+        )
 
-            to_res = None
-            if to_id := soulmark_dict.get('to'):
-                soulmark_intensify_map[to_id] = id_
-                to_res = ResourceRef.from_model(Soulmark, id=to_id)
-            from_res = None
-            if id_ in soulmark_intensify_map:
-                from_id = soulmark_intensify_map[id_]
-                from_res = ResourceRef.from_model(Soulmark, id=from_id)
-
-            effect = None
-            if effect_id := soulmark_dict.get('effect_id'):
-                args_string = soulmark_dict.get('args')
-                effect = EidEffectInUse(
-                    effect=ResourceRef.from_model(EidEffect, id=effect_id),
-                    effect_args=(
-                        split_string_arg(args_string) if args_string else None
-                    ),
+    def _add_pet_links(self, session: Session, item: 'EffectIconItem') -> None:
+        for pet_id in dict.fromkeys(item.get('pet_id') or []):
+            # 客户端偶有悬空精灵引用；保留魂印本身，只跳过无法建立的关联。
+            if pet_id not in self.pet_origin_data:
+                logger.warning(
+                    '魂印 %s 引用未定义的精灵 %s，忽略该关联', item['id'], pet_id
                 )
-
-            desc_formatting_adjustment = None
-            if pet_effect_icon := pet_effect_icon_map.get(id_):
-                desc_formatting_adjustment = pet_effect_icon['Desc']
-                pve_effective = bool(pet_effect_icon['affectedBoss'])
-
-            advance = None
-            for pet_ref in pet_refs:
-                if advance_id := self.search_advance_soulmark_data(
-                    pet_ref.id, effect_id
-                ):
-                    advance = ResourceRef.from_model(PetAdvance, id=advance_id)
-                    break
-
-            soulmark = Soulmark(
-                id=id_,
-                desc=soulmark_dict['tips'],
-                pet=pet_refs,
-                effect=effect,
-                tag=tags,
-                intensified_to=to_res,
-                from_=from_res,
-                intensified=bool(soulmark_dict['intensify']),
-                is_adv=bool(advance),
-                desc_formatting_adjustment=desc_formatting_adjustment,
-                pve_effective=pve_effective,
-                effect_alias=_generate_soulmark_alias(effect) if effect else None,
-                advance=advance,
-                analyze_desc=soulmark_dict['analyze'],
-            )
-            soulmark_map[soulmark.id] = soulmark
-            for tag in tags:
-                tag_map.add_element(tag.id, ResourceRef.from_model(soulmark))
-
-        return (
-            AnalyzeResult(model=Soulmark, data=soulmark_map),
-            AnalyzeResult(model=SoulmarkTagCategory, data=tag_map),
-        )
+                continue
+            session.add(PetSoulmarkLink(pet_id=pet_id, soulmark_id=item['id']))

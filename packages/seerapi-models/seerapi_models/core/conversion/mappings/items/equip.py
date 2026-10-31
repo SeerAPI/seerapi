@@ -123,14 +123,12 @@ def convert_suit(source: SuitORM) -> 'Suit':
     EquipORM,
     ConversionPlan(
         fields=(
-            'occasion_id',
             'suit_id',
-            'part_type_id',
             'pk_hp',
             'pk_atk',
             'pk_fire_range',
         ),
-        relations=(Relation('bonus'),),
+        relations=(Relation('bonus'), Relation('occasion'), Relation('part_type')),
     ),
 )
 def convert_equip(source: EquipORM) -> 'Equip':
@@ -144,10 +142,7 @@ def convert_equip(source: EquipORM) -> 'Equip':
         bonus=convert_model(source.bonus, source, 'bonus')
         if source.bonus_id is not None
         else None,
-        occasion=ResourceRef.from_model(
-            EquipEffectiveOccasion,
-            id=required(source.occasion_id, source, 'occasion_id'),
-        )
+        occasion=convert_model(source.occasion, source, 'occasion')
         if source.occasion_id is not None
         else None,
         suit=ResourceRef.from_model(
@@ -155,9 +150,7 @@ def convert_equip(source: EquipORM) -> 'Equip':
         )
         if source.suit_id is not None
         else None,
-        part_type=ResourceRef.from_model(
-            EquipType, id=required(source.part_type_id, source, 'part_type_id')
-        ),
+        part_type=convert_model(source.part_type, source, 'part_type'),
         pk_attribute=convert_equip_pk_attribute(source),
     )
 
@@ -177,33 +170,19 @@ def convert_equip_pk_attribute(source: EquipORM) -> PkAttribute | None:
     )
 
 
-@register(
-    EquipTypeORM,
-    ConversionPlan(relations=(Relation('equip', REFERENCE),)),
-)
-def convert_equip_type(source: EquipTypeORM) -> 'EquipType':
+@register(EquipTypeORM)
+def convert_equip_type(source: EquipTypeORM) -> EquipType:
     return EquipType(
         id=source.id,
         name=source.name,
-        equip=[
-            ResourceRef.from_model(Equip, id=loaded_id(item, source, 'equip', 'id'))
-            for item in source.equip
-        ],
     )
 
 
-@register(
-    EquipEffectiveOccasionORM,
-    ConversionPlan(relations=(Relation('equip', REFERENCE),)),
-)
+@register(EquipEffectiveOccasionORM)
 def convert_equip_effective_occasion(
     source: EquipEffectiveOccasionORM,
-) -> 'EquipEffectiveOccasion':
+) -> EquipEffectiveOccasion:
     return EquipEffectiveOccasion(
         id=source.id,
         description=source.description,
-        equip=[
-            ResourceRef.from_model(Equip, id=loaded_id(item, source, 'equip', 'id'))
-            for item in source.equip
-        ],
     )

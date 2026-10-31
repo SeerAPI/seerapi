@@ -1,13 +1,15 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from seerapi_models.peak import PeakSeason
+from sqlmodel import Session
+
+from seerapi_models.peak import PeakSeasonORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
 from solaris.utils import parse_unity_datetime
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.activity_time_update_config import (
+        ActivityTimeUpdateConfig,
         ActivityTimeUpdateInfo,
     )
 
@@ -17,19 +19,18 @@ class PeakSeasonAnalyzer(BaseDataSourceAnalyzer):
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(unity_paths=('activityTimeUpdateConfig.json',))
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (PeakSeason,)
-
-    def analyze(self):
-        activity_time_update_config_data: list[ActivityTimeUpdateInfo] = self._get_data(
+    def analyze(self, session: Session) -> None:
+        activity_time_config: 'ActivityTimeUpdateConfig' = self._get_data(
             'unity', 'activityTimeUpdateConfig.json'
-        )['root']['item']
+        )
+        activity_times: list[ActivityTimeUpdateInfo] = activity_time_config['root'][
+            'item'
+        ]
         season = None
         start_time: datetime | None = None
         end_time: datetime | None = None
 
-        for item in activity_time_update_config_data:
+        for item in activity_times:
             if item.get('id') == 1:
                 season = item.get('parameters1')
                 start_time = parse_unity_datetime(item['beginning'])
@@ -45,14 +46,9 @@ class PeakSeasonAnalyzer(BaseDataSourceAnalyzer):
         if not end_time:
             raise ValueError('未找到赛季结束时间')
 
-        peak_season = PeakSeason(
+        peak_season = PeakSeasonORM(
             id=1,
             start_time=start_time,
             end_time=end_time,
         )
-        return (
-            AnalyzeResult(
-                model=PeakSeason,
-                data={1: peak_season},
-            ),
-        )
+        session.add(peak_season)

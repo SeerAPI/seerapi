@@ -22,7 +22,9 @@ from sqlalchemy.orm import column_property, declared_attr
 from sqlmodel import JSON, Column, Computed, Field, Numeric, Relationship
 from sqlmodel._compat import SQLModelConfig
 
-from ._utils import move_to_last
+from seerapi_models.core.api import api_resource
+from seerapi_models.core.utils import move_to_last
+
 from .build_model import BaseGeneralModel, BaseResModel
 
 if TYPE_CHECKING:
@@ -113,98 +115,8 @@ class ResourceRef(BaseGeneralModel, Generic[TResModel]):
         return cast(ResourceRef[_TResModelArg], obj)
 
 
-class NamedResourceRef(ResourceRef[TResModel]):
-    name: str | None = Field(default=None, description='资源名称')
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/named_resource_ref/'
-
-    @classmethod
-    def from_res_name(
-        cls,
-        id: int,
-        resource_name: str,
-        sub_path: str | None = None,
-        *,
-        name: str | None = None,
-    ) -> Self:
-        path_parts: list[str] = [
-            cls.base_data_url,
-            resource_name,
-            str(id),
-        ]
-        if sub_path:
-            path_parts.append(sub_path)
-        return cls(id=id, url='/'.join(path_parts), name=name)
-
-    @overload
-    @classmethod
-    def from_model(
-        cls,
-        model: _TResModelArg,
-        *,
-        name: str | None = None,
-    ) -> 'NamedResourceRef[_TResModelArg]': ...
-
-    @overload
-    @classmethod
-    def from_model(
-        cls,
-        model: type[_TResModelArg],
-        *,
-        id: int,
-        name: str | None = None,
-    ) -> 'NamedResourceRef[_TResModelArg]': ...
-
-    @classmethod
-    def from_model(
-        cls,
-        model: type[_TResModelArg] | _TResModelArg,
-        *,
-        id: int | None = None,
-        name: str | None = None,
-    ) -> 'NamedResourceRef[_TResModelArg]':
-        if not inspect.isclass(model):
-            id = model.id
-            # 尝试从模型实例中获取name属性
-            if name is None and hasattr(model, 'name'):
-                name = getattr(model, 'name')
-        if id is None:
-            raise ValueError('id is required')
-
-        obj = cls.from_res_name(id=id, resource_name=model.resource_name(), name=name)
-        return cast(NamedResourceRef[_TResModelArg], obj)
-
-
-class ApiResourceList(BaseGeneralModel, Generic[TResModel]):
-    """API资源列表，兼容RFC 5988的Link标准"""
-
-    count: int = Field(description='资源数量')
-    next: str | None = Field(default=None, description='下一页URL')
-    previous: str | None = Field(default=None, description='上一页URL')
-    first: str | None = Field(default=None, description='第一页URL')
-    last: str | None = Field(default=None, description='最后一页URL')
-    results: list[NamedResourceRef[TResModel]] = Field(description='资源列表')
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/api_resource_list/'
-
-
-class NamedData(BaseGeneralModel, Generic[TResModel]):
-    data: dict[int, TResModel]
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/named_data/'
-
-
+@api_resource(summary='EID 资源')
 class EidEffect(BaseResModel, BaseGeneralModel):
-    # info: str | None = Field(
-    #     default=None,
-    #     description='效果描述，当效果描述为空时，该字段为null',
-    # )
     args_num: int = Field(
         description='效果需要的参数数量，该值是从使用该效果的资源中推测得出的'
     )
@@ -474,14 +386,11 @@ class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
 
 
 __all__ = [
-    'ApiResourceList',
     'EidEffect',
     'EidEffectInUse',
     'EidEffectInUseBase',
     'EidEffectInUseORM',
     'EidEffectORM',
-    'NamedData',
-    'NamedResourceRef',
     'ResourceRef',
     'SixAttributes',
     'SixAttributesBase',
@@ -490,9 +399,3 @@ __all__ = [
     'SkillEffectInUseBase',
     'SkillEffectInUseORM',
 ]
-
-
-def effect_alias(effect: EidEffectInUse, *, prefix: str = '') -> str:
-    return prefix + '_'.join(
-        str(value) for value in [effect.effect.id, *(effect.effect_args or [])]
-    )

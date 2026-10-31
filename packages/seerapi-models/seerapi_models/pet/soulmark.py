@@ -9,6 +9,7 @@ from seerapi_models.common import (
     EidEffectInUseORM,
     ResourceRef,
 )
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from seerapi_models.items import FactorORM
@@ -29,7 +30,7 @@ class SoulmarkTagLink(SQLModel, table=True):
         default=None, primary_key=True, foreign_key='soulmark.id'
     )
     tag_id: int | None = Field(
-        default=None, primary_key=True, foreign_key='soulmark_tag.id'
+        default=None, primary_key=True, foreign_key='soulmark_tag.id', index=True
     )
 
 
@@ -55,6 +56,7 @@ class SoulmarkBase(BaseResModel):
         return 'soulmark'
 
 
+@api_resource(summary='魂印')
 class Soulmark(SoulmarkBase):
     __name_fields__: ClassVar[list[str]] = ['effect_alias']
 
@@ -64,9 +66,7 @@ class Soulmark(SoulmarkBase):
         default=None,
         description='效果别名，命名规则为：alias_[效果ID]_[参数1]_[参数2]_…',
     )
-    tag: list[ResourceRef['SoulmarkTagCategory']] = Field(
-        description='魂印标签，例如强攻，断回合等'
-    )
+    tag: list['SoulmarkTagCategory'] = Field(description='魂印标签，例如强攻，断回合等')
     intensified_to: ResourceRef['Soulmark'] | None = Field(
         description='强化后的魂印资源，该字段仅在该魂印有强化版时有效，否则为null'
     )
@@ -125,7 +125,7 @@ class SoulmarkORM(SoulmarkBase, table=True):
     )
 
 
-class SoulmarkTagBase(BaseResModel):
+class SoulmarkTagCategory(BaseResModel):
     name: str = Field(description='魂印标签名称')
 
     @classmethod
@@ -133,11 +133,7 @@ class SoulmarkTagBase(BaseResModel):
         return 'soulmark_tag'
 
 
-class SoulmarkTagCategory(SoulmarkTagBase):
-    soulmark: list[ResourceRef] = Field(default_factory=list, description='魂印列表')
-
-
-class SoulmarkTagORM(SoulmarkTagBase, table=True):
+class SoulmarkTagORM(SoulmarkTagCategory, table=True):
     soulmark: list['SoulmarkORM'] = Relationship(
         back_populates='tag', link_model=SoulmarkTagLink
     )

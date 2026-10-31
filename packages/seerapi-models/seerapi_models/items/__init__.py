@@ -25,7 +25,6 @@ from .mintmark_gem import (
     GemGen1PartORM,
     GemGen2,
     GemGen2PartORM,
-    GemGenCategory,
     GemGenCategoryORM,
     GemORM,
 )
@@ -65,7 +64,6 @@ __all__ = [
     'GemGen1PartORM',
     'GemGen2',
     'GemGen2PartORM',
-    'GemGenCategory',
     'GemGenCategoryORM',
     'GemORM',
     'GemORM',

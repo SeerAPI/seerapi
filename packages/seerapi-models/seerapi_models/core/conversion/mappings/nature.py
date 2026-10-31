@@ -1,6 +1,6 @@
 """API 映射与转换契约。"""
 
-from seerapi_models.nature import Nature, NatureORM
+from seerapi_models.pet.nature import Nature, NatureORM
 
 from ..plans import ConversionPlan, Relation
 from ..registry import register

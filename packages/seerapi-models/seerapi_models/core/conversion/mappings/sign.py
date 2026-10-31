@@ -1,6 +1,6 @@
 """API 映射与转换契约。"""
 
-from seerapi_models.sign import Sign, SignORM, SignSubitem, SignSubitemORM
+from seerapi_models.effect.sign import Sign, SignORM, SignSubitem, SignSubitemORM
 
 from ..plans import ConversionPlan, Relation
 from ..registry import register

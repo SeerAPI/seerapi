@@ -1,9 +1,10 @@
 from typing import Optional
 
-from sqlmodel import Field, Relationship, SQLModel
+from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 from .element_type import AutocardElementType, AutocardElementTypeORM
 
@@ -24,35 +25,8 @@ class AutocardBase(BaseResModel):
         return 'autocard'
 
 
-class AutocardResRefs(SQLModel):
-    type: ResourceRef['AutocardCardType'] = Field(description='卡牌类型')
-    element_type: ResourceRef['AutocardElementType'] = Field(description='卡牌元素属性')
-
-
-class PetAutocard(AutocardBase, AutocardResRefs):
-    attack: int = Field(description='卡牌攻击力')
-    health: int = Field(description='卡牌生命值')
-    is_awakened: bool = Field(description='该卡牌是否是觉醒后的卡牌')
-    awaken_card: ResourceRef['Autocard'] | None = Field(
-        default=None, description='该卡牌的觉醒版本，当卡牌不能觉醒时为null'
-    )
-    non_awaken_card: ResourceRef['Autocard'] | None = Field(
-        default=None,
-        description='该卡牌的非觉醒版本，仅当该卡牌为觉醒后的精灵卡时有效',
-    )
-
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'autocard_petcard'
-
-
-class SpellAutocard(AutocardBase, AutocardResRefs):
-    @classmethod
-    def resource_name(cls) -> str:
-        return 'autocard_spellcard'
-
-
-class Autocard(AutocardBase, AutocardResRefs):
+@api_resource(summary='群星牌卡牌')
+class Autocard(AutocardBase):
     attack: int | None = Field(
         default=None, description='卡牌攻击力，仅当该卡牌为精灵卡时有效'
     )
@@ -69,6 +43,8 @@ class Autocard(AutocardBase, AutocardResRefs):
         default=None,
         description='该卡牌的非觉醒版本，仅当该卡牌为觉醒后的精灵卡时有效',
     )
+    element_type: 'AutocardElementType' = Field(description='卡牌元素属性')
+    type: 'AutocardCardType' = Field(description='卡牌类型')
 
     @classmethod
     def resource_name(cls) -> str:
@@ -85,9 +61,9 @@ class AutocardORM(AutocardBase, table=True):
     is_awakened: bool = Field(
         description='该卡牌是否是觉醒后的卡牌，仅当该卡牌为精灵卡时有效'
     )
-    type_id: int = Field(foreign_key='autocard_cardtype.id')
+    type_id: int = Field(foreign_key='autocard_cardtype.id', index=True)
     type: 'AutocardCardTypeORM' = Relationship(back_populates='autocard')
-    element_type_id: int = Field(foreign_key='autocard_element_type.id')
+    element_type_id: int = Field(foreign_key='autocard_element_type.id', index=True)
     element_type: 'AutocardElementTypeORM' = Relationship(back_populates='autocard')
     awaken_card_id: int | None = Field(default=None, foreign_key='autocard.id')
     awaken_card: Optional['AutocardORM'] = Relationship(
@@ -107,7 +83,7 @@ class AutocardORM(AutocardBase, table=True):
     )
 
 
-class BaseAutocardCardType(BaseResModel):
+class AutocardCardType(BaseResModel):
     name: str = Field(description='类型名称')
 
     @classmethod
@@ -115,9 +91,5 @@ class BaseAutocardCardType(BaseResModel):
         return 'autocard_cardtype'
 
 
-class AutocardCardType(BaseAutocardCardType):
-    autocard: list[ResourceRef['Autocard']] = Field(description='卡牌列表')
-
-
-class AutocardCardTypeORM(BaseAutocardCardType, table=True):
+class AutocardCardTypeORM(AutocardCardType, table=True):
     autocard: list['AutocardORM'] = Relationship(back_populates='type')

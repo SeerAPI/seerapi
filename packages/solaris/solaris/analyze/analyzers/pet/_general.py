@@ -1,21 +1,19 @@
 from abc import ABC
 from collections import defaultdict
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
-from solaris.analyze.analyzers.peak_cost import PeakCostAnalyzer
-from solaris.analyze.analyzers.peak_pool import PeakPoolAnalyzer
 from solaris.analyze.base import (
-    BaseAnalyzer,
-    BaseDataSourcePostAnalyzer,
+    BaseDataSourceAnalyzer,
     DataImportConfig,
 )
 from solaris.analyze.utils import merge_dict_item
 
 if TYPE_CHECKING:
+    from seer_config_parser.parsers.awakendetail import AwakenDetailConfig
     from seer_config_parser.parsers.awakendetail import TaskItem as AwakenDetailTaskItem
-    from seer_config_parser.parsers.effect_icon import EffectIconItem
-    from seer_config_parser.parsers.monsters import MonsterItem
+    from seer_config_parser.parsers.effect_icon import EffectIconConfig, EffectIconItem
+    from seer_config_parser.parsers.monsters import MonsterItem, MonstersConfig
     from seer_config_parser.parsers.pet_skin import PetSkinConfig, _SkinItem
     from seer_config_parser.parsers.pet_skin_rewardtype import (
         PetSkinRewardtypeConfig,
@@ -25,7 +23,7 @@ if TYPE_CHECKING:
         ArchivesStoryConfig,
         ArchivesStoryInfo,
     )
-    from seer_config_parser.parsers.skin_shop import SkinShopItem
+    from seer_config_parser.parsers.skin_shop import SkinShopConfig, SkinShopItem
     from seer_config_parser.parsers.skin_store import (
         SkinStoreGachaConfig,
         SkinStoreGachaItem,
@@ -35,55 +33,47 @@ if TYPE_CHECKING:
     from seer_config_parser.parsers.sp_hide_moves import SpHideMovesConfig, SpMovesItem
 
 
-general_import_config = DataImportConfig(
-    unity_paths=(
-        'monsters.json',
-        'spHideMoves.json',
-        'petbook.json',
-        'archivesStory.json',
-        'petSkin.json',
-        'effectag.json',
-        'petEffectIcon.json',
-        'effectIcon.json',
-        'pvpBan.json',
-        'pvpBanExpert.json',
-        'awakenDetail.json',
-        'petSkinRewardtype.json',
-        'skinShop.json',
-        'skinStorePool.json',
-        'skinStoregacha.json',
-    ),
-    flash_paths=(
-        'config.xml.PetXMLInfo.xml',
-        'config.xml.PetBookXMLInfo.xml',
-        'config.xml.PetLeftAndRightXmlInfo_petClass.xml',
-    ),
-    patch_paths=(
-        'pet_gender.json',
-        'pet_mount_type.json',
-        'pet_vipbuff.json',
-        'pet_archive_story_book.json',
-    ),
-)
-
-
-class BasePetAnalyzer(BaseDataSourcePostAnalyzer, ABC):
+class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return general_import_config
-
-    @classmethod
-    def get_input_analyzers(cls) -> tuple[type[BaseAnalyzer], ...]:
-        return (PeakPoolAnalyzer, PeakCostAnalyzer)
+        return DataImportConfig(
+            unity_paths=(
+                'monsters.json',
+                'spHideMoves.json',
+                'petbook.json',
+                'archivesStory.json',
+                'petSkin.json',
+                'effectag.json',
+                'petEffectIcon.json',
+                'effectIcon.json',
+                'pvpBan.json',
+                'pvpBanExpert.json',
+                'awakenDetail.json',
+                'petSkinRewardtype.json',
+                'skinShop.json',
+                'skinStorePool.json',
+                'skinStoregacha.json',
+            ),
+            flash_paths=(
+                'config.xml.PetXMLInfo.xml',
+                'config.xml.PetBookXMLInfo.xml',
+                'config.xml.PetLeftAndRightXmlInfo_petClass.xml',
+            ),
+            patch_paths=(
+                'pet_gender.json',
+                'pet_mount_type.json',
+                'pet_vipbuff.json',
+                'pet_archive_story_book.json',
+            ),
+        )
 
     @cached_property
     def pet_origin_data(self) -> dict[int, dict[str, Any]]:
         flash_data = self._get_data('flash', 'config.xml.PetXMLInfo.xml')['Monsters'][
             'Monster'
         ]
-        unity_data: list['MonsterItem'] = self._get_data('unity', 'monsters.json')[
-            'monsters'
-        ]['monster']
+        monsters_config: 'MonstersConfig' = self._get_data('unity', 'monsters.json')
+        unity_data: list['MonsterItem'] = monsters_config['monsters']['monster']
         keys = (
             'YieldingExp',
             'YieldingEV',
@@ -103,13 +93,16 @@ class BasePetAnalyzer(BaseDataSourcePostAnalyzer, ABC):
         result = {}
         for pet in unity_data:
             pet_id = pet['id']
+            # monsters 混有皮肤资源且未按 ID 排序，过滤单条记录后仍须继续遍历。
             if pet_id > 9999:
-                break
+                continue
 
+            # Flash 补齐 Unity 未提供的字段；复制后合并，避免污染共享源数据。
+            merged_pet = dict(pet)
             for key in keys:
-                merge_dict_item(cast(dict, pet), flash_map.get(pet_id, {}), key)
+                merge_dict_item(merged_pet, flash_map.get(pet_id, {}), key)
 
-            result[pet_id] = pet
+            result[pet_id] = merged_pet
 
         return result
 
@@ -127,10 +120,11 @@ class BasePetAnalyzer(BaseDataSourcePostAnalyzer, ABC):
 
     @cached_property
     def skin_shop_data(self) -> dict[int, 'SkinShopItem']:
-        data: 'list[SkinShopItem]' = self._get_data('unity', 'skinShop.json')['skins'][
-            'skin'
-        ]
-        return {skin['id']: skin for skin in data}
+        skin_shop_config: 'SkinShopConfig' = self._get_data('unity', 'skinShop.json')
+        skins = skin_shop_config['skins']
+        if skins is None:
+            raise ValueError('skinShop.json 缺少 skins 配置')
+        return {skin['id']: skin for skin in skins['skin']}
 
     @cached_property
     def skin_store_pool_data(self) -> dict[int, 'SkinStorePoolItem']:
@@ -162,24 +156,11 @@ class BasePetAnalyzer(BaseDataSourcePostAnalyzer, ABC):
         return {book['id']: book for book in data['data']}
 
     @cached_property
-    def pet_soulmark_data(self) -> dict[int, list[int]]:
-        soulmark_data: list['EffectIconItem'] = self._get_data(
-            'unity', 'effectIcon.json'
-        )['root']['effect']
-
-        result = defaultdict(list)
-        for data in soulmark_data:
-            pet_ids = data['pet_id']
-            for pet_id in pet_ids:
-                result[pet_id].append(data['id'])
-
-        return dict(result)
-
-    @cached_property
     def eid_to_soulmark_id_map(self) -> dict[int, list[int]]:
-        data: list['EffectIconItem'] = self._get_data('unity', 'effectIcon.json')[
-            'root'
-        ]['effect']
+        effect_icon_config: 'EffectIconConfig' = self._get_data(
+            'unity', 'effectIcon.json'
+        )
+        data: list['EffectIconItem'] = effect_icon_config['root']['effect']
         result = defaultdict(list)
         for item in data:
             result[item['effect_id']].append(item['id'])
@@ -193,9 +174,10 @@ class BasePetAnalyzer(BaseDataSourcePostAnalyzer, ABC):
 
     @cached_property
     def pet_advance_data(self) -> dict[int, 'AwakenDetailTaskItem']:
-        data: list['AwakenDetailTaskItem'] = self._get_data(
+        awaken_detail_config: 'AwakenDetailConfig' = self._get_data(
             'unity', 'awakenDetail.json'
-        )['root']['task']
+        )
+        data: list['AwakenDetailTaskItem'] = awaken_detail_config['root']['task']
 
         result = {}
         for task in data:

@@ -42,1159 +42,1351 @@ from seerapi_models.pet import pet_skin as _pet_pet_skin
 from seerapi_models.pet import petbook as _pet_petbook
 from seerapi_models.pet import soulmark as _pet_soulmark
 
-from ._conversion.registry import ConversionInfo as ConversionInfo
-from ._conversion.registry import get_conversions as get_conversions
-from ._conversion.state import APIConversionError as APIConversionError
+from .registry import ConversionInfo as ConversionInfo
+from .registry import get_conversions as get_conversions
+from .state import APIConversionError as APIConversionError
 
 @overload
 async def to_api(
     source: _mintmark.AbilityPartORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _mintmark.AbilityMintmark: ...
 @overload
 async def to_api(
     source: Sequence[_mintmark.AbilityPartORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_mintmark.AbilityMintmark]: ...
 @overload
 async def to_api(
     source: _effect_abnormal.AbnormalEffectCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _effect_abnormal.AbnormalEffectCategory: ...
 @overload
 async def to_api(
     source: Sequence[_effect_abnormal.AbnormalEffectCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_effect_abnormal.AbnormalEffectCategory]: ...
 @overload
 async def to_api(
     source: _effect_abnormal.AbnormalEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _effect_abnormal.AbnormalEffect: ...
 @overload
 async def to_api(
     source: Sequence[_effect_abnormal.AbnormalEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_effect_abnormal.AbnormalEffect]: ...
 @overload
 async def to_api(
     source: _achievement.AchievementBranchORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _achievement.AchievementBranch: ...
 @overload
 async def to_api(
     source: Sequence[_achievement.AchievementBranchORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_achievement.AchievementBranch]: ...
 @overload
 async def to_api(
     source: _achievement.AchievementORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _achievement.Achievement: ...
 @overload
 async def to_api(
     source: Sequence[_achievement.AchievementORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_achievement.Achievement]: ...
 @overload
 async def to_api(
     source: _achievement.AchievementTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _achievement.AchievementType: ...
 @overload
 async def to_api(
     source: Sequence[_achievement.AchievementTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_achievement.AchievementType]: ...
 @overload
 async def to_api(
     source: _activity.ActivityORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _activity.Activity: ...
 @overload
 async def to_api(
     source: Sequence[_activity.ActivityORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_activity.Activity]: ...
 @overload
 async def to_api(
     source: _metadata.ApiMetadataORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _metadata.ApiMetadata: ...
 @overload
 async def to_api(
     source: Sequence[_metadata.ApiMetadataORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_metadata.ApiMetadata]: ...
 @overload
 async def to_api(
     source: _autocard_card.AutocardCardTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _autocard_card.AutocardCardType: ...
 @overload
 async def to_api(
     source: Sequence[_autocard_card.AutocardCardTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_autocard_card.AutocardCardType]: ...
 @overload
 async def to_api(
     source: _autocard_element_type.AutocardElementTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _autocard_element_type.AutocardElementType: ...
 @overload
 async def to_api(
     source: Sequence[_autocard_element_type.AutocardElementTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_autocard_element_type.AutocardElementType]: ...
 @overload
 async def to_api(
     source: _autocard_field_buff.AutocardFieldBuffORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _autocard_field_buff.Buff: ...
 @overload
 async def to_api(
     source: Sequence[_autocard_field_buff.AutocardFieldBuffORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_autocard_field_buff.Buff]: ...
 @overload
 async def to_api(
     source: _autocard_field_buff.AutocardFieldORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _autocard_field_buff.AutocardField: ...
 @overload
 async def to_api(
     source: Sequence[_autocard_field_buff.AutocardFieldORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_autocard_field_buff.AutocardField]: ...
 @overload
 async def to_api(
     source: _autocard_card.AutocardORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _autocard_card.Autocard: ...
 @overload
 async def to_api(
     source: Sequence[_autocard_card.AutocardORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_autocard_card.Autocard]: ...
 @overload
 async def to_api(
     source: _autocard_role.AutocardRoleORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _autocard_role.AutocardRole: ...
 @overload
 async def to_api(
     source: Sequence[_autocard_role.AutocardRoleORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_autocard_role.AutocardRole]: ...
 @overload
 async def to_api(
     source: _decoration.AvatarFrameORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _decoration.AvatarFrame: ...
 @overload
 async def to_api(
     source: Sequence[_decoration.AvatarFrameORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_decoration.AvatarFrame]: ...
 @overload
 async def to_api(
     source: _decoration.AvatarHeadORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _decoration.AvatarHead: ...
 @overload
 async def to_api(
     source: Sequence[_decoration.AvatarHeadORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_decoration.AvatarHead]: ...
 @overload
 async def to_api(
     source: _effect_buff.BuffORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _effect_buff.Buff: ...
 @overload
 async def to_api(
     source: Sequence[_effect_buff.BuffORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_effect_buff.Buff]: ...
 @overload
 async def to_api(
     source: _pet_pet.DiyStatsRangeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.DiyStatsRange: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.DiyStatsRangeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.DiyStatsRange]: ...
 @overload
 async def to_api(
     source: _common.EidEffectInUseORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _common.EidEffectInUse: ...
 @overload
 async def to_api(
     source: Sequence[_common.EidEffectInUseORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_common.EidEffectInUse]: ...
 @overload
 async def to_api(
     source: _common.EidEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _common.EidEffect: ...
 @overload
 async def to_api(
     source: Sequence[_common.EidEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_common.EidEffect]: ...
 @overload
 async def to_api(
     source: _element_type.ElementTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _element_type.ElementType: ...
 @overload
 async def to_api(
     source: Sequence[_element_type.ElementTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_element_type.ElementType]: ...
 @overload
 async def to_api(
     source: _element_type.ElementTypeRelationORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _element_type.ElementTypeRelation: ...
 @overload
 async def to_api(
     source: Sequence[_element_type.ElementTypeRelationORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_element_type.ElementTypeRelation]: ...
 @overload
 async def to_api(
     source: _decoration.EmojiORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _decoration.Emoji: ...
 @overload
 async def to_api(
     source: Sequence[_decoration.EmojiORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_decoration.Emoji]: ...
 @overload
 async def to_api(
     source: _items_enegry_bead.EnergyBeadORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_enegry_bead.EnergyBead: ...
 @overload
 async def to_api(
     source: Sequence[_items_enegry_bead.EnergyBeadORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_enegry_bead.EnergyBead]: ...
 @overload
 async def to_api(
     source: _items_equip.EquipBonusORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_equip.EquipBonus: ...
 @overload
 async def to_api(
     source: Sequence[_items_equip.EquipBonusORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_equip.EquipBonus]: ...
 @overload
 async def to_api(
     source: _items_equip.EquipEffectiveOccasionORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_equip.EquipEffectiveOccasion: ...
 @overload
 async def to_api(
     source: Sequence[_items_equip.EquipEffectiveOccasionORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_equip.EquipEffectiveOccasion]: ...
 @overload
 async def to_api(
     source: _items_equip.EquipORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_equip.Equip: ...
 @overload
 async def to_api(
     source: Sequence[_items_equip.EquipORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_equip.Equip]: ...
 @overload
 async def to_api(
     source: _items_equip.EquipTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_equip.EquipType: ...
 @overload
 async def to_api(
     source: Sequence[_items_equip.EquipTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_equip.EquipType]: ...
 @overload
 async def to_api(
     source: _error_code.ErrorCodeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _error_code.ErrorCode: ...
 @overload
 async def to_api(
     source: Sequence[_error_code.ErrorCodeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_error_code.ErrorCode]: ...
 @overload
 async def to_api(
     source: _factor_design.FactorDesignDifficultyORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _factor_design.FactorDesignDifficulty: ...
 @overload
 async def to_api(
     source: Sequence[_factor_design.FactorDesignDifficultyORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_factor_design.FactorDesignDifficulty]: ...
 @overload
 async def to_api(
     source: _factor_design.FactorDesignORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _factor_design.FactorDesign: ...
 @overload
 async def to_api(
     source: Sequence[_factor_design.FactorDesignORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_factor_design.FactorDesign]: ...
 @overload
 async def to_api(
     source: _factor_design.FactorDesignRuleORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _factor_design.FactorDesignRule: ...
 @overload
 async def to_api(
     source: Sequence[_factor_design.FactorDesignRuleORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_factor_design.FactorDesignRule]: ...
 @overload
 async def to_api(
     source: _factor_design.FactorDesignTaskORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _factor_design.FactorDesignTask: ...
 @overload
 async def to_api(
     source: Sequence[_factor_design.FactorDesignTaskORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_factor_design.FactorDesignTask]: ...
 @overload
 async def to_api(
     source: _items_factor.FactorORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_factor.Factor: ...
 @overload
 async def to_api(
     source: Sequence[_items_factor.FactorORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_factor.Factor]: ...
 @overload
 async def to_api(
     source: _effect_field_effect.FieldEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _effect_field_effect.FieldEffect: ...
 @overload
 async def to_api(
     source: Sequence[_effect_field_effect.FieldEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_effect_field_effect.FieldEffect]: ...
 @overload
 async def to_api(
     source: _items_mintmark_gem.GemCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_mintmark_gem.GemCategory: ...
 @overload
 async def to_api(
     source: Sequence[_items_mintmark_gem.GemCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_mintmark_gem.GemCategory]: ...
 @overload
 async def to_api(
     source: _items_mintmark_gem.GemGen1PartORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_mintmark_gem.GemGen1: ...
 @overload
 async def to_api(
     source: Sequence[_items_mintmark_gem.GemGen1PartORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_mintmark_gem.GemGen1]: ...
 @overload
 async def to_api(
     source: _items_mintmark_gem.GemGen2PartORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_mintmark_gem.GemGen2: ...
 @overload
 async def to_api(
     source: Sequence[_items_mintmark_gem.GemGen2PartORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_mintmark_gem.GemGen2]: ...
 @overload
 async def to_api(
     source: _items_mintmark_gem.GemGenCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_mintmark_gem.GemGenCategory: ...
 @overload
 async def to_api(
     source: Sequence[_items_mintmark_gem.GemGenCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_mintmark_gem.GemGenCategory]: ...
 @overload
 async def to_api(
     source: _items_mintmark_gem.GemORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_mintmark_gem.Gem: ...
 @overload
 async def to_api(
     source: Sequence[_items_mintmark_gem.GemORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_mintmark_gem.Gem]: ...
 @overload
 async def to_api(
     source: _glossary.GlossaryEntryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _glossary.GlossaryEntry: ...
 @overload
 async def to_api(
     source: Sequence[_glossary.GlossaryEntryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_glossary.GlossaryEntry]: ...
 @overload
 async def to_api(
     source: _decoration.HomepageBackgroundORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _decoration.HomepageBackground: ...
 @overload
 async def to_api(
     source: Sequence[_decoration.HomepageBackgroundORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_decoration.HomepageBackground]: ...
 @overload
 async def to_api(
     source: _items__common.ItemCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items__common.ItemCategory: ...
 @overload
 async def to_api(
     source: Sequence[_items__common.ItemCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items__common.ItemCategory]: ...
 @overload
 async def to_api(
     source: _items__common.ItemORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items__common.Item: ...
 @overload
 async def to_api(
     source: Sequence[_items__common.ItemORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items__common.Item]: ...
 @overload
 async def to_api(
     source: _mintmark.MintmarkClassCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _mintmark.MintmarkClassCategory: ...
 @overload
 async def to_api(
     source: Sequence[_mintmark.MintmarkClassCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_mintmark.MintmarkClassCategory]: ...
 @overload
 async def to_api(
     source: _mintmark.MintmarkORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _mintmark.Mintmark: ...
 @overload
 async def to_api(
     source: Sequence[_mintmark.MintmarkORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_mintmark.Mintmark]: ...
 @overload
 async def to_api(
     source: _mintmark.MintmarkTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _mintmark.MintmarkType: ...
 @overload
 async def to_api(
     source: Sequence[_mintmark.MintmarkTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_mintmark.MintmarkType]: ...
 @overload
 async def to_api(
     source: _decoration.NamecardBackgroundORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _decoration.NamecardBackground: ...
 @overload
 async def to_api(
     source: Sequence[_decoration.NamecardBackgroundORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_decoration.NamecardBackground]: ...
 @overload
 async def to_api(
     source: _nature.NatureORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _nature.Nature: ...
 @overload
 async def to_api(
     source: Sequence[_nature.NatureORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_nature.Nature]: ...
 @overload
 async def to_api(
     source: _decoration.NicknameBackgroundORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _decoration.NicknameBackground: ...
 @overload
 async def to_api(
     source: Sequence[_decoration.NicknameBackgroundORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_decoration.NicknameBackground]: ...
 @overload
 async def to_api(
     source: _peak_peak_cost.PeakCostPoolORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _peak_peak_cost.PeakCostPool: ...
 @overload
 async def to_api(
     source: Sequence[_peak_peak_cost.PeakCostPoolORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_peak_peak_cost.PeakCostPool]: ...
 @overload
 async def to_api(
     source: _peak_peak_pool.PeakExpertPoolORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _peak_peak_pool.PeakExpertPool: ...
 @overload
 async def to_api(
     source: Sequence[_peak_peak_pool.PeakExpertPoolORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_peak_peak_pool.PeakExpertPool]: ...
 @overload
 async def to_api(
     source: _peak_peak_pool.PeakPoolORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _peak_peak_pool.PeakPool: ...
 @overload
 async def to_api(
     source: Sequence[_peak_peak_pool.PeakPoolORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_peak_peak_pool.PeakPool]: ...
 @overload
 async def to_api(
     source: _peak_peak_pool.PeakPoolVoteORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _peak_peak_pool.PeakPoolVote: ...
 @overload
 async def to_api(
     source: Sequence[_peak_peak_pool.PeakPoolVoteORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_peak_peak_pool.PeakPoolVote]: ...
 @overload
 async def to_api(
     source: _peak_peak.PeakSeasonORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _peak_peak.PeakSeason: ...
 @overload
 async def to_api(
     source: Sequence[_peak_peak.PeakSeasonORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_peak_peak.PeakSeason]: ...
 @overload
 async def to_api(
     source: _pet_pet_advance.PetAdvanceORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_advance.PetAdvance: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_advance.PetAdvanceORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_advance.PetAdvance]: ...
 @overload
 async def to_api(
     source: _pet_petbook.PetArchiveStoryBookORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_petbook.PetArchiveStoryBook: ...
 @overload
 async def to_api(
     source: Sequence[_pet_petbook.PetArchiveStoryBookORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_petbook.PetArchiveStoryBook]: ...
 @overload
 async def to_api(
     source: _pet_petbook.PetArchiveStoryEntryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_petbook.PetArchiveStoryEntry: ...
 @overload
 async def to_api(
     source: Sequence[_pet_petbook.PetArchiveStoryEntryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_petbook.PetArchiveStoryEntry]: ...
 @overload
 async def to_api(
     source: _pet_pet.PetClassORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.PetClass: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.PetClassORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.PetClass]: ...
 @overload
 async def to_api(
     source: _pet_pet_effect.PetEffectGroupORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_effect.PetEffectGroup: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_effect.PetEffectGroupORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_effect.PetEffectGroup]: ...
 @overload
 async def to_api(
     source: _pet_pet_effect.PetEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_effect.PetEffect: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_effect.PetEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_effect.PetEffect]: ...
 @overload
 async def to_api(
     source: _pet_petbook.PetEncyclopediaEntryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_petbook.PetEncyclopediaEntry: ...
 @overload
 async def to_api(
     source: Sequence[_pet_petbook.PetEncyclopediaEntryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_petbook.PetEncyclopediaEntry]: ...
 @overload
 async def to_api(
     source: _pet_pet.PetGenderORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.PetGender: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.PetGenderORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.PetGender]: ...
 @overload
 async def to_api(
     source: _pet_pet.PetMountTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.PetMountType: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.PetMountTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.PetMountType]: ...
 @overload
 async def to_api(
     source: _pet_pet.PetORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.Pet: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.PetORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.Pet]: ...
 @overload
 async def to_api(
     source: _pet_pet_skin.PetSkinCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_skin.PetSkinCategory: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_skin.PetSkinCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_skin.PetSkinCategory]: ...
 @overload
 async def to_api(
     source: _pet_pet_skin.PetSkinORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_skin.PetSkin: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_skin.PetSkinORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_skin.PetSkin]: ...
 @overload
 async def to_api(
     source: _pet_pet_skin.PetSkinSeriesORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_skin.PetSkinSeries: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_skin.PetSkinSeriesORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_skin.PetSkinSeries]: ...
 @overload
 async def to_api(
     source: _pet_pet_skin.PetSkinSeriesSubTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_skin.PetSkinSeriesSubType: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_skin.PetSkinSeriesSubTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_skin.PetSkinSeriesSubType]: ...
 @overload
 async def to_api(
     source: _pet_pet.PetVipBuffORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.PetVipBuff: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.PetVipBuffORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.PetVipBuff]: ...
 @overload
 async def to_api(
     source: _effect_abnormal.ResistanceCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _effect_abnormal.ResistanceCategory: ...
 @overload
 async def to_api(
     source: Sequence[_effect_abnormal.ResistanceCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_effect_abnormal.ResistanceCategory]: ...
 @overload
 async def to_api(
     source: _sign.SignORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _sign.Sign: ...
 @overload
 async def to_api(
     source: Sequence[_sign.SignORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_sign.Sign]: ...
 @overload
 async def to_api(
     source: _sign.SignSubitemORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _sign.SignSubitem: ...
 @overload
 async def to_api(
     source: Sequence[_sign.SignSubitemORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_sign.SignSubitem]: ...
 @overload
 async def to_api(
     source: _common.SixAttributesORMBase,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _common.SixAttributes: ...
 @overload
 async def to_api(
     source: Sequence[_common.SixAttributesORMBase],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_common.SixAttributes]: ...
 @overload
 async def to_api(
     source: _items_skill_activation_item.SkillActivationItemORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_skill_activation_item.SkillActivationItem: ...
 @overload
 async def to_api(
     source: Sequence[_items_skill_activation_item.SkillActivationItemORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_skill_activation_item.SkillActivationItem]: ...
 @overload
 async def to_api(
     source: _skill.SkillCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.SkillCategory: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.SkillCategory]: ...
 @overload
 async def to_api(
     source: _common.SkillEffectInUseORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _common.SkillEffectInUse: ...
 @overload
 async def to_api(
     source: Sequence[_common.SkillEffectInUseORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_common.SkillEffectInUse]: ...
 @overload
 async def to_api(
     source: _skill.SkillEffectParamInTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.SkillEffectParamInType: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillEffectParamInTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.SkillEffectParamInType]: ...
 @overload
 async def to_api(
     source: _skill.SkillEffectParamORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.SkillEffectParam: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillEffectParamORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.SkillEffectParam]: ...
 @overload
 async def to_api(
     source: _skill.SkillEffectTypeORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.SkillEffectType: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillEffectTypeORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.SkillEffectType]: ...
 @overload
 async def to_api(
     source: _skill.SkillEffectTypeTagORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.SkillEffectTypeTag: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillEffectTypeTagORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.SkillEffectTypeTag]: ...
 @overload
 async def to_api(
     source: _skill.SkillHideEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.SkillHideEffect: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillHideEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.SkillHideEffect]: ...
 @overload
 async def to_api(
     source: _pet_pet.SkillInPetORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet.SkillInPet: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet.SkillInPetORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet.SkillInPet]: ...
 @overload
 async def to_api(
     source: _skill.SkillORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _skill.Skill: ...
 @overload
 async def to_api(
     source: Sequence[_skill.SkillORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_skill.Skill]: ...
 @overload
 async def to_api(
     source: _mintmark.SkillPartORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _mintmark.SkillMintmark: ...
 @overload
 async def to_api(
     source: Sequence[_mintmark.SkillPartORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_mintmark.SkillMintmark]: ...
 @overload
 async def to_api(
     source: _items_skill_stone.SkillStoneCategoryORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_skill_stone.SkillStoneCategory: ...
 @overload
 async def to_api(
     source: Sequence[_items_skill_stone.SkillStoneCategoryORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_skill_stone.SkillStoneCategory]: ...
 @overload
 async def to_api(
     source: _items_skill_stone.SkillStoneEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_skill_stone.SkillStoneEffect: ...
 @overload
 async def to_api(
     source: Sequence[_items_skill_stone.SkillStoneEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_skill_stone.SkillStoneEffect]: ...
 @overload
 async def to_api(
     source: _items_skill_stone.SkillStoneORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_skill_stone.SkillStone: ...
 @overload
 async def to_api(
     source: Sequence[_items_skill_stone.SkillStoneORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_skill_stone.SkillStone]: ...
 @overload
 async def to_api(
     source: _pet_soulmark.SoulmarkORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_soulmark.Soulmark: ...
 @overload
 async def to_api(
     source: Sequence[_pet_soulmark.SoulmarkORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_soulmark.Soulmark]: ...
 @overload
 async def to_api(
     source: _pet_soulmark.SoulmarkTagORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_soulmark.SoulmarkTagCategory: ...
 @overload
 async def to_api(
     source: Sequence[_pet_soulmark.SoulmarkTagORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_soulmark.SoulmarkTagCategory]: ...
 @overload
 async def to_api(
     source: _items_equip.SuitBonusORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_equip.SuitBonus: ...
 @overload
 async def to_api(
     source: Sequence[_items_equip.SuitBonusORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_equip.SuitBonus]: ...
 @overload
 async def to_api(
     source: _items_equip.SuitORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _items_equip.Suit: ...
 @overload
 async def to_api(
     source: Sequence[_items_equip.SuitORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_items_equip.Suit]: ...
 @overload
 async def to_api(
     source: _achievement.TitlePartORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _achievement.Title: ...
 @overload
 async def to_api(
     source: Sequence[_achievement.TitlePartORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_achievement.Title]: ...
 @overload
 async def to_api(
     source: _element_type.TypeCombinationORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _element_type.TypeCombination: ...
 @overload
 async def to_api(
     source: Sequence[_element_type.TypeCombinationORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_element_type.TypeCombination]: ...
 @overload
 async def to_api(
     source: _mintmark.UniversalPartORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _mintmark.UniversalMintmark: ...
 @overload
 async def to_api(
     source: Sequence[_mintmark.UniversalPartORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_mintmark.UniversalMintmark]: ...
 @overload
 async def to_api(
     source: _pet_pet_effect.VariationEffectORM,
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> _pet_pet_effect.VariationEffect: ...
 @overload
 async def to_api(
     source: Sequence[_pet_pet_effect.VariationEffectORM],
     *,
     session: AsyncSession | None = None,
+    asset_base_url: str | None = None,
 ) -> list[_pet_pet_effect.VariationEffect]: ...

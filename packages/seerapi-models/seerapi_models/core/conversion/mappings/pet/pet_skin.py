@@ -83,9 +83,7 @@ def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
         discounted_skinhouse_price=source.discounted_skinhouse_price,
         ticket_num=source.ticket_num,
         pet=ResourceRef.from_model(Pet, id=required(source.pet_id, source, 'pet_id')),
-        category=ResourceRef.from_model(
-            PetSkinCategory, id=required(source.category_id, source, 'category_id')
-        ),
+        category_id=source.category_id,
         series=ResourceRef.from_model(
             PetSkinSeries, id=required(source.series_id, source, 'series_id')
         )
@@ -99,15 +97,8 @@ def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
     )
 
 
-@register(
-    PetSkinCategoryORM,
-    ConversionPlan(relations=(Relation('skins', REFERENCE),)),
-)
-def convert_pet_skin_category(source: PetSkinCategoryORM) -> 'PetSkinCategory':
+@register(PetSkinCategoryORM)
+def convert_pet_skin_category(source: PetSkinCategoryORM) -> PetSkinCategory:
     return PetSkinCategory(
         id=source.id,
-        skins=[
-            ResourceRef.from_model(PetSkin, id=loaded_id(item, source, 'skins', 'id'))
-            for item in source.skins
-        ],
     )

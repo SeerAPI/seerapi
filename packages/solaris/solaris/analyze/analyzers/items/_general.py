@@ -2,10 +2,10 @@ from abc import ABC
 from functools import cached_property
 from typing import TYPE_CHECKING, TypeAlias, cast
 
-from seerapi_models.common import ResourceRef
-from seerapi_models.items import Item, ItemCategory
+from sqlmodel import Session
+
+from seerapi_models.items import ItemCategoryORM, ItemORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
 from solaris.typing import JSONObject
 from solaris.utils import get_nested_value
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from seer_config_parser.parsers.items_optimize.items_optimize_cat import (
         ItemsOptimizeCatConfig,
     )
-    from seer_config_parser.parsers.items_tip import ItemTipItem
+    from seer_config_parser.parsers.items_tip import ItemsTipConfig, ItemTipItem
 
 
 _ItemConfigType: TypeAlias = 'DataRoot[BaseItemData]'
@@ -60,62 +60,41 @@ class BaseItemAnalyzer(BaseDataSourceAnalyzer, ABC):
 
     @cached_property
     def item_category_data(self) -> 'ItemsOptimizeCatConfig':
-        return self._get_data('unity', 'itemsOptimizeCat.json')
+        items_optimize_cat_config: 'ItemsOptimizeCatConfig' = self._get_data(
+            'unity', 'itemsOptimizeCat.json'
+        )
+        return items_optimize_cat_config
 
     @cached_property
     def item_tip_data(self) -> dict[int, 'ItemTipItem']:
-        return {
-            data['id']: data
-            for data in self._get_data('unity', 'itemsTip.json')['root']['item']
-        }
+        items_tip_config: 'ItemsTipConfig' = self._get_data('unity', 'itemsTip.json')
+        return {data['id']: data for data in items_tip_config['root']['item']}
 
     def get_category_items(self, category_id: int) -> _ItemConfigType:
-        return self._get_data('unity', f'itemsOptimizeCatItems{category_id}.json')
+        config: '_ItemConfigType' = self._get_data(
+            'unity', f'itemsOptimizeCatItems{category_id}.json'
+        )
+        return config
 
 
 class ItemAnalyzer(BaseItemAnalyzer):
-    @classmethod
-    def get_result_res_models(cls):
-        return (Item, ItemCategory)
-
-    def _item_dict_to_model(self, item_data: list['BaseItemData']) -> dict[int, 'Item']:
-        return {
-            data['id']: Item(
-                id=data['id'],
-                name=data['name'],
-                max=data['max'],
-                desc=get_nested_value(self.item_tip_data, [data['id'], 'des']),
-                category=ResourceRef.from_model(ItemCategory, id=data['cat_id']),
+    def analyze(self, session: Session) -> None:
+        items: dict[int, ItemORM] = {}
+        for category in self.item_category_data['root']['cats']:
+            category_id = category['id']
+            session.add(
+                ItemCategoryORM(
+                    id=category_id, name=category['name'], max=category['max']
+                )
             )
-            for data in item_data
-        }
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        category_data: 'ItemsOptimizeCatConfig' = self._get_data(
-            'unity', 'itemsOptimizeCat.json'
-        )
-        category_map: dict[int, 'ItemCategory'] = {}
-        for category in category_data['root']['cats']:
-            id_ = category['id']
-            category_map[id_] = ItemCategory(
-                id=id_,
-                name=category['name'],
-                max=category['max'],
-            )
-
-        item_map: dict[int, 'Item'] = {}
-        _range_ = _range()
-        for id_, category in category_map.items():
-            if id_ not in _range_:
+            if category_id not in _range():
                 continue
-
-            item_data = self.get_category_items(id_)['root']['items']
-            for item in item_data:
-                category.item.append(ResourceRef.from_model(Item, id=item['id']))
-
-            item_map.update(self._item_dict_to_model(item_data))
-
-        return (
-            AnalyzeResult(model=Item, data=item_map),
-            AnalyzeResult(model=ItemCategory, data=category_map),
-        )
+            for item in self.get_category_items(category_id)['root']['items']:
+                items[item['id']] = ItemORM(
+                    id=item['id'],
+                    name=item['name'],
+                    max=item['max'],
+                    desc=get_nested_value(self.item_tip_data, [item['id'], 'des']),
+                    category_id=item['cat_id'],
+                )
+        session.add_all(items.values())

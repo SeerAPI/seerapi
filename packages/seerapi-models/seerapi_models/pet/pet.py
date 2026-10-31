@@ -2,9 +2,9 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from seerapi_models.api import api_resource
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from seerapi_models.element_type import TypeCombination, TypeCombinationORM
@@ -397,6 +397,7 @@ class PetClassBase(BaseResModel):
         return 'pet_class'
 
 
+@api_resource(summary='精灵进化链')
 class PetClass(PetClassBase):
     """描述一个精灵类别，所有第一形态为同一ID的精灵为一类"""
 

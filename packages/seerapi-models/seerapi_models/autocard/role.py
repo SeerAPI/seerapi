@@ -1,12 +1,9 @@
-from typing import TYPE_CHECKING
-
 from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
-if TYPE_CHECKING:
-    from .element_type import AutocardElementType, AutocardElementTypeORM
+from .element_type import AutocardElementType, AutocardElementTypeORM
 
 
 class BaseAutocardRole(BaseResModel):
@@ -33,10 +30,11 @@ class BaseAutocardRole(BaseResModel):
         return 'autocard_role'
 
 
+@api_resource(summary='群星牌角色')
 class AutocardRole(BaseAutocardRole):
-    element_type: ResourceRef['AutocardElementType'] = Field(description='角色元素类型')
+    element_type: AutocardElementType = Field(description='角色元素类型')
 
 
 class AutocardRoleORM(BaseAutocardRole, table=True):
     element_type: 'AutocardElementTypeORM' = Relationship(back_populates='role')
-    element_type_id: int = Field(foreign_key='autocard_element_type.id')
+    element_type_id: int = Field(foreign_key='autocard_element_type.id', index=True)

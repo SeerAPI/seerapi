@@ -1,29 +1,21 @@
 from abc import ABC
 from functools import cached_property
 from string import Formatter
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from seerapi_models import PetAdvance
-from seerapi_models.common import ResourceRef, SkillEffectInUse
-from seerapi_models.element_type import TypeCombination
+from sqlmodel import Session
+
+from seerapi_models.common import SkillEffectInUseORM
 from seerapi_models.skill import (
-    Skill,
-    SkillCategory,
-    SkillEffectParam,
-    SkillEffectParamInType,
-    SkillEffectType,
-    SkillEffectTypeTag,
-    SkillHideEffect,
+    SkillCategoryORM,
+    SkillEffectParamInTypeORM,
+    SkillEffectParamORM,
+    SkillEffectTypeORM,
+    SkillEffectTypeTagORM,
+    SkillHideEffectORM,
+    SkillORM,
 )
-from solaris.analyze.analyzers.element_type import ElementTypeAnalyzer
-from solaris.analyze.analyzers.pet.pet_advance import PetAdvanceAnalyzer
-from solaris.analyze.base import (
-    BaseAnalyzer,
-    BaseDataSourcePostAnalyzer,
-    DataImportConfig,
-)
-from solaris.analyze.typing_ import AnalyzeResult
-from solaris.analyze.utils import CategoryMap, create_category_map
+from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 
 from .effect_handlers import (
     INFO_HANDLER_MAP,
@@ -33,9 +25,18 @@ from .effect_handlers import (
 )
 
 if TYPE_CHECKING:
-    from seer_config_parser.parsers.effect_info import EffectInfoItem, ParamTypeItem
-    from seer_config_parser.parsers.moves import UnityMoveItem
-    from seer_config_parser.parsers.skill_effect import SkillEffectItem
+    from seer_config_parser.parsers.awakendetail import AwakenDetailConfig
+    from seer_config_parser.parsers.effect_info import (
+        EffectInfoConfig,
+        EffectInfoItem,
+        ParamTypeItem,
+    )
+    from seer_config_parser.parsers.moves import MovesConfig, UnityMoveItem
+    from seer_config_parser.parsers.skill_effect import (
+        SkillEffectConfig,
+        SkillEffectItem,
+    )
+    from seer_config_parser.parsers.skilltype import SkillTypeConfig
 
 
 _formatter = Formatter()
@@ -66,13 +67,12 @@ def _slice_args(args: EffectArgs, args_nums: list[int]) -> list[EffectArgs]:
     result = []
     start_index = 0
 
-    # 处理到倒数第二个切片
     for num in args_nums[:-1]:
         end_index = start_index + num
         result.append(args[start_index:end_index])
         start_index = end_index
 
-    # 最后一个切片包含所有剩余的参数
+    # 部分客户端效果携带额外参数，全部交给最后一个效果，避免截断源数据。
     result.append(args[start_index:])
     return result
 
@@ -90,7 +90,6 @@ def add_condition_labels(
 
     result = formatting_adjustment
     for condition in condition_strings:
-        # 为每个condition string添加标签包围
         if not condition:
             continue
         pattern = re.escape(condition)
@@ -100,27 +99,24 @@ def add_condition_labels(
     return result
 
 
-class BaseSkillEffectAnalyzer(BaseDataSourcePostAnalyzer, ABC):
-    @classmethod
-    def get_input_analyzers(cls) -> tuple[type[BaseAnalyzer], ...]:
-        return (ElementTypeAnalyzer, PetAdvanceAnalyzer)
-
+class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('effectInfo.json', 'skillEffect.json'),
+            unity_paths=('effectInfo.json', 'skillEffect.json', 'skillType.json'),
             patch_paths=('skill_effect.json', 'effect_info.json'),
         )
 
     @cached_property
     def other_effect_map(self) -> dict[int, 'SkillEffectItem']:
-        other_effect_data: list['SkillEffectItem'] = self._get_data(
+        skill_effect_config: 'SkillEffectConfig' = self._get_data(
             'unity', 'skillEffect.json'
-        )['data']
+        )
+        other_effect_data: list['SkillEffectItem'] = skill_effect_config['data']
         return {item['id']: item for item in other_effect_data}
 
     @cached_property
-    def effect_type_tag_map(self) -> dict[str, SkillEffectTypeTag]:
+    def effect_type_tag_map(self) -> dict[str, SkillEffectTypeTagORM]:
         import anycrc
 
         crc16 = anycrc.Model('CRC16')
@@ -131,25 +127,28 @@ class BaseSkillEffectAnalyzer(BaseDataSourcePostAnalyzer, ABC):
             if (tag := item[key])
         }
         return {
-            tag_str: SkillEffectTypeTag(
+            tag_str: SkillEffectTypeTagORM(
                 id=crc16.calc(tag_str.encode('utf-8')), name=tag_str
             )
-            for tag_str in tag_set
+            for tag_str in sorted(tag_set)
         }
 
     @cached_property
-    def effect_param_map(self) -> dict[int, SkillEffectParam]:
-        effect_param_data: list['ParamTypeItem'] = self._get_data(
+    def effect_param_map(self) -> dict[int, SkillEffectParamORM]:
+        effect_info_config: 'EffectInfoConfig' = self._get_data(
             'unity', 'effectInfo.json'
-        )['root']['param_type']
+        )
+        effect_param_data: list['ParamTypeItem'] = effect_info_config['root'][
+            'param_type'
+        ]
 
-        effect_param_map: dict[int, SkillEffectParam] = {}
+        effect_param_map: dict[int, SkillEffectParamORM] = {}
         for effect_param in effect_param_data:
             id_ = effect_param['id']
             infos = None
             if param_str := effect_param.get('params'):
                 infos = param_str.split('|')
-            effect_param_map[id_] = SkillEffectParam(
+            effect_param_map[id_] = SkillEffectParamORM(
                 id=id_,
                 infos=infos,
             )
@@ -157,138 +156,117 @@ class BaseSkillEffectAnalyzer(BaseDataSourcePostAnalyzer, ABC):
         return effect_param_map
 
     @cached_property
-    def effect_type_map(self) -> dict[int, SkillEffectType]:
-        effect_type_data: list['EffectInfoItem'] = self._get_data(
+    def effect_type_map(self) -> dict[int, SkillEffectTypeORM]:
+        effect_info_config: 'EffectInfoConfig' = self._get_data(
             'unity', 'effectInfo.json'
-        )['root']['effect']
-
-        effect_type_map: dict[int, SkillEffectType] = {}
-        for effect_type in effect_type_data:
-            if (info := effect_type.get('info')) is None:
-                continue
-            id_ = effect_type['id']
-            params: list[SkillEffectParamInType] | None = None
-            if param_list := effect_type['param']:
-                params = [
-                    SkillEffectParamInType(
-                        position=start_index,
-                        param=ResourceRef.from_model(self.effect_param_map[id_]),
-                    )
-                    for id_, start_index, _ in [
-                        param_list[i : i + 3] for i in range(0, len(param_list), 3)
-                    ]
-                ]
-            other_effect_data = self.other_effect_map.get(id_)
-            other_data_kwargs = {
-                'tag': [],
-                'pve_effective': False,
-            }
-            tags = []
-            if other_effect_data:
-                info_formatting_adj = add_condition_labels(
-                    other_effect_data['formattingAdjustment'],
-                    other_effect_data['ifTextItalic'].split('|'),
-                )
-                tags = [
-                    self.effect_type_tag_map[tag]
-                    for index in ('tagA', 'tagB', 'tagC')
-                    if (tag := other_effect_data[index])
-                ]
-                other_data_kwargs = {
-                    'info_formatting_adjustment': info_formatting_adj,
-                    'tag': [ResourceRef.from_model(tag) for tag in tags],
-                    'pve_effective': not bool(other_effect_data['Bosseffective']),
-                }
-            skill_effect_type = SkillEffectType(
-                id=id_,
-                args_num=effect_type['args_num'],
-                param=params,
-                info=info,
-                skill=[],
-                analyze_info=effect_type.get('analyze', info),
-                **other_data_kwargs,
-            )
-            for tag in tags:
-                tag.effect.append(ResourceRef.from_model(skill_effect_type))
-
-            effect_type_map[id_] = skill_effect_type
-
-        return effect_type_map
-
-    @property
-    def type_combination_map(self) -> dict[int, TypeCombination]:
-        return self._get_input_data(ElementTypeAnalyzer, TypeCombination)
-
-    @property
-    def type_combination_name_map(self) -> dict[int, str]:
+        )
+        effect_types: list['EffectInfoItem'] = effect_info_config['root']['effect']
         return {
-            type_combination.id: type_combination.name
-            for type_combination in self.type_combination_map.values()
+            item['id']: self._create_effect_type(item, info)
+            for item in effect_types
+            if (info := item.get('info')) is not None
         }
+
+    def _create_effect_type(
+        self, item: 'EffectInfoItem', info: str
+    ) -> SkillEffectTypeORM:
+        effect_type = SkillEffectTypeORM(
+            id=item['id'],
+            args_num=item['args_num'],
+            param=self._create_effect_params(item),
+            info=info,
+            analyze_info=item.get('analyze', info),
+            tag=[],
+            pve_effective=False,
+        )
+        description = self.other_effect_map.get(item['id'])
+        if description is None:
+            return effect_type
+        effect_type.info_formatting_adjustment = add_condition_labels(
+            description['formattingAdjustment'], description['ifTextItalic'].split('|')
+        )
+        # 同一效果可能在多个标签槽重复填写标签，关联表只保留一份。
+        tags = [
+            self.effect_type_tag_map[tag]
+            for field in ('tagA', 'tagB', 'tagC')
+            if (tag := description[field])
+        ]
+        effect_type.tag = list({tag.id: tag for tag in tags}.values())
+        effect_type.pve_effective = not bool(description['Bosseffective'])
+        return effect_type
+
+    def _create_effect_params(
+        self, item: 'EffectInfoItem'
+    ) -> list[SkillEffectParamInTypeORM]:
+        encoded_params = item['param'] or []
+        # param 每三个整数为一组；映射使用参数类型和起始位置。
+        # 同一参数类型可以占据多个位置，不能按 param_id 去重。
+        params = []
+        for offset in range(0, len(encoded_params), 3):
+            param_id, position, _ = encoded_params[offset : offset + 3]
+            params.append(
+                SkillEffectParamInTypeORM(
+                    effect_id=item['id'],
+                    param_id=param_id,
+                    position=position,
+                    param=self.effect_param_map[param_id],
+                )
+            )
+        return params
+
+    @cached_property
+    def type_combination_name_map(self) -> dict[int, str]:
+        skill_type_config: 'SkillTypeConfig' = self._get_data('unity', 'skillType.json')
+        return {item['id']: item['cn'] for item in skill_type_config['root']['item']}
 
     def create_skill_effect(
         self, type_ids: list[int], args: EffectArgs
-    ) -> list[SkillEffectInUse]:
-        """根据效果类型ID和参数列表，创建技能效果对象列表。
+    ) -> list[SkillEffectInUseORM]:
+        """拆分效果参数并生成使用记录；未知效果或无效配置由调用方报告。"""
+        definitions = [
+            self.effect_type_map[type_id] for type_id in type_ids if type_id != 0
+        ]
+        argument_groups = _slice_args(
+            list(args), [effect.args_num for effect in definitions]
+        )
+        return [
+            self._create_effect_use(effect, effect_args)
+            for effect, effect_args in zip(definitions, argument_groups)
+        ]
 
-        Args:
-                type_ids: 技能效果的类型ID列表。
-                args: 所有技能效果的参数列表。
+    def _create_effect_use(
+        self, effect: SkillEffectTypeORM, args: EffectArgs
+    ) -> SkillEffectInUseORM:
+        display_args = self._format_effect_args(effect, args)
+        # 参数原值供程序使用，格式化副本只参与生成描述，避免丢失业务数值。
+        return SkillEffectInUseORM(
+            effect_id=effect.id,
+            args=args,
+            info=_safe_format(effect.info, display_args),
+            analyze_info=_safe_format(effect.analyze_info, display_args),
+        )
 
-        Returns:
-                一个包含SkillEffectInUse对象的列表。如果出现未知效果类型或参数错误，则返回空元组。
-        """
-        new_type_ids: list[int] = []
-        args_nums: list[int] = []
-        # 遍历每个效果类型ID，从effect_type_map中获取所需参数数量
-        for i in type_ids:
-            if i == 0:
-                continue
-            new_type_ids.append(i)
-            args_nums.append(self.effect_type_map[i].args_num)
-
-        # 使用_slice_args辅助函数，根据每个效果所需的参数数量，将扁平的args列表
-        # 切分为嵌套列表
-
-        sliced_args: list[list[int]] = _slice_args(list(args), args_nums)
-        results = []
-        # 遍历切分后的参数和对应的效果类型ID
-        for type_id, effect_args in zip(new_type_ids, sliced_args):
-            type_ = self.effect_type_map[type_id]
-            # info_args用于格式化效果描述字符串，初始值为效果参数的副本
-            info_args: InfoArgs = list(effect_args)
-            # 处理需要特殊格式化的参数
-            for p in type_.param or []:
-                param: SkillEffectParam = self.effect_param_map[p.param.id]
-                info_args = effect_handler_default(
-                    effect_args,
-                    param,
-                    p.position,
-                    info_args,
-                    type_combination_map=self.type_combination_name_map,
-                )
-
-            if type_id in INFO_HANDLER_MAP:
-                info_args = INFO_HANDLER_MAP[type_id](effect_args, info_args)
-
-            info = _safe_format(type_.info, info_args)
-            analyze_info = _safe_format(type_.analyze_info, info_args)
-
-            results.append(
-                SkillEffectInUse(
-                    effect=ResourceRef.from_model(type_),
-                    args=effect_args,
-                    info=info,
-                    analyze_info=analyze_info,
-                )
+    def _format_effect_args(
+        self, effect: SkillEffectTypeORM, args: EffectArgs
+    ) -> InfoArgs:
+        display_args: InfoArgs = list(args)
+        for parameter in effect.param or []:
+            display_args = effect_handler_default(
+                args,
+                self.effect_param_map[parameter.param_id],
+                parameter.position,
+                display_args,
+                type_combination_map=self.type_combination_name_map,
             )
+        if handler := INFO_HANDLER_MAP.get(effect.id):
+            display_args = handler(args, display_args)
+        return display_args
 
-        return results
 
-
-def clac_crit_rate(crit_rate: int) -> float:
+def calculate_crit_rate(crit_rate: int) -> float:
     if crit_rate == 0:
         return 0
+    # Flash 使用十六分之一为暴击率步长，API 保存百分数。
     return crit_rate / 16 * 100
 
 
@@ -297,7 +275,7 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
     def get_data_import_config(cls) -> DataImportConfig:
         super_config = super().get_data_import_config()
         config = DataImportConfig(
-            unity_paths=('moves.json',),
+            unity_paths=('moves.json', 'awakenDetail.json'),
             flash_paths=('config.xml.SkillXMLInfo.xml',),
             patch_paths=(
                 'skill_hide_effect.json',
@@ -307,22 +285,13 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
         )
         return super_config + config
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (
-            Skill,
-            SkillEffectType,
-            SkillEffectParam,
-            SkillHideEffect,
-            SkillCategory,
-            SkillEffectTypeTag,
-        )
-
     @cached_property
-    def moves_data(self) -> dict[int, 'UnityMoveItem']:
-        unity_data: list['UnityMoveItem'] = self._get_data('unity', 'moves.json')[
-            'root'
-        ]['moves']['move']
+    def moves_data(self) -> dict[int, dict[str, Any]]:
+        moves_config: 'MovesConfig' = self._get_data('unity', 'moves.json')
+        root = moves_config['root']
+        if root is None or root['moves'] is None:
+            raise ValueError('moves.json 缺少 root.moves 配置')
+        unity_data: list['UnityMoveItem'] = root['moves']['move']
         flash_data = self._get_data('flash', 'config.xml.SkillXMLInfo.xml')['root'][
             'item'
         ]
@@ -334,7 +303,7 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
             flash_move = flash_data_map.get(move_id) or {}
             crit_rate = None
             if move['category'] != 4:
-                crit_rate = clac_crit_rate(flash_move.get('CritRate', 1))
+                crit_rate = calculate_crit_rate(flash_move.get('CritRate', 1))
 
             result[move_id] = {
                 **move,
@@ -344,104 +313,71 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
 
         return result
 
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        hide_effect_table = self._get_data('patch', 'skill_hide_effect.json')
-        category_table = self._get_data('patch', 'skill_category.json')
-
-        skill_data = self.moves_data
-        category_map: CategoryMap[int, SkillCategory, ResourceRef] = (
-            create_category_map(
-                category_table,
-                model_cls=SkillCategory,
-                array_key='skill',
+    def analyze(self, session: Session) -> None:
+        self._add_definitions(session)
+        for skill_id, skill in self.moves_data.items():
+            session.add(
+                SkillORM(
+                    id=skill_id,
+                    name=skill['name'],
+                    type_id=skill['type'],
+                    category_id=skill['category'],
+                    hide_effect_id=self._resolve_hide_effect_id(skill),
+                    skill_effect=self.create_skill_effect(
+                        skill['side_effect'], skill['side_effect_arg']
+                    ),
+                    friend_skill_effect=self.create_skill_effect(
+                        skill['friend_side_effect'], skill['friend_side_effect_arg']
+                    ),
+                    power=skill['power'],
+                    max_pp=skill['max_pp'],
+                    accuracy=skill['accuracy'],
+                    crit_rate=skill['crit_rate'],
+                    priority=skill['priority'],
+                    atk_num=skill['atk_num'] or 1,
+                    must_hit=bool(skill['must_hit']),
+                    info=skill['info'] or None,
+                    advance_id=self.advances_by_skill.get(skill_id),
+                )
             )
+
+    def _add_definitions(self, session: Session) -> None:
+        for item in self.hide_effect_data.values():
+            session.add(SkillHideEffectORM.model_validate(item))
+        for item in self._get_data('patch', 'skill_category.json').values():
+            session.add(SkillCategoryORM.model_validate(item))
+        # 其他分析器仅引用 effect_id；技能分析器统一持久化共享定义，避免重复主键。
+        session.add_all(self.effect_param_map.values())
+        session.add_all(self.effect_type_tag_map.values())
+        session.add_all(self.effect_type_map.values())
+
+    @cached_property
+    def hide_effect_data(self) -> dict[int, dict]:
+        return self._get_data('patch', 'skill_hide_effect.json')
+
+    @cached_property
+    def advances_by_skill(self) -> dict[int, int]:
+        advances = {}
+        awaken_detail_config: 'AwakenDetailConfig' = self._get_data(
+            'unity', 'awakenDetail.json'
         )
-        hide_effect_map: CategoryMap[int, SkillHideEffect, ResourceRef] = (
-            create_category_map(
-                hide_effect_table,
-                model_cls=SkillHideEffect,
-                array_key='skill',
-            )
-        )
-        skill_map: dict[int, Skill] = {}
-        for skill_id, skill in skill_data.items():
-            skill_name = skill['name']
-            skill_type = ResourceRef.from_model(TypeCombination, id=skill['type'])
-            skill_category = ResourceRef.from_model(category_map[skill['category']])
-            skill_side_effect = self.create_skill_effect(
-                skill['side_effect'],
-                skill['side_effect_arg'],
-            )
-            skill_friend_side_effect = self.create_skill_effect(
-                skill['friend_side_effect'],
-                skill['friend_side_effect_arg'],
-            )
+        for task in awaken_detail_config['root']['task']:
+            advance = task['advances']
+            if not advance:
+                continue
+            if advance['sp_move']:
+                for skill_id in advance['sp_move']['sp_moves']:
+                    advances[skill_id] = task['id']
+            if advance['ex_move']:
+                advances[advance['ex_move']['extra_moves']] = task['id']
+        return advances
 
-            advance: ResourceRef[PetAdvance] | None = None
-            advance_resoures = self._get_input_result(PetAdvanceAnalyzer, PetAdvance)
-            for _id, advance_resource in advance_resoures.data.items():
-                for skill_ref in advance_resource.skill:
-                    if skill_ref.id == skill_id:
-                        advance = ResourceRef.from_model(PetAdvance, id=_id)
-                        break
-
-            skill_model = Skill(
-                id=skill_id,
-                name=skill_name,
-                type=skill_type,
-                category=skill_category,
-                skill_effect=skill_side_effect,
-                friend_skill_effect=skill_friend_side_effect,
-                hide_effect=None,
-                power=skill['power'],
-                max_pp=skill['max_pp'],
-                accuracy=skill['accuracy'],
-                crit_rate=skill['crit_rate'],
-                priority=skill['priority'],
-                atk_num=skill['atk_num'] or 1,
-                must_hit=bool(skill['must_hit']),
-                info=skill['info'] or None,
-                advance=advance,
-            )
-            skill_map[skill_id] = skill_model
-            skill_ref = ResourceRef.from_model(skill_model)
-            # 将技能添加到技能效果列表
-            for effect in skill_model.skill_effect:
-                effect_id = effect.effect.id
-                self.effect_type_map[effect_id].skill.append(skill_ref)
-
-            # 将技能添加到技能分类
-            category_map.add_element(skill_model.category.id, skill_ref)
-
-            # 处理技能隐藏效果
-            for id_, effect in hide_effect_table.items():
-                original_name = effect['original']
-                if enum_value := skill.get(original_name, None):
-                    # PwrBindDv 有两种效果，对应相同字段的不同的值
-                    if original_name == 'PwrBindDv':
-                        hide_effect_id = 7 if enum_value == 1 else 8
-                    else:
-                        hide_effect_id = id_
-                    skill_model.hide_effect = ResourceRef.from_model(
-                        SkillHideEffect,
-                        id=hide_effect_id,
-                    )
-                    hide_effect_map.add_element(hide_effect_id, skill_ref)
-                    break
-
-        return (
-            AnalyzeResult(model=Skill, data=skill_map),
-            AnalyzeResult(model=SkillEffectType, data=self.effect_type_map),
-            AnalyzeResult(model=SkillEffectParam, data=self.effect_param_map),
-            AnalyzeResult(model=SkillHideEffect, data=hide_effect_map),
-            AnalyzeResult(model=SkillCategory, data=category_map),
-            AnalyzeResult(
-                model=SkillEffectTypeTag,
-                data={
-                    tag.id: tag
-                    for tag in sorted(  # 不排序的话顺序是随机的，每次运行都不一样
-                        self.effect_type_tag_map.values(), key=lambda x: x.id
-                    )
-                },
-            ),
-        )
+    def _resolve_hide_effect_id(self, skill: dict[str, Any]) -> int | None:
+        for effect_id, effect in self.hide_effect_data.items():
+            value = skill.get(effect['original'])
+            if not value:
+                continue
+            if effect['original'] == 'PwrBindDv':
+                return 7 if value == 1 else 8
+            return effect_id
+        return None

@@ -1,9 +1,9 @@
 from typing import TYPE_CHECKING
 
-from seerapi_models.common import SixAttributes
-from seerapi_models.nature import Nature
+from sqlmodel import Session
+
+from seerapi_models.nature import NatureAttrORM, NatureORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.nature import NatureConfig
@@ -25,22 +25,18 @@ class NatureAnalyzer(BaseDataSourceAnalyzer):
             unity_paths=('nature.json',),
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (Nature,)
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
+    def analyze(self, session: Session) -> None:
         """分析精灵性格修正"""
         data: 'NatureConfig' = self._get_data('unity', 'nature.json')
-        nature_map: dict[int, Nature] = {}
+        nature_map: dict[int, NatureORM] = {}
         for item in data['root']['nature']:
             id_ = item['id']
-            nature = Nature(
+            nature = NatureORM(
                 id=id_,
                 name=item['name'],
                 des=item['des'],
                 des2=item['des2'],
-                attributes=SixAttributes(
+                attributes=NatureAttrORM(
                     atk=_convert_percent(item['atk']),
                     def_=_convert_percent(item['def']),
                     sp_atk=_convert_percent(item['sp_atk']),
@@ -52,4 +48,4 @@ class NatureAnalyzer(BaseDataSourceAnalyzer):
             )
             nature_map[id_] = nature
 
-        return (AnalyzeResult(Nature, nature_map),)
+        session.add_all(nature_map.values())

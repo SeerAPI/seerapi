@@ -1,6 +1,7 @@
 from sqlmodel import JSON, Field
 
 from seerapi_models.build_model import BaseResModel
+from seerapi_models.core.api import api_resource
 
 
 class BaseBuff(BaseResModel):
@@ -22,6 +23,7 @@ class BaseBuff(BaseResModel):
         return 'buff'
 
 
+@api_resource(summary='通用战斗效果')
 class Buff(BaseBuff):
     pass
 

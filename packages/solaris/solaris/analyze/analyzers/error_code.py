@@ -1,9 +1,10 @@
 from typing import TYPE_CHECKING
 
-from seerapi_models.error_code import ErrorCode
+from sqlmodel import Session
+
+from seerapi_models.error_code import ErrorCodeORM
 
 from ..base import BaseDataSourceAnalyzer, DataImportConfig
-from ..typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.language import LanguageConfig
@@ -18,22 +19,18 @@ class ErrorCodeAnalyzer(BaseDataSourceAnalyzer):
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(unity_paths=('language.json',))
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (ErrorCode,)
-
-    def analyze(self):
+    def analyze(self, session: Session) -> None:
         language_config: LanguageConfig = self._get_data('unity', 'language.json')
-        error_code_map: dict[int, ErrorCode] = {}
+        error_code_map: dict[int, ErrorCodeORM] = {}
         for item in language_config['root']['item']:
             if not item['key'].startswith('Error'):
                 continue
 
-            error_code = ErrorCode(
+            error_code = ErrorCodeORM(
                 id=int(_extract_key(item['key'])),
                 name=item['key'],
                 message=item['content'],
             )
             error_code_map[error_code.id] = error_code
 
-        return (AnalyzeResult(model=ErrorCode, data=error_code_map),)
+        session.add_all(error_code_map.values())

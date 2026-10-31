@@ -1,82 +1,79 @@
-from typing import Any
+from collections import defaultdict
+from typing import TYPE_CHECKING, Any
 
-from seerapi_models import PeakPoolVote, PetAdvance
-from seerapi_models.common import ResourceRef, SixAttributes
-from seerapi_models.element_type import TypeCombination
-from seerapi_models.items import Factor, SkillActivationItem
-from seerapi_models.peak_cost import PeakCostPool
-from seerapi_models.peak_pool import PeakExpertPool, PeakPool
-from seerapi_models.pet import (
-    Pet,
-    PetArchiveStoryEntry,
-    PetClass,
-    PetEncyclopediaEntry,
-    PetGenderCategory,
-    PetMountTypeCategory,
-    PetVipBuffCategory,
-    SkillInPet,
-    Soulmark,
+from sqlmodel import Session
+
+from seerapi_models.common import SixAttributes
+from seerapi_models.pet.pet import (
+    BaseStatORM,
+    DiyStatsRangeORM,
+    PetClassORM,
+    PetGenderORM,
+    PetMountTypeORM,
+    PetORM,
+    PetVipBuffORM,
+    SkillInPetORM,
+    YieldingEvORM,
 )
-from seerapi_models.pet.pet import DiyStatsRange
-from seerapi_models.skill import Skill
-from solaris.analyze.analyzers.items.factor import FactorAnalyzer
-from solaris.analyze.analyzers.peak_cost import PeakCostAnalyzer
-from solaris.analyze.analyzers.peak_pool import PeakPoolAnalyzer
-from solaris.analyze.base import BaseAnalyzer
-from solaris.analyze.typing_ import AnalyzeResult, CsvTable
-from solaris.analyze.utils import CategoryMap, create_category_map
-from solaris.utils import get_nested_value
+from solaris.analyze.base import DataImportConfig
+from solaris.utils import get_nested_value, split_string_arg
 
 from ._general import BasePetAnalyzer
 
+if TYPE_CHECKING:
+    from seer_config_parser.parsers.pvp_ban import PvpBanConfig
+    from seer_config_parser.parsers.pvp_ban_expert import PvpBanExpertConfig
+    from seer_config_parser.parsers.pvp_cost_mode_cost import PvpCostModeCostConfig
+    from seer_config_parser.parsers.pvp_vote import PvpVoteConfig
 
-def _handle_yielding_ev(value: str | int) -> SixAttributes:
+
+def parse_yielding_ev(value: str | int) -> SixAttributes:
     if isinstance(value, str):
         if len(value) <= 6:
-            value = ' '.join(s for s in value)
+            value = ' '.join(value)
         return SixAttributes.from_string(value, hp_first=True)
     return SixAttributes.from_list(
-        [int(s) for s in str(value).rjust(6, '0')],
-        hp_first=True,
+        [int(s) for s in str(value).rjust(6, '0')], hp_first=True
     )
 
 
-def _deduplicate_pet_skills_by_id(
-    skill_resources: list[SkillInPet],
-) -> list[SkillInPet]:
-    """根据 skill.id 去重，保留第一个出现的"""
-    seen_skill_ids = set()
-    unique_skill_resources = []
-    for item in skill_resources:
-        skill_id = item.skill.id
-        if skill_id not in seen_skill_ids:
-            seen_skill_ids.add(skill_id)
-            unique_skill_resources.append(item)
-    return unique_skill_resources
+def _deduplicate_pet_skills_by_id(skills: list[SkillInPetORM]) -> list[SkillInPetORM]:
+    # 同一技能出现在多个学习列表时，保留先解析的学习方式和附加标记。
+    unique: dict[int, SkillInPetORM] = {}
+    for skill in skills:
+        unique.setdefault(skill.skill_id, skill)
+    return list(unique.values())
 
 
 class PetAnalyzer(BasePetAnalyzer):
     @classmethod
-    def get_input_analyzers(cls) -> tuple[type[BaseAnalyzer], ...]:
-        return (*super().get_input_analyzers(), FactorAnalyzer)
-
-    @classmethod
-    def get_result_res_models(cls):
-        return (
-            Pet,
-            PetClass,
-            PetGenderCategory,
-            PetVipBuffCategory,
-            PetMountTypeCategory,
+    def get_data_import_config(cls) -> DataImportConfig:
+        return super().get_data_import_config() + DataImportConfig(
+            unity_paths=('pvpCostMode_cost.json', 'pvpVote.json'),
         )
 
-    def get_skill_activation_item(
-        self, skill_id: int, pet_id: int
-    ) -> ResourceRef['SkillActivationItem'] | None:
-        if skill_id in self.skill_activation_data:
-            data = self.skill_activation_data[skill_id]
-            if data['monster'] == pet_id:
-                return ResourceRef.from_model(SkillActivationItem, id=data['item'])
+    def analyze(self, session: Session) -> None:
+        self._add_dictionaries(session)
+        classes: dict[int, PetClassORM] = {}
+        class_counts: dict[int, int] = defaultdict(int)
+        memberships = self._collect_peak_memberships()
+        for pet_id, item in self.pet_origin_data.items():
+            pet = self._create_pet(pet_id, item, memberships.get(pet_id, {}))
+            if pet.pet_class_id is not None:
+                if pet.pet_class_id not in classes:
+                    classes[pet.pet_class_id] = self._create_pet_class(
+                        pet.pet_class_id, item, pet.vipbuff_id
+                    )
+                # 同一族系的出场顺序就是进化顺序，不能按名称或资源 ID 重排。
+                pet.evolution_chain_index = class_counts[pet.pet_class_id]
+                class_counts[pet.pet_class_id] += 1
+            session.add(pet)
+        session.add_all(classes.values())
+
+    def get_skill_activation_item(self, skill_id: int, pet_id: int) -> int | None:
+        item = self.skill_activation_data.get(skill_id)
+        if item and item['monster'] == pet_id:
+            return item['item']
         return None
 
     def extract_skills_from_list(
@@ -87,290 +84,207 @@ class PetAnalyzer(BasePetAnalyzer):
         is_special: bool = False,
         is_advanced: bool = False,
         is_fifth: bool = False,
-    ) -> list[SkillInPet]:
-        """从技能数据中生成SkillInPet列表"""
+    ) -> list[SkillInPetORM]:
         if not skills_data:
             return []
-
-        # 确保数据是列表格式
         if isinstance(skills_data, dict):
             skills_data = [skills_data]
-
-        result: list[SkillInPet] = []
-        skill_id_set: set[int] = set()
-        for skill_data in skills_data:
-            skill_id = skill_data['id']
-            learning_level = skill_data.get('learning_lv')
-            data = SkillInPet(
-                skill=ResourceRef.from_model(Skill, id=skill_id),
-                learning_level=learning_level,
+        return [
+            SkillInPetORM(
+                pet_id=pet_id,
+                skill_id=item['id'],
+                learning_level=item.get('learning_lv'),
                 is_special=is_special,
                 is_advanced=is_advanced,
                 is_fifth=is_fifth,
-                skill_activation_item=self.get_skill_activation_item(skill_id, pet_id),
+                skill_activation_item_id=self.get_skill_activation_item(
+                    item['id'], pet_id
+                ),
             )
-            if skill_id in skill_id_set:
-                continue
+            for item in skills_data
+        ]
 
-            skill_id_set.add(skill_id)
-            result.append(data)
-
-        return result
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        pet_gender_table: CsvTable = self._get_data('patch', 'pet_gender.json')
-        vipbuff_table: CsvTable = self._get_data('patch', 'pet_vipbuff.json')
-        mount_type_table: CsvTable = self._get_data('patch', 'pet_mount_type.json')
-
-        story_entry_data_with_pet_id = {
-            v['monid']: v for v in self.pet_archive_story_book_data.values()
-        }
-
-        # 记录 PetClass，key为PetClass的ID，value为PetClass对象
-        pet_class_map: dict[int, PetClass] = {}
-        # 记录性别，key为性别id
-        pet_gender_map = create_category_map(
-            pet_gender_table, model_cls=PetGenderCategory, array_key='pet'
-        )
-        # 记录VIP加成，key为buff id
-        pet_vipbuff_map = create_category_map(
-            vipbuff_table, model_cls=PetVipBuffCategory, array_key='pet'
-        )
-        # 记录精灵骑乘模式
-        pet_mount_type_map: CategoryMap[int, PetMountTypeCategory, Any] = (
-            create_category_map(
-                mount_type_table, model_cls=PetMountTypeCategory, array_key='pet'
+    def _create_skill_links(
+        self, pet_id: int, item: dict[str, Any]
+    ) -> list[SkillInPetORM]:
+        skills: list[SkillInPetORM] = []
+        moves = item.get('learnable_moves') or item.get('move') or {}
+        for field, flags in (
+            ('move', {}),
+            ('sp_move', {'is_special': True}),
+            ('adv_move', {'is_advanced': True}),
+        ):
+            skills.extend(
+                self.extract_skills_from_list(pet_id, moves.get(field), **flags)
+            )
+        skills.extend(
+            self.extract_skills_from_list(
+                pet_id,
+                get_nested_value(item, 'extra_moves.move'),
+                is_fifth=True,
             )
         )
-        id_to_peak_pool_map = {
-            pet_ref.id: k
-            for k, v in self._get_input_data(PeakPoolAnalyzer, PeakPool).items()
-            for pet_ref in v.pet
-        }
-        id_to_peak_expert_pool_map = {
-            pet_ref.id: k
-            for k, v in self._get_input_data(PeakPoolAnalyzer, PeakExpertPool).items()
-            for pet_ref in v.pet
-        }
-        id_to_peak_cost_pool_map = {
-            pet_ref.id: k
-            for k, v in self._get_input_data(PeakCostAnalyzer, PeakCostPool).items()
-            for pet_ref in v.pet
-        }
-        id_to_peak_pool_vote_map = {
-            pet_ref.id: k
-            for k, v in self._get_input_data(PeakPoolAnalyzer, PeakPoolVote).items()
-            for pet_ref in v.pet
-        }
-        pet_factor_refs: dict[int, list[ResourceRef[Factor]]] = {}
-        for factor in self._get_input_data(FactorAnalyzer, Factor).values():
-            pet_factor_refs.setdefault(factor.pet.id, []).append(
-                ResourceRef.from_model(factor)
+        # 特训第五技能与神谕第五技能共用源字段，需要用觉醒配置区分。
+        for move in get_nested_value(item, 'sp_extra_moves.move') or []:
+            advanced = move['id'] in self.pet_advanced_skill_set
+            skills.extend(
+                self.extract_skills_from_list(
+                    pet_id,
+                    move,
+                    is_fifth=True,
+                    is_advanced=advanced,
+                    is_special=not advanced,
+                )
             )
-
-        pet_map = {}
-        for pet_id, pet_dict in self.pet_origin_data.items():
-            if pet_id > 9999:
-                break
-            pet_name = pet_dict['def_name']
-            pet_ref = ResourceRef.from_model(Pet, id=pet_id)
-            pet_type = ResourceRef.from_model(TypeCombination, id=pet_dict['type'])
-            pet_gender_id = pet_dict.get('gender', 0)
-            if pet_gender_id > 2:
-                pet_gender_id = 0
-            pet_gender_ref = ResourceRef.from_model(pet_gender_map[pet_gender_id])
-            releaseable = not bool(pet_dict.get('free_forbidden', 0))
-            # 处理精灵类别
-            cls_info = {
-                'is_rare_pet': bool(pet_dict.get('IsRareMon', False)),
-                'is_variant_pet': bool(pet_dict.get('IsAbilityMon', False)),
-                'is_breeding_pet': bool(pet_dict.get('BreedingMon', False)),
-                'is_fusion_pet': bool(pet_dict.get('IsFuseMon', False)),
-            }
-            if vipbuff_id := int(pet_dict.get('VipBtlAdj', 0)):
-                if vipbuff_id == 1:
-                    cls_info['is_shine_pet'] = True
-                elif vipbuff_id == 2:
-                    cls_info['is_dark_pet'] = True
-                else:
-                    raise ValueError(f'Unknown VIP buff ID: {vipbuff_id}')
-
-            pet_cls_ref = None
-            evolution_chain_index = 0
-            if pet_cls_id := pet_dict.get('pet_class'):
-                if pet_cls := pet_class_map.get(pet_cls_id):
-                    pet_cls.evolution_chain.append(pet_ref)
-                else:
-                    pet_class_map[pet_cls_id] = PetClass(
-                        id=pet_cls_id,
-                        evolution_chain=[pet_ref],
-                        **cls_info,  # type: ignore[arg-type]
-                    )
-                pet_cls = pet_class_map[pet_cls_id]
-                pet_cls_ref = ResourceRef.from_model(pet_cls)
-                evolution_chain_index = len(pet_cls.evolution_chain) - 1
-
-            # 转换种族值对象
-            base_stats = SixAttributes(
-                hp=pet_dict['hp'],
-                atk=pet_dict['atk'],
-                def_=pet_dict['def'],
-                sp_atk=pet_dict['sp_atk'],
-                sp_def=pet_dict['sp_def'],
-                spd=pet_dict['spd'],
+        skills.extend(
+            self.extract_skills_from_list(
+                pet_id,
+                get_nested_value(item, 'show_extra_moves.move'),
+                is_fifth=True,
+                is_special=True,
             )
+        )
+        return _deduplicate_pet_skills_by_id(skills)
 
-            # 转换YieldingEV
-            yielding_ev = _handle_yielding_ev(pet_dict['YieldingEV'])
-
-            diy_stats: DiyStatsRange | None = None
-            if (diy_min := pet_dict.get('DiyRaceMin')) and (
-                diy_max := pet_dict.get('DiyRaceMax')
+    def _collect_peak_memberships(self) -> dict[int, dict[str, int]]:
+        memberships: dict[int, dict[str, int]] = defaultdict(dict)
+        pvp_ban_config: 'PvpBanConfig' = self._get_data('unity', 'pvpBan.json')
+        pools = pvp_ban_config['data']
+        # 源配置用内部编号关联投票表，数据库的分池 ID 则使用 quantity。
+        counts = {item['id']: item['quantity'] for item in pools}
+        for pool in pools:
+            for pet_id in pool['name']:
+                memberships[pet_id]['peak_pool_id'] = pool['quantity']
+        pvp_ban_expert_config: 'PvpBanExpertConfig' = self._get_data(
+            'unity', 'pvpBanExpert.json'
+        )
+        for pool in pvp_ban_expert_config['data']:
+            for pet_id in split_string_arg(
+                pool['name'], split_char=';', handle_float=False
             ):
-                diy_stats = DiyStatsRange(
-                    min=SixAttributes.from_string(diy_min, hp_first=True),
-                    max=SixAttributes.from_string(diy_max, hp_first=True),
-                )
-            # 处理坐骑类型
-            mount_type = 0
-            if pet_dict.get('is_ride_pet', False):
-                mount_type = 1
-            elif pet_dict.get('is_fly_pet', False):
-                mount_type = 2
-            mount_type_ref = None
-            if mount_type:
-                mount_type_ref = ResourceRef.from_model(pet_mount_type_map[mount_type])
-
-            # 准备处理技能相关
-            pet_skill_resources: list[SkillInPet] = []
-            pet_normal_skills = pet_dict.get('learnable_moves') or pet_dict.get('move')
-            if pet_normal_skills:
-                # 获取普通技能
-                normal_moves = pet_normal_skills.get('move', [])
-                pet_skill_resources.extend(
-                    self.extract_skills_from_list(pet_id, normal_moves)
-                )
-
-                # 获取特训技能
-                moves = pet_normal_skills.get('sp_move', [])
-                pet_skill_resources.extend(
-                    self.extract_skills_from_list(pet_id, moves, is_special=True)
-                )
-
-                # 获取觉醒技能
-                moves = pet_normal_skills.get('adv_move', [])
-                pet_skill_resources.extend(
-                    self.extract_skills_from_list(pet_id, moves, is_advanced=True)
-                )
-
-            # 获取第五技能
-            if fifth_skill := get_nested_value(pet_dict, 'extra_moves.move'):
-                pet_skill_resources.extend(
-                    self.extract_skills_from_list(
-                        pet_id,
-                        fifth_skill,
-                        is_fifth=True,
-                        is_special=False,
-                    )
-                )
-
-            # 获取特训/觉醒第五技能（U端特训/觉醒第五在同一个字段中，需要单独分辨）
-            moves = get_nested_value(pet_dict, 'sp_extra_moves.move') or []
-            for move in moves:
-                if move['id'] in self.pet_advanced_skill_set:
-                    kw = {'is_advanced': True}
-                else:
-                    kw = {'is_special': True}
-                pet_skill_resources.extend(
-                    self.extract_skills_from_list(pet_id, move, is_fifth=True, **kw)
-                )
-
-            moves = get_nested_value(pet_dict, 'show_extra_moves.move') or []
-            for move in moves:
-                pet_skill_resources.extend(
-                    self.extract_skills_from_list(
-                        pet_id, move, is_fifth=True, is_special=True
-                    )
-                )
-
-            pet_skill_resources = _deduplicate_pet_skills_by_id(pet_skill_resources)
-
-            encyclopedia_entry = None
-            if pet_id in self.pet_encyclopedia_data:
-                encyclopedia_entry = ResourceRef.from_model(
-                    PetEncyclopediaEntry,
-                    id=pet_id,
-                )
-
-            archive_story_entry = None
-            if pet_id in story_entry_data_with_pet_id:
-                story_entry_data = story_entry_data_with_pet_id[pet_id]
-                archive_story_entry = ResourceRef.from_model(
-                    PetArchiveStoryEntry,
-                    id=story_entry_data['id'],
-                )
-
-            advance = None
-            if advance_data := self.pet_advance_data.get(pet_id):
-                advance = ResourceRef.from_model(PetAdvance, id=advance_data['id'])
-
-            pet_resource = Pet(
-                id=pet_id,
-                name=pet_name,
-                type=pet_type,
-                gender=pet_gender_ref,
-                base_stats=base_stats,
-                evolving_lv=pet_dict.get('evolving_lv'),
-                pet_class=pet_cls_ref,
-                evolution_chain_index=evolution_chain_index,
-                yielding_exp=pet_dict['YieldingExp'],
-                yielding_ev=yielding_ev,
-                catch_rate=pet_dict['CatchRate'],
-                vipbuff=ResourceRef.from_model(pet_vipbuff_map[vipbuff_id])
-                if vipbuff_id
-                else None,
-                mount_type=mount_type_ref,
-                diy_stats=diy_stats,
-                releaseable=releaseable,
-                fusion_master=pet_dict.get('FuseMaster', False),
-                fusion_sub=pet_dict.get('FuseSub', False),
-                has_resistance=bool(pet_dict.get('Resist', 0)),
-                skill=pet_skill_resources,
-                soulmark=[
-                    ResourceRef.from_model(Soulmark, id=soulmark_id)
-                    for soulmark_id in self.pet_soulmark_data.get(pet_id, [])
-                ],
-                resource_id=pet_dict.get('real_id') or pet_id,  # TODO: 需要对手侧资源id
-                enemy_resource_id=self.pet_left_and_right_data.get(pet_id),
-                encyclopedia_entry=encyclopedia_entry,
-                archive_story_entry=archive_story_entry,
-                advance=advance,
-                factor=pet_factor_refs.get(pet_id, []),
-            )
-            pet_map[pet_id] = pet_resource
-            if (peak_pool_id := id_to_peak_pool_map.get(pet_id)) is not None:
-                pet_resource.peak_pool = ResourceRef.from_model(
-                    PeakPool, id=peak_pool_id
-                )
-            if (expert_pool_id := id_to_peak_expert_pool_map.get(pet_id)) is not None:
-                pet_resource.peak_expert_pool = ResourceRef.from_model(
-                    PeakExpertPool, id=expert_pool_id
-                )
-            if (peak_cost_pool_id := id_to_peak_cost_pool_map.get(pet_id)) is not None:
-                pet_resource.peak_cost_pool = ResourceRef.from_model(
-                    PeakCostPool, id=peak_cost_pool_id
-                )
-
-            pet_resource.peak_pool_vote_id = id_to_peak_pool_vote_map.get(pet_id)
-
-            pet_gender_map.add_element(pet_gender_id, pet_ref)
-            pet_vipbuff_map.add_element(vipbuff_id, pet_ref)
-            pet_mount_type_map.add_element(mount_type, pet_ref)
-
-        return (
-            AnalyzeResult(model=Pet, data=pet_map),
-            AnalyzeResult(model=PetClass, data=pet_class_map),
-            AnalyzeResult(model=PetGenderCategory, data=pet_gender_map),
-            AnalyzeResult(model=PetVipBuffCategory, data=pet_vipbuff_map),
-            AnalyzeResult(model=PetMountTypeCategory, data=pet_mount_type_map),
+                memberships[pet_id]['peak_expert_pool_id'] = pool['quantity']
+        pvp_vote_config: 'PvpVoteConfig' = self._get_data('unity', 'pvpVote.json')
+        for pool in pvp_vote_config['data']:
+            if pool['id'] not in counts:
+                continue
+            for pet_id in split_string_arg(
+                pool['name'], split_char=';', handle_float=False
+            ):
+                memberships[pet_id]['peak_pool_vote_id'] = counts[pool['id']]
+        pvp_cost_config: 'PvpCostModeCostConfig' = self._get_data(
+            'unity', 'pvpCostMode_cost.json'
         )
+        for pool in pvp_cost_config['item']:
+            if not pool['cost']:
+                continue
+            for pet_id in filter(None, pool['pet'].split(';')):
+                memberships[int(pet_id)]['peak_cost_pool_id'] = pool['cost']
+        return memberships
+
+    def _add_dictionaries(self, session: Session) -> None:
+        for filename, model in (
+            ('pet_gender.json', PetGenderORM),
+            ('pet_vipbuff.json', PetVipBuffORM),
+            ('pet_mount_type.json', PetMountTypeORM),
+        ):
+            session.add_all(
+                model.model_validate(item)
+                for item in self._get_data('patch', filename).values()
+            )
+
+    def _create_pet(
+        self, pet_id: int, item: dict[str, Any], membership: dict[str, int]
+    ) -> PetORM:
+        yielding_ev = parse_yielding_ev(item['YieldingEV'])
+        return PetORM(
+            id=pet_id,
+            name=item['def_name'],
+            type_id=item['type'],
+            gender_id=self._resolve_gender_id(item),
+            vipbuff_id=self._resolve_vip_buff_id(item),
+            mount_type_id=self._resolve_mount_type_id(item),
+            pet_class_id=item.get('pet_class') or None,
+            evolution_chain_index=0,
+            evolving_lv=item.get('evolving_lv'),
+            yielding_exp=item['YieldingExp'],
+            catch_rate=item['CatchRate'],
+            releaseable=not bool(item.get('free_forbidden')),
+            fusion_master=bool(item.get('FuseMaster')),
+            fusion_sub=bool(item.get('FuseSub')),
+            has_resistance=bool(item.get('Resist')),
+            resource_id=item.get('real_id') or pet_id,
+            enemy_resource_id=self.pet_left_and_right_data.get(pet_id),
+            base_stats_id=pet_id,
+            base_stats=self._create_base_stats(pet_id, item),
+            yielding_ev_id=pet_id,
+            yielding_ev=YieldingEvORM(
+                id=pet_id, **yielding_ev.model_dump(exclude={'total'})
+            ),
+            diy_stats=self._create_diy_stats(pet_id, item),
+            skill_links=self._create_skill_links(pet_id, item),
+            peak_pool_id=membership.get('peak_pool_id'),
+            peak_expert_pool_id=membership.get('peak_expert_pool_id'),
+            peak_pool_vote_id=membership.get('peak_pool_vote_id'),
+            peak_cost_pool_id=membership.get('peak_cost_pool_id'),
+        )
+
+    @staticmethod
+    def _resolve_gender_id(item: dict[str, Any]) -> int:
+        gender_id = item.get('gender', 0)
+        # 客户端额外性别标记没有对应字典，沿用无性别分类。
+        return 0 if gender_id > 2 else gender_id
+
+    @staticmethod
+    def _resolve_vip_buff_id(item: dict[str, Any]) -> int:
+        vip_buff_id = int(item.get('VipBtlAdj', 0))
+        if vip_buff_id not in (0, 1, 2):
+            raise ValueError(f'Unknown VIP buff ID: {vip_buff_id}')
+        return vip_buff_id
+
+    @staticmethod
+    def _resolve_mount_type_id(item: dict[str, Any]) -> int:
+        if item.get('is_ride_pet'):
+            return 1
+        if item.get('is_fly_pet'):
+            return 2
+        return 0
+
+    @staticmethod
+    def _create_pet_class(
+        class_id: int, item: dict[str, Any], vip_buff_id: int
+    ) -> PetClassORM:
+        return PetClassORM(
+            id=class_id,
+            is_rare_pet=bool(item.get('IsRareMon')),
+            is_variant_pet=bool(item.get('IsAbilityMon')),
+            is_breeding_pet=bool(item.get('BreedingMon')),
+            is_fusion_pet=bool(item.get('IsFuseMon')),
+            is_shine_pet=vip_buff_id == 1,
+            is_dark_pet=vip_buff_id == 2,
+        )
+
+    @staticmethod
+    def _create_base_stats(pet_id: int, item: dict[str, Any]) -> BaseStatORM:
+        return BaseStatORM(
+            id=pet_id,
+            hp=item['hp'],
+            atk=item['atk'],
+            def_=item['def'],
+            sp_atk=item['sp_atk'],
+            sp_def=item['sp_def'],
+            spd=item['spd'],
+        )
+
+    @staticmethod
+    def _create_diy_stats(pet_id: int, item: dict[str, Any]) -> DiyStatsRangeORM | None:
+        if not item.get('DiyRaceMin') or not item.get('DiyRaceMax'):
+            return None
+        minimum = SixAttributes.from_string(item['DiyRaceMin'], hp_first=True)
+        maximum = SixAttributes.from_string(item['DiyRaceMax'], hp_first=True)
+        # 客户端以体力开头保存六项属性；模型的防御属性使用 def_ 避开关键字。
+        bounds = {
+            f'{name}_{bound}': getattr(stats, 'def_' if name == 'def' else name)
+            for bound, stats in (('min', minimum), ('max', maximum))
+            for name in ('atk', 'def', 'sp_atk', 'sp_def', 'spd', 'hp')
+        }
+        return DiyStatsRangeORM(id=pet_id, **bounds)

@@ -1,6 +1,7 @@
 from sqlmodel import Field
 
 from seerapi_models.build_model import BaseResModel
+from seerapi_models.core.api import api_resource
 
 
 class BaseErrorCode(BaseResModel):
@@ -12,6 +13,7 @@ class BaseErrorCode(BaseResModel):
         return 'error_code'
 
 
+@api_resource(summary='错误码')
 class ErrorCode(BaseErrorCode):
     pass
 

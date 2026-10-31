@@ -8,8 +8,9 @@ import warnings
 from pydantic import BaseModel
 
 from seerapi_models.build_model import BaseResModel
-from solaris.analyze.typing_ import TResModelRequiredId
 from solaris.analyze.utils import to_json
+
+from .typing_ import TResModelRequiredId
 
 if TYPE_CHECKING:
     from .outputter import JsonOutputter

@@ -10,6 +10,7 @@ from seerapi_models.common import (
     SixAttributes,
     SixAttributesORMBase,
 )
+from seerapi_models.core.api import api_resource
 
 from ._common import Item, ItemORM
 
@@ -26,6 +27,7 @@ class EnergyBeadBase(BaseResModel):
         return 'energy_bead'
 
 
+@api_resource(summary='能量珠')
 class EnergyBead(EnergyBeadBase):
     item: ResourceRef['Item'] = Field(description='能量珠物品资源引用')
     effect: EidEffectInUse = Field(description='能量珠效果')

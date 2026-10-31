@@ -1,3 +1,16 @@
+from seerapi_models.core.api import (
+    ResourceSpec,
+    api_resource,
+    get_api_resource,
+    get_api_resources,
+)
+from seerapi_models.core.assets import (
+    AssetPathField,
+    AssetURLGenerator,
+    populate_asset_paths,
+)
+from seerapi_models.core.conversion import APIConversionError, to_api
+
 from .achievement import (
     Achievement,
     AchievementBranch,
@@ -22,15 +35,13 @@ from .autocard import (
     AutocardORM,
     AutocardRole,
     AutocardRoleORM,
-    PetAutocard,
-    SpellAutocard,
 )
 from .common import EidEffect, SkillEffectInUse
-from .conversion import APIConversionError, to_api
 from .decoration import (
     AvatarFrame,
     AvatarFrameORM,
     AvatarHead,
+    AvatarHeadBase,
     AvatarHeadORM,
     Emoji,
     EmojiORM,
@@ -53,6 +64,7 @@ from .effect import (
     ResistanceCategory,
     ResistanceCategoryORM,
 )
+from .effect.sign import Sign, SignORM, SignSubitem, SignSubitemORM
 from .element_type import (
     ElementType,
     ElementTypeORM,
@@ -97,7 +109,6 @@ from .items import (
     GemGen1PartORM,
     GemGen2,
     GemGen2PartORM,
-    GemGenCategory,
     GemGenCategoryORM,
     GemORM,
     Item,
@@ -138,7 +149,6 @@ from .mintmark import (
     UniversalMintmark,
     UniversalPartORM,
 )
-from .nature import Nature, NatureAttrORM, NatureORM
 from .peak import (
     PeakCostPool,
     PeakCostPoolORM,
@@ -194,7 +204,7 @@ from .pet import (
     VariationEffectORM,
     YieldingEvORM,
 )
-from .sign import Sign, SignORM, SignSubitem, SignSubitemORM
+from .pet.nature import Nature, NatureAttrORM, NatureORM
 from .skill import (
     Skill,
     SkillCategory,
@@ -241,6 +251,8 @@ __all__ = [
     'ActivityORM',
     'ApiMetadata',
     'ApiMetadataORM',
+    'AssetPathField',
+    'AssetURLGenerator',
     'Autocard',
     'AutocardCardType',
     'AutocardCardTypeORM',
@@ -255,6 +267,7 @@ __all__ = [
     'AvatarFrame',
     'AvatarFrameORM',
     'AvatarHead',
+    'AvatarHeadBase',
     'AvatarHeadORM',
     'BaseStatORM',
     'Buff',
@@ -302,7 +315,6 @@ __all__ = [
     'GemGen1PartORM',
     'GemGen2',
     'GemGen2PartORM',
-    'GemGenCategory',
     'GemGenCategoryORM',
     'GemORM',
     'GlossaryEntry',
@@ -346,7 +358,6 @@ __all__ = [
     'PetArchiveStoryBookORM',
     'PetArchiveStoryEntry',
     'PetArchiveStoryEntryORM',
-    'PetAutocard',
     'PetClass',
     'PetClassORM',
     'PetEffect',
@@ -372,6 +383,7 @@ __all__ = [
     'PetVipBuffORM',
     'ResistanceCategory',
     'ResistanceCategoryORM',
+    'ResourceSpec',
     'Sign',
     'SignORM',
     'SignSubitem',
@@ -408,7 +420,6 @@ __all__ = [
     'SoulmarkORM',
     'SoulmarkTagCategory',
     'SoulmarkTagORM',
-    'SpellAutocard',
     'Suit',
     'SuitBonus',
     'SuitBonusAttrORM',
@@ -424,4 +435,9 @@ __all__ = [
     'VariationEffect',
     'VariationEffectORM',
     'YieldingEvORM',
+    'api_resource',
+    'get_api_resource',
+    'get_api_resources',
+    'populate_asset_paths',
+    'to_api',
 ]

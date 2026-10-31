@@ -511,7 +511,7 @@ API_COMMENTS: dict[type[BaseResModel], APIComment] = {
         description='群星牌场地资源，包含所有群星牌场地数据。',
     ),
     # 战斗效果相关
-    M.BattleEffect: APIComment(
+    M.AbnormalEffect: APIComment(
         name_en='battle_effect',
         name_cn='异常状态',
         examples=[
@@ -535,7 +535,7 @@ API_COMMENTS: dict[type[BaseResModel], APIComment] = {
         tags=['战斗状态', '异常状态'],
         description='异常状态资源，包含所有异常状态数据。',
     ),
-    M.BattleEffectCategory: APIComment(
+    M.AbnormalEffectCategory: APIComment(
         name_en='battle_effect_type',
         name_cn='异常状态类型',
         examples=[

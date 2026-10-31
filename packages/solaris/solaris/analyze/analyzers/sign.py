@@ -1,11 +1,15 @@
 from typing import TYPE_CHECKING, TypedDict
 
-from seerapi_models.sign import Sign, SignSubitem
+from sqlmodel import Session
+
+from seerapi_models import SignORM, SignSubitemORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
 
 if TYPE_CHECKING:
-    from seer_config_parser.parsers.sign_icon_fight import ItemItem
+    from seer_config_parser.parsers.sign_icon_fight import (
+        ItemItem,
+        _SignIconFightConfig,
+    )
 
 
 class _SubitemDraft(TypedDict, total=False):
@@ -24,7 +28,7 @@ def _parse_keyed_entries(entries: list[str]) -> dict[int, str]:
     return result
 
 
-def _build_subitems(item: 'ItemItem') -> dict[int, SignSubitem]:
+def _build_subitems(item: 'ItemItem') -> list[SignSubitemORM]:
     drafts: dict[int, _SubitemDraft] = {}
 
     for subitem_id, desc in _parse_keyed_entries(item['sp_des']).items():
@@ -36,15 +40,17 @@ def _build_subitems(item: 'ItemItem') -> dict[int, SignSubitem]:
     for subitem_id, name in _parse_keyed_entries(item['sp_tips']).items():
         drafts.setdefault(subitem_id, {})['name'] = name
 
-    return {
-        subitem_id: SignSubitem(
+    return [
+        # 内部记录的主键由数据库自增生成。
+        SignSubitemORM(  # pyright: ignore[reportCallIssue]
+            sign_id=item['id'],
             subitem_id=subitem_id,
             desc=draft.get('desc') or None,
             icon_subid=draft.get('icon_subid') or None,
             name=draft.get('name') or None,
         )
         for subitem_id, draft in sorted(drafts.items())
-    }
+    ]
 
 
 class SignAnalyzer(BaseDataSourceAnalyzer):
@@ -56,21 +62,18 @@ class SignAnalyzer(BaseDataSourceAnalyzer):
             unity_paths=('signIconFight.json',),
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (Sign,)
+    def analyze(self, session: Session) -> None:
+        sign_icon_fight_config: '_SignIconFightConfig' = self._get_data(
+            'unity', 'signIconFight.json'
+        )
+        sign_data: list['ItemItem'] = sign_icon_fight_config['config']['item']
 
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        sign_data: list['ItemItem'] = self._get_data('unity', 'signIconFight.json')[
-            'config'
-        ]['item']
-
-        sign_map: dict[int, Sign] = {}
+        sign_map: dict[int, SignORM] = {}
         for item in sign_data:
             sign_id = item['id']
             is_show_num = bool(item['is_show_num'])
 
-            sign_map[sign_id] = Sign(
+            sign_map[sign_id] = SignORM(
                 id=sign_id,
                 name=item['dec'],
                 desc=item['des'] or None,
@@ -80,4 +83,4 @@ class SignAnalyzer(BaseDataSourceAnalyzer):
                 subitem=_build_subitems(item),
             )
 
-        return (AnalyzeResult(model=Sign, data=sign_map),)
+        session.add_all(sign_map.values())

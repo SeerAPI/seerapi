@@ -4,6 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from seerapi_models.skill import Skill, SkillORM
@@ -30,6 +31,7 @@ class PetAdvanceBase(BaseResModel):
         return 'pet_advance'
 
 
+@api_resource(summary='精灵觉醒条目')
 class PetAdvance(PetAdvanceBase):
     pet: ResourceRef['Pet'] = Field(description='该项觉醒对应的精灵')
     skill: list[ResourceRef['Skill']] = Field(description='完成觉醒可开启的技能')

@@ -44,16 +44,14 @@ def convert_skill_effect_param(source: SkillEffectParamORM) -> 'SkillEffectParam
 
 @register(
     SkillEffectParamInTypeORM,
-    ConversionPlan(fields=('param_id',)),
+    ConversionPlan(relations=(Relation('param'),)),
 )
 def convert_skill_effect_param_in_type(
     source: SkillEffectParamInTypeORM,
 ) -> 'SkillEffectParamInType':
     return SkillEffectParamInType(
         position=source.position,
-        param=ResourceRef.from_model(
-            SkillEffectParam, id=required(source.param_id, source, 'param_id')
-        ),
+        param=convert_model(source.param, source, 'param'),
     )
 
 
@@ -62,7 +60,7 @@ def convert_skill_effect_param_in_type(
     ConversionPlan(
         relations=(
             Relation('param'),
-            Relation('tag', REFERENCE),
+            Relation('tag'),
             Relation(
                 'in_use',
                 ConversionPlan(
@@ -92,10 +90,7 @@ def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
             ordered(source.param, 'position', source, 'param'), source, 'param'
         )
         or None,
-        tag=[
-            ResourceRef.from_model(SkillEffectTypeTag, id=loaded_id(tag, source, 'tag'))
-            for tag in source.tag
-        ],
+        tag=convert_many(source.tag, source, 'tag'),
         skill=list(skills.values()),
     )
 
@@ -117,22 +112,11 @@ def convert_skill_hide_effect(source: SkillHideEffectORM) -> 'SkillHideEffect':
     )
 
 
-@register(
-    SkillEffectTypeTagORM,
-    ConversionPlan(relations=(Relation('effect', REFERENCE),)),
-)
-def convert_skill_effect_type_tag(
-    source: SkillEffectTypeTagORM,
-) -> 'SkillEffectTypeTag':
+@register(SkillEffectTypeTagORM)
+def convert_skill_effect_type_tag(source: SkillEffectTypeTagORM) -> SkillEffectTypeTag:
     return SkillEffectTypeTag(
         id=source.id,
         name=source.name,
-        effect=[
-            ResourceRef.from_model(
-                SkillEffectType, id=loaded_id(item, source, 'effect', 'id')
-            )
-            for item in source.effect
-        ],
     )
 
 

@@ -6,6 +6,7 @@ from sqlmodel import JSON, Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from .achievement import Achievement, AchievementORM
@@ -65,6 +66,7 @@ class BaseFactorDesign(BaseResModel):
         return 'factor_design'
 
 
+@api_resource(summary='因子关卡')
 class FactorDesign(BaseFactorDesign):
     achievement: ResourceRef['Achievement'] | None = Field(
         default=None, description='可通过该因子关卡获得的成就'

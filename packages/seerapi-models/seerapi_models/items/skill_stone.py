@@ -4,6 +4,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
+from seerapi_models.core.api import api_resource
 
 from ._common import Item, ItemORM
 
@@ -58,6 +59,7 @@ class SkillStoneBase(BaseResModel):
         return 'skill_stone'
 
 
+@api_resource(summary='技能石')
 class SkillStone(SkillStoneBase):
     category: ResourceRef['SkillStoneCategory'] = Field(description='技能石分类')
     item: ResourceRef['Item'] = Field(description='技能石物品资源引用')

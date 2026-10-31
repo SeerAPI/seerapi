@@ -1,6 +1,5 @@
 """API 映射与转换契约。"""
 
-from seerapi_models.common import ResourceRef
 from seerapi_models.effect.abnormal import (
     AbnormalEffect,
     AbnormalEffectCategory,
@@ -10,9 +9,9 @@ from seerapi_models.effect.abnormal import (
     ResistanceCategoryORM,
 )
 
-from ..plans import REFERENCE, ConversionPlan, Relation
+from ..plans import ConversionPlan, Relation
 from ..registry import register
-from ..state import convert_model, loaded_id
+from ..state import convert_many, convert_model
 
 
 @register(ResistanceCategoryORM)
@@ -27,7 +26,7 @@ def convert_resistance_category(source: ResistanceCategoryORM) -> 'ResistanceCat
     AbnormalEffectORM,
     ConversionPlan(
         relations=(
-            Relation('type', REFERENCE),
+            Relation('type'),
             Relation('resistance'),
         ),
     ),
@@ -38,29 +37,15 @@ def convert_abnormal_effect(source: AbnormalEffectORM) -> 'AbnormalEffect':
         name=source.name,
         desc=source.desc,
         resistance=convert_model(source.resistance, source, 'resistance'),
-        type=[
-            ResourceRef.from_model(
-                AbnormalEffectCategory, id=loaded_id(item, source, 'type', 'id')
-            )
-            for item in source.type
-        ],
+        type=convert_many(source.type, source, 'type'),
     )
 
 
-@register(
-    AbnormalEffectCategoryORM,
-    ConversionPlan(relations=(Relation('effect', REFERENCE),)),
-)
+@register(AbnormalEffectCategoryORM)
 def convert_abnormal_effect_category(
     source: AbnormalEffectCategoryORM,
-) -> 'AbnormalEffectCategory':
+) -> AbnormalEffectCategory:
     return AbnormalEffectCategory(
         id=source.id,
         name=source.name,
-        effect=[
-            ResourceRef.from_model(
-                AbnormalEffect, id=loaded_id(item, source, 'effect', 'id')
-            )
-            for item in source.effect
-        ],
     )

@@ -1,18 +1,16 @@
 """API 映射与转换契约。"""
 
-from seerapi_models.autocard.element_type import AutocardElementType
 from seerapi_models.autocard.role import AutocardRole, AutocardRoleORM
-from seerapi_models.common import ResourceRef
 
-from ...plans import ConversionPlan
+from ...plans import ConversionPlan, Relation
 from ...registry import register
-from ...state import required
+from ...state import convert_model
 
 
 @register(
     AutocardRoleORM,
     ConversionPlan(
-        fields=('element_type_id',),
+        relations=(Relation('element_type'),),
     ),
 )
 def convert_autocard_role(source: AutocardRoleORM) -> 'AutocardRole':
@@ -27,8 +25,5 @@ def convert_autocard_role(source: AutocardRoleORM) -> 'AutocardRole':
         skill_cost=source.skill_cost,
         skill_game_limit=source.skill_game_limit,
         skill_round_limit=source.skill_round_limit,
-        element_type=ResourceRef.from_model(
-            AutocardElementType,
-            id=required(source.element_type_id, source, 'element_type_id'),
-        ),
+        element_type=convert_model(source.element_type, source, 'element_type'),
     )

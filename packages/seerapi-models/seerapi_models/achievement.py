@@ -5,6 +5,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
+from seerapi_models.core.api import api_resource
 
 
 class AchievementCategoryNameEnum(str, Enum):
@@ -73,6 +74,7 @@ class AchievementRefsMixin(SQLModel):
     )
 
 
+@api_resource(summary='成就')
 class Achievement(BaseAchievement, AchievementRefsMixin, AbilityBonusMixin):
     """成就资源"""
 
@@ -139,6 +141,7 @@ class BaseTitle(BaseAchievement, AbilityBonusMixin):
         return 'title'
 
 
+@api_resource(summary='称号')
 class Title(BaseTitle, AchievementRefsMixin):
     """成就称号资源"""
 

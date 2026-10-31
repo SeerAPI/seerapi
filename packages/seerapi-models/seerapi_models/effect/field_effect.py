@@ -1,6 +1,7 @@
 from sqlmodel import Field
 
 from seerapi_models.common import BaseResModel
+from seerapi_models.core.api import api_resource
 
 
 class BaseFieldEffect(BaseResModel):
@@ -13,6 +14,7 @@ class BaseFieldEffect(BaseResModel):
         return 'field_effect'
 
 
+@api_resource(summary='场地效果')
 class FieldEffect(BaseFieldEffect):
     pass
 

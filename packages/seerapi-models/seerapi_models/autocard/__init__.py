@@ -3,8 +3,6 @@ from .card import (
     AutocardCardType,
     AutocardCardTypeORM,
     AutocardORM,
-    PetAutocard,
-    SpellAutocard,
     card_is_spell,
 )
 from .element_type import AutocardElementType, AutocardElementTypeORM
@@ -23,7 +21,5 @@ __all__ = [
     'AutocardORM',
     'AutocardRole',
     'AutocardRoleORM',
-    'PetAutocard',
-    'SpellAutocard',
     'card_is_spell',
 ]

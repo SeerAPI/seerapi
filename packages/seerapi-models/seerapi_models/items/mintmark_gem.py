@@ -4,6 +4,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
+from seerapi_models.core.api import api_resource
 from seerapi_models.items import Item, ItemORM
 
 
@@ -39,6 +40,7 @@ class GemResRefs(SQLModel):
     item: ResourceRef['Item'] = Field(description='宝石物品资源引用')
 
 
+@api_resource(summary='刻印宝石')
 class Gem(GemBase, GemResRefs):
     inlay_rate: float | None = Field(default=None, description='镶嵌成功率')
     equivalent_level1_count: int | None = Field(
@@ -53,6 +55,7 @@ class Gem(GemBase, GemResRefs):
     )
 
 
+@api_resource(summary='刻印宝石（一代）')
 class GemGen1(GemBase, GemResRefs):
     inlay_rate: float = Field(description='镶嵌成功率')
     equivalent_level1_count: int = Field(description='相当于多少个1级宝石')
@@ -65,6 +68,7 @@ class GemGen1(GemBase, GemResRefs):
         return 'gem_gen1'
 
 
+@api_resource(summary='刻印宝石（二代）')
 class GemGen2(GemBase, GemResRefs):
     upgrade_cost: int = Field(description='升级到该等级需要的石之砂数量')
 
@@ -175,6 +179,7 @@ class GemCategoryBase(BaseResModel):
         return 'gem_category'
 
 
+@api_resource(summary='宝石系列')
 class GemCategory(GemCategoryBase):
     gem: list[ResourceRef[Gem]] = Field(default_factory=list, description='宝石列表')
 
@@ -192,12 +197,6 @@ class GemGenCategoryBase(BaseResModel):
     @classmethod
     def resource_name(cls) -> str:
         return 'gem_generation_category'
-
-
-class GemGenCategory(GemGenCategoryBase):
-    gem_category: list[ResourceRef[GemCategory]] = Field(
-        default_factory=list, description='宝石类别列表'
-    )
 
 
 class GemGenCategoryORM(GemGenCategoryBase, table=True):

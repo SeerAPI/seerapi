@@ -1,6 +1,7 @@
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
+from seerapi_models.core.api import api_resource
 
 
 class BaseSign(BaseResModel):
@@ -25,6 +26,7 @@ class BaseSign(BaseResModel):
         return 'sign'
 
 
+@api_resource(summary='特殊战斗印记')
 class Sign(BaseSign):
     subitem: dict[int, 'SignSubitem'] = Field(
         default_factory=dict, description='子项，key为子项内部ID，value为子项对象'

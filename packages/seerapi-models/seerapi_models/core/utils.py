@@ -1,3 +1,9 @@
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from seerapi_models.common import EidEffectInUse
+
+
 def move_to_last(lst: list, index: int) -> None:
     """
     将列表中指定索引位置的元素移动到列表的最后一位。
@@ -25,3 +31,9 @@ def move_to_first(lst: list, index: int) -> None:
     if 0 <= index < len(lst):
         element = lst.pop(index)
         lst.insert(0, element)
+
+
+def effect_alias(effect: 'EidEffectInUse', *, prefix: str = '') -> str:
+    return prefix + '_'.join(
+        str(value) for value in [effect.effect.id, *(effect.effect_args or [])]
+    )

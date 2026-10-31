@@ -1,15 +1,13 @@
 import re
 from typing import Any
 
-from seerapi_models.common import ResourceRef
-from seerapi_models.pet import (
-    Pet,
-    PetArchiveStoryBook,
-    PetArchiveStoryEntry,
-    PetEncyclopediaEntry,
+from sqlmodel import Session
+
+from seerapi_models.pet.petbook import (
+    PetArchiveStoryBookORM,
+    PetArchiveStoryEntryORM,
+    PetEncyclopediaEntryORM,
 )
-from solaris.analyze.typing_ import AnalyzeResult
-from solaris.analyze.utils import create_category_map
 
 from ._general import BasePetAnalyzer
 
@@ -28,71 +26,35 @@ def get_height_or_weight(text: Any) -> float | None:
 
 
 class PetEncyclopediaAnalyzer(BasePetAnalyzer):
-    @classmethod
-    def get_result_res_models(cls):
-        return (PetEncyclopediaEntry, PetArchiveStoryBook)
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        results = {}
-        for id_, data in self.pet_encyclopedia_data.items():
-            food = data.get('Food', '未知')
-            if food == '未知':
-                food = None
-            foundin = data.get('Foundin', '--')
-            if foundin == '--':
-                foundin = None
-
-            height = get_height_or_weight(data.get('Height', 0))
-            weight = get_height_or_weight(data.get('Weight', 0))
-            entry = PetEncyclopediaEntry(
-                id=id_,
-                name=data['DefName'],
-                has_sound=bool(data.get('hasSound')),
-                height=height,
-                weight=weight,
-                foundin=foundin,
-                food=food,
-                introduction=data.get('Features', ''),
-                pet=ResourceRef.from_model(Pet, id=id_),
+    def analyze(self, session: Session) -> None:
+        for pet_id, item in self.pet_encyclopedia_data.items():
+            food = item.get('Food', '未知')
+            foundin = item.get('Foundin', '--')
+            session.add(
+                PetEncyclopediaEntryORM(
+                    id=pet_id,
+                    name=item['DefName'],
+                    has_sound=bool(item.get('hasSound')),
+                    height=get_height_or_weight(item.get('Height')),
+                    weight=get_height_or_weight(item.get('Weight')),
+                    foundin=None if foundin == '--' else foundin,
+                    food=None if food == '未知' else food,
+                    introduction=item.get('Features', ''),
+                )
             )
-            results[id_] = entry
-        return (
-            AnalyzeResult(
-                model=PetEncyclopediaEntry,
-                data=results,
-            ),
-        )
 
 
 class PetArchiveStoryAnalyzer(BasePetAnalyzer):
-    @classmethod
-    def get_result_res_models(cls):
-        return (PetArchiveStoryEntry, PetArchiveStoryBook)
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        book_map = create_category_map(
-            self._get_data('patch', 'pet_archive_story_book.json'),
-            model_cls=PetArchiveStoryBook,
-            array_key='entries',
-        )
-        entry_map: dict[int, PetArchiveStoryEntry] = {}
-        for id_, data in self.pet_archive_story_book_data.items():
-            content = data.get('txt')
-            if not content:
-                continue
-
-            story_id = data['storyid']
-            entry = PetArchiveStoryEntry(
-                id=id_,
-                content=content,
-                pet=ResourceRef.from_model(Pet, id=data['monid']),
-                book=ResourceRef.from_model(PetArchiveStoryBook, id=story_id),
-            )
-            entry_map[id_] = entry
-            ref = ResourceRef.from_model(entry)
-            book_map.add_element(story_id, ref)
-
-        return (
-            AnalyzeResult(model=PetArchiveStoryEntry, data=entry_map),
-            AnalyzeResult(model=PetArchiveStoryBook, data=book_map),
-        )
+    def analyze(self, session: Session) -> None:
+        for item in self._get_data('patch', 'pet_archive_story_book.json').values():
+            session.add(PetArchiveStoryBookORM.model_validate(item))
+        for entry_id, item in self.pet_archive_story_book_data.items():
+            if item.get('txt'):
+                session.add(
+                    PetArchiveStoryEntryORM(
+                        id=entry_id,
+                        content=item['txt'],
+                        pet_id=item['monid'],
+                        book_id=item['storyid'],
+                    )
+                )

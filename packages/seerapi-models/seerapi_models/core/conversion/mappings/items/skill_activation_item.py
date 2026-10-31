@@ -26,6 +26,7 @@ from ...state import loaded_id, required
 def convert_skill_activation_item(
     source: SkillActivationItemORM,
 ) -> SkillActivationItem:
+    # 精灵与技能必须成对输出；拆成两个独立引用列表会丢失共享道具的使用关系。
     targets = [
         SkillActivationTarget(
             pet=ResourceRef.from_model(

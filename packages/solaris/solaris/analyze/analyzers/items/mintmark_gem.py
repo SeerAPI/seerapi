@@ -1,22 +1,22 @@
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from seerapi_models.common import ResourceRef, SkillEffectInUse
-from seerapi_models.items import (
-    Gem,
-    GemCategory,
-    GemGen1,
-    GemGen2,
-    GemGenCategory,
-    Item,
+from sqlmodel import Session
+
+from seerapi_models.common import SkillEffectInUseORM
+from seerapi_models.items.mintmark_gem import (
+    GemCategoryORM,
+    GemGen1PartORM,
+    GemGen2PartORM,
+    GemGenCategoryORM,
+    GemORM,
 )
 from solaris.analyze.analyzers.skill import BaseSkillEffectAnalyzer
 from solaris.analyze.base import DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
-from solaris.analyze.utils import CategoryMap
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.gems import GemItem as UnityGemItem
+    from seer_config_parser.parsers.gems import GemsConfig
 
 
 def _get_generation_id_from_category(category_id: int) -> int:
@@ -47,15 +47,10 @@ class GemAnalyzer(BaseSkillEffectAnalyzer):
             unity_paths=('gems.json',), flash_paths=('config.xml.GemsXMLInfo.xml',)
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (Gem, GemCategory, GemGenCategory, GemGen1, GemGen2)
-
     @cached_property
     def gem_data(self) -> dict[int, 'GemItem']:
-        unity_data: list['UnityGemItem'] = self._get_data('unity', 'gems.json')['gems'][
-            'gem'
-        ]
+        gems_config: 'GemsConfig' = self._get_data('unity', 'gems.json')
+        unity_data: list['UnityGemItem'] = gems_config['gems']['gem']
         flash_data = self._get_data('flash', 'config.xml.GemsXMLInfo.xml')['Gems'][
             'Gem'
         ]
@@ -73,7 +68,7 @@ class GemAnalyzer(BaseSkillEffectAnalyzer):
 
         return result
 
-    def _create_gem_effect(self, data: 'GemItem') -> list[SkillEffectInUse]:
+    def _create_gem_effect(self, data: 'GemItem') -> list[SkillEffectInUseORM]:
         effect = data['skill_effects'][0]['effect']
         if not effect:
             return []
@@ -85,98 +80,48 @@ class GemAnalyzer(BaseSkillEffectAnalyzer):
 
         return effect_in_use_list
 
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        """分析宝石数据并返回模式构建器列表"""
-        gem_map: dict[int, Gem] = {}
-        gem_category_map: CategoryMap[int, GemCategory, ResourceRef] = CategoryMap(
-            'gem'
-        )
-        gem_gen_category_map: CategoryMap[int, GemGenCategory, ResourceRef] = (
-            CategoryMap('gem_category')
-        )
-        for gem_id, gem_data in self.gem_data.items():
-            category_id = gem_data['category']
-            if category_id in gem_category_map:
-                continue
-
+    def analyze(self, session: Session) -> None:
+        generations: dict[int, GemGenCategoryORM] = {}
+        categories: dict[int, GemCategoryORM] = {}
+        # 先按分类和等级排序，再连接升级链，避免依赖客户端文件的排列顺序。
+        for gem_id, item in sorted(
+            self.gem_data.items(),
+            key=lambda pair: (pair[1]['category'], pair[1]['lv'], pair[0]),
+        ):
+            category_id = item['category']
             generation_id = _get_generation_id_from_category(category_id)
-            name_slice = -3 if generation_id == 1 else -1
-            category = GemCategory(
-                id=category_id,
-                name=gem_data['name'][:name_slice],
-                generation_id=generation_id,
-            )
-            gem_category_map[category_id] = category
-
-            if generation_id in gem_gen_category_map:
-                continue
-            gem_gen_category_map[generation_id] = GemGenCategory(
-                id=generation_id,
-            )
-
-        for gem_id, gem_data in self.gem_data.items():
-            category_id = gem_data['category']
-            category_ref = ResourceRef.from_model(gem_category_map[category_id])
-
-            generation_id = _get_generation_id_from_category(category_id)
-            fail_compensate_range = None
-            upgrade_cost = None
-            equivalent_level1_count = None
-            if generation_id == 1:
-                fail_compensate_range = (
-                    gem_data['fail_compensate_start'],
-                    gem_data['fail_compensate_end'],
+            if generation_id not in generations:
+                generations[generation_id] = GemGenCategoryORM(id=generation_id)
+            if category_id not in categories:
+                categories[category_id] = GemCategoryORM(
+                    id=category_id,
+                    generation_id=generation_id,
+                    name=item['name'][: -3 if generation_id == 1 else -1],
+                    generation=generations[generation_id],
                 )
-                equivalent_level1_count = gem_data['equit_lv1_cnt1']
-            else:
-                upgrade_cost = gem_data['equit_lv1_cnt1']
-
-            gem_obj = Gem(
+            category = categories[category_id]
+            previous = category.gems[-1] if category.gems else None
+            gem = GemORM(
                 id=gem_id,
-                name=gem_data['name'],
-                level=gem_data['lv'],
-                generation_id=generation_id,
-                category=category_ref,
-                inlay_rate=gem_data['inlay_prob'] / 100,
-                equivalent_level1_count=equivalent_level1_count,
-                effect=self._create_gem_effect(gem_data),
-                upgrade_cost=upgrade_cost,
-                fail_compensate_range=fail_compensate_range,
-                item=ResourceRef.from_model(Item, id=gem_id),
+                name=item['name'],
+                level=item['lv'],
+                category_id=category_id,
+                category=category,
+                skill_effect_in_use=self._create_gem_effect(item),
             )
-            gem_map[gem_id] = gem_obj
-
-            gem_ref = ResourceRef.from_model(gem_obj)
-            gem_category_map.add_element(category_id, gem_ref)
-            gem_gen_category_map.add_element(generation_id, gem_ref)
-
-        for gem_category in gem_category_map.values():
-            for prev_ref, next_ref in zip(gem_category.gem, gem_category.gem[1:]):
-                prev_model = gem_map[prev_ref.id]
-                next_model = gem_map[next_ref.id]
-                prev_model.next_level_gem = next_ref
-                next_model.prev_level_gem = prev_ref
-
-        return (
-            AnalyzeResult(model=Gem, data=gem_map),
-            AnalyzeResult(model=GemCategory, data=gem_category_map),
-            AnalyzeResult(model=GemGenCategory, data=gem_gen_category_map),
-            AnalyzeResult(
-                model=GemGen1,
-                data={
-                    gem_id: gem.to_detailed()
-                    for gem_id, gem in gem_map.items()
-                    if gem.generation_id == 1
-                },
-                output_mode='json',
-            ),
-            AnalyzeResult(
-                model=GemGen2,
-                data={
-                    gem_id: gem.to_detailed()
-                    for gem_id, gem in gem_map.items()
-                    if gem.generation_id == 2
-                },
-                output_mode='json',
-            ),
-        )
+            if previous is not None:
+                previous.next_level_gem_id = gem_id
+            # 两代宝石复用基础资源，镶嵌补偿和升级消耗分别存入各自的扩展表。
+            if generation_id == 1:
+                gem.gen1_part = GemGen1PartORM(
+                    id=gem_id,
+                    inlay_rate=item['inlay_prob'] / 100,
+                    equivalent_level1_count=item['equit_lv1_cnt1'],
+                    fail_compensate_level_start=item['fail_compensate_start'],
+                    fail_compensate_level_end=item['fail_compensate_end'],
+                )
+            else:
+                gem.gen2_part = GemGen2PartORM(
+                    id=gem_id, upgrade_cost=item['equit_lv1_cnt1']
+                )
+            session.add(gem)

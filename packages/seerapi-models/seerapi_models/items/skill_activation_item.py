@@ -2,6 +2,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 from seerapi_models.pet import Pet, SkillInPetORM
 from seerapi_models.skill import Skill
 
@@ -27,6 +28,7 @@ class SkillActivationTarget(SQLModel):
     pet: ResourceRef['Pet'] = Field(description='使用该道具的精灵')
 
 
+@api_resource(summary='技能激活道具')
 class SkillActivationItem(SkillActivationItemBase):
     item: ResourceRef['Item'] = Field(description='道具资源引用')
     targets: list[SkillActivationTarget] = Field(
@@ -36,6 +38,7 @@ class SkillActivationItem(SkillActivationItemBase):
 
 class SkillActivationItemORM(SkillActivationItemBase, table=True):
     item: 'ItemORM' = Relationship(back_populates='skill_activation_item')
+    # 同一道具可能对应多组激活目标，按复合主键排序以稳定 API 输出顺序。
     skill_links: list['SkillInPetORM'] = Relationship(
         back_populates='skill_activation_item',
         sa_relationship_kwargs={

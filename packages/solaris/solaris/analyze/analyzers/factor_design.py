@@ -1,149 +1,183 @@
+from functools import cached_property
 from typing import TYPE_CHECKING
 
-from seerapi_models import (
-    Achievement,
-    AchievementBranch,
-    Factor,
-    FactorDesign,
-    FactorDesignDifficulty,
+from sqlmodel import Session
+
+from seerapi_models.factor_design import (
+    FactorDesignDifficultyBannedPetLink,
+    FactorDesignDifficultyORM,
+    FactorDesignDifficultyRuleLink,
     FactorDesignLevel,
-    FactorDesignRule,
-    FactorDesignTask,
-    Mintmark,
-    Pet,
+    FactorDesignORM,
+    FactorDesignRuleORM,
+    FactorDesignTaskORM,
 )
-from seerapi_models.common import ResourceRef
-from solaris.analyze.base import (
-    BaseAnalyzer,
-    BaseDataSourcePostAnalyzer,
-    DataImportConfig,
-)
-from solaris.analyze.typing_ import AnalyzeResult
+from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.utils import split_string_arg
 
-from .achievement import AchievementAnalyzer, _achievement_id_generator
+from .achievement import build_achievement_id
 
 if TYPE_CHECKING:
+    from seer_config_parser.parsers.achievements import AchievementsConfig
     from seer_config_parser.parsers.new_super_design import (
-        EasyBattle,
+        Achievement,
+        DesignItem,
         NewSuperDesignConfig,
-        NormalBattle,
+        TaskItem,
     )
 
+PET_BAN_RULE_MOULD = 3
 
-class DesignAnalyzer(BaseDataSourcePostAnalyzer):
-    """将因子关卡配置整理为关卡、难度、BOSS和规则资源。"""
 
-    @classmethod
-    def get_input_analyzers(cls) -> tuple[type[BaseAnalyzer], ...]:
-        return (AchievementAnalyzer,)
+class DesignAnalyzer(BaseDataSourceAnalyzer):
+    """关卡内共享规则定义，关联记录单独保存各难度的规则、禁用精灵和任务顺序。"""
 
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('newSuperDesign.json',),
+            unity_paths=('newSuperDesign.json', 'achievements.json')
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (FactorDesign,)
+    def analyze(self, session: Session) -> None:
+        new_super_design_config: 'NewSuperDesignConfig' = self._get_data(
+            'unity', 'newSuperDesign.json'
+        )
+        designs: list['DesignItem'] = new_super_design_config['root']['design']
+        for item in designs:
+            session.add(self._create_design(item))
 
-    def analyze(self) -> tuple[AnalyzeResult[FactorDesign], ...]:
-        data: NewSuperDesignConfig = self._get_data('unity', 'newSuperDesign.json')
-        achievements = self._get_input_data(AchievementAnalyzer, Achievement)
-        branches = self._get_input_data(AchievementAnalyzer, AchievementBranch)
-        results: dict[int, FactorDesign] = {}
+    def _create_design(self, item: 'DesignItem') -> FactorDesignORM:
+        reward = item['reward']
+        if reward is None:
+            raise ValueError(f'Factor design {item["id"]} has no reward')
+        rules = self._create_rules(item)
+        return FactorDesignORM(
+            id=item['id'],
+            reward_id=reward['item_id'],
+            mintmark_reward_id=reward['mint_mark_id'] or None,
+            achievement_id=self._resolve_achievement_id(item['achievement']),
+            rule_definitions=list(rules.values()),
+            difficulties=self._create_difficulties(item, rules),
+        )
 
-        for item in data['root']['design']:
-            design_id = item['id']
-            reward = item['reward']
-            if reward is None:
-                raise ValueError(f'Factor design {design_id} has no reward')
+    @cached_property
+    def achievement_branch_types(self) -> dict[int, int]:
+        # 与成就分析器保持同一取舍：重复分支使用最后一次定义的所属分类。
+        achievements_config: 'AchievementsConfig' = self._get_data(
+            'unity', 'achievements.json'
+        )
+        return {
+            branch['id']: category['id']
+            for category in achievements_config['achievement_rules']['type']
+            for group in category['branches']
+            for branch in group['branch']
+        }
 
-            rule_items = item['rules']['rule'] if item['rules'] is not None else []
-            rules = {
-                rule['id']: FactorDesignRule(
-                    id=rule['id'],
-                    tips=rule['check_tips'],
-                    fail_tips=rule['fail_tips'],
-                    args=split_string_arg(rule['args'], handle_float=False),
-                    user_info=split_string_arg(rule['user_info'], handle_float=False),
-                )
-                for rule in rule_items
-            }
-            # 规则编号是关卡内的局部编号，mould_id 才决定规则的含义。
-            banned_rule_ids = {
-                rule['id'] for rule in rule_items if rule['mould_id'] == 3
-            }
-            difficulties = [
-                _analyze_difficulty(design_id, level, battle, rules, banned_rule_ids)
-                for level, battle in (
-                    (FactorDesignLevel.easy, item['easy_battle']),
-                    (FactorDesignLevel.normal, item['normal_battle']),
-                    (FactorDesignLevel.hard, item['hard_battle']),
-                )
-                if battle is not None
-            ]
+    def _resolve_achievement_id(self, achievement: 'Achievement | None') -> int | None:
+        if (
+            not achievement
+            or not achievement['branch_id']
+            or not achievement['rule_id']
+        ):
+            return None
+        branch_id = achievement['branch_id']
+        return build_achievement_id(
+            self.achievement_branch_types[branch_id], branch_id, achievement['rule_id']
+        )
 
-            achievement_ref = None
-            achievement = item['achievement']
-            if achievement and achievement['branch_id'] and achievement['rule_id']:
-                branch = branches[achievement['branch_id']]
-                achievement_id = _achievement_id_generator(
-                    branch.type.id, branch.id, achievement['rule_id']
-                )
-                achievement_ref = ResourceRef.from_model(achievements[achievement_id])
-
-            results[design_id] = FactorDesign(
-                id=design_id,
-                achievement=achievement_ref,
-                difficulties=difficulties,
-                reward=ResourceRef.from_model(Factor, id=reward['item_id']),
-                mintmark_reward=ResourceRef.from_model(
-                    Mintmark, id=reward['mint_mark_id']
-                )
-                if reward['mint_mark_id']
-                else None,
+    @staticmethod
+    def _create_rules(item: 'DesignItem') -> dict[int, FactorDesignRuleORM]:
+        rule_items = item['rules']['rule'] if item['rules'] else []
+        return {
+            rule['id']: FactorDesignRuleORM(
+                design_id=item['id'],
+                rule_id=rule['id'],
+                tips=rule['check_tips'],
+                fail_tips=rule['fail_tips'],
+                args=split_string_arg(rule['args'], handle_float=False),
+                user_info=split_string_arg(rule['user_info'], handle_float=False),
             )
+            for rule in rule_items
+        }
 
-        return (AnalyzeResult(FactorDesign, results),)
-
-
-def _analyze_difficulty(
-    design_id: int,
-    level: FactorDesignLevel,
-    battle: 'EasyBattle | NormalBattle',
-    rules: dict[int, FactorDesignRule],
-    banned_rule_ids: set[int],
-) -> FactorDesignDifficulty:
-    # 简单难度没有 rule_id，其余难度按配置中的顺序引用规则。
-    selected_rules: list[FactorDesignRule] = []
-    for rule_id in split_string_arg(battle.get('rule_id', ''), handle_float=False):
-        if rule_id not in rules:
-            raise ValueError(
-                f'因子关卡 {design_id}（{level.value}）引用了未知规则 {rule_id}'
+    def _create_difficulties(
+        self, item: 'DesignItem', rules: dict[int, FactorDesignRuleORM]
+    ) -> list[FactorDesignDifficultyORM]:
+        rule_items = item['rules']['rule'] if item['rules'] else []
+        banned_rule_ids = {
+            rule['id'] for rule in rule_items if rule['mould_id'] == PET_BAN_RULE_MOULD
+        }
+        difficulties = []
+        for level, battle in (
+            (FactorDesignLevel.easy, item['easy_battle']),
+            (FactorDesignLevel.normal, item['normal_battle']),
+            (FactorDesignLevel.hard, item['hard_battle']),
+        ):
+            if battle is None:
+                continue
+            selected_rules = self._select_rules(
+                battle.get('rule_id', ''), rules, item['id'], level
             )
-        selected_rules.append(rules[rule_id])
+            difficulties.append(
+                FactorDesignDifficultyORM(
+                    design_id=item['id'],
+                    level=level,
+                    position=len(difficulties),
+                    reward_count=battle['out'],
+                    tasks=self._create_tasks(battle['task']),
+                    # 各难度共享同一规则对象，顺序只保存在链接上，避免复制规则定义。
+                    rule_links=[
+                        FactorDesignDifficultyRuleLink(position=position, rule=rule)
+                        for position, rule in enumerate(selected_rules)
+                    ],
+                    banned_pet_links=self._create_banned_pet_links(
+                        selected_rules, banned_rule_ids
+                    ),
+                )
+            )
+        return difficulties
 
-    banned_pet_ids = [
-        pet_id
-        for rule in selected_rules
-        if rule.id in banned_rule_ids
-        for pet_id in rule.args
-    ]
-    return FactorDesignDifficulty(
-        level=level,
-        reward_count=battle['out'],
-        tasks=[
-            FactorDesignTask(
+    @staticmethod
+    def _select_rules(
+        rule_ids: str,
+        rules: dict[int, FactorDesignRuleORM],
+        design_id: int,
+        level: FactorDesignLevel,
+    ) -> list[FactorDesignRuleORM]:
+        selected = []
+        for rule_id in split_string_arg(rule_ids, handle_float=False):
+            if rule_id not in rules:
+                raise ValueError(
+                    f'因子关卡 {design_id}（{level.value}）引用了未知规则 {rule_id}'
+                )
+            selected.append(rules[rule_id])
+        return selected
+
+    @staticmethod
+    def _create_tasks(tasks: list['TaskItem']) -> list[FactorDesignTaskORM]:
+        return [
+            # difficulty_id 由父关系在写入时填充，任务位置沿用配置顺序。
+            FactorDesignTaskORM(  # pyright: ignore[reportCallIssue]
+                position=position,
                 desc=task['desc'],
                 is_single_pet=task['battle_type'] == 1,
-                boss_pet=ResourceRef.from_model(Pet, id=task['battle_boss']),
+                boss_pet_id=task['battle_boss'],
             )
-            for task in battle['task']
-        ],
-        banned_pets=[
-            ResourceRef.from_model(Pet, id=pet_id) for pet_id in banned_pet_ids
-        ],
-        rules=selected_rules,
-    )
+            for position, task in enumerate(tasks)
+        ]
+
+    @staticmethod
+    def _create_banned_pet_links(
+        rules: list[FactorDesignRuleORM], banned_rule_ids: set[int]
+    ) -> list[FactorDesignDifficultyBannedPetLink]:
+        # 同一精灵可能被多个规则重复禁用，去重时保留首次出现的位置。
+        pet_ids = dict.fromkeys(
+            pet_id
+            for rule in rules
+            if rule.rule_id in banned_rule_ids
+            for pet_id in rule.args
+        )
+        return [
+            FactorDesignDifficultyBannedPetLink(position=position, pet_id=pet_id)
+            for position, pet_id in enumerate(pet_ids)
+        ]

@@ -2,7 +2,8 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
-from .api import api_resource
+from seerapi_models.core.api import api_resource
+
 from .build_model import BaseResModel
 from .common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
 
@@ -36,7 +37,10 @@ class SkillEffectTypeTagLink(SQLModel, table=True):
         default=None, foreign_key='skill_effect_type.id', primary_key=True
     )
     tag_id: int | None = Field(
-        default=None, foreign_key='skill_effect_type_tag.id', primary_key=True
+        default=None,
+        foreign_key='skill_effect_type_tag.id',
+        primary_key=True,
+        index=True,
     )
 
 
@@ -64,7 +68,7 @@ class SkillEffectParamInTypeBase(SQLModel):
 
 
 class SkillEffectParamInType(SkillEffectParamInTypeBase):
-    param: ResourceRef[SkillEffectParam] = Field(description='参数类型引用')
+    param: SkillEffectParam = Field(description='参数类型信息')
 
 
 class SkillEffectParamInTypeORM(SkillEffectParamInTypeBase, table=True):
@@ -100,6 +104,7 @@ class SkillEffectTypeBase(BaseResModel):
         return 'skill_effect_type'
 
 
+@api_resource(summary='技能效果类型')
 class SkillEffectType(SkillEffectTypeBase):
     param: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
@@ -107,7 +112,7 @@ class SkillEffectType(SkillEffectTypeBase):
     skill: list[ResourceRef['Skill']] = Field(
         default_factory=list, description='使用该效果的技能列表'
     )
-    tag: list[ResourceRef['SkillEffectTypeTag']] = Field(
+    tag: list['SkillEffectTypeTag'] = Field(
         default_factory=list, description='标签列表'
     )
 
@@ -156,7 +161,7 @@ class SkillHideEffectORM(SkillHideEffect, table=True):
     """随数据库发布的隐藏效果字典，不作为独立 API 资源输出。"""
 
 
-class SkillEffectTypeTagBase(BaseResModel):
+class SkillEffectTypeTag(BaseResModel):
     name: str = Field(description='标签名称')
 
     @classmethod
@@ -164,13 +169,7 @@ class SkillEffectTypeTagBase(BaseResModel):
         return 'skill_effect_type_tag'
 
 
-class SkillEffectTypeTag(SkillEffectTypeTagBase):
-    effect: list[ResourceRef['SkillEffectType']] = Field(
-        default_factory=list, description='技能效果类型列表'
-    )
-
-
-class SkillEffectTypeTagORM(SkillEffectTypeTagBase, table=True):
+class SkillEffectTypeTagORM(SkillEffectTypeTag, table=True):
     effect: list['SkillEffectTypeORM'] = Relationship(
         back_populates='tag', link_model=SkillEffectTypeTagLink
     )

@@ -4,6 +4,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -28,7 +29,6 @@ class PetGlossaryEntryLink(SQLModel, table=True):
 
 
 class GlossaryEntryBase(BaseResModel):
-    id: int = Field(description='术语ID', primary_key=True)
     name: str = Field(description='术语名称')
     desc: str = Field(description='术语描述')
     kind: int = Field(
@@ -40,6 +40,7 @@ class GlossaryEntryBase(BaseResModel):
         return 'glossary_entry'
 
 
+@api_resource(summary='描述术语')
 class GlossaryEntry(GlossaryEntryBase):
     link: list[ResourceRef['GlossaryEntry']] | None = Field(
         default_factory=list,

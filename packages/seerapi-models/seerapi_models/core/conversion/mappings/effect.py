@@ -1,6 +1,6 @@
 """API 映射与转换契约。"""
 
-from seerapi_models.common import ResourceRef, effect_alias
+from seerapi_models.core.utils import effect_alias
 from seerapi_models.pet.pet_effect import (
     PetEffect,
     PetEffectGroup,
@@ -10,9 +10,9 @@ from seerapi_models.pet.pet_effect import (
     VariationEffectORM,
 )
 
-from ..plans import REFERENCE, ConversionPlan, Relation
+from ..plans import ConversionPlan, Relation
 from ..registry import register
-from ..state import convert_model, loaded_id, required
+from ..state import convert_model
 
 
 @register(
@@ -35,8 +35,7 @@ def convert_variation_effect(source: VariationEffectORM) -> 'VariationEffect':
 @register(
     PetEffectORM,
     ConversionPlan(
-        fields=('effect_group_id',),
-        relations=(Relation('effect_in_use', required=True),),
+        relations=(Relation('effect_in_use', required=True), Relation('effect_group')),
     ),
 )
 def convert_pet_effect(source: PetEffectORM) -> 'PetEffect':
@@ -48,25 +47,13 @@ def convert_pet_effect(source: PetEffectORM) -> 'PetEffect':
         effect=effect,
         effect_alias=effect_alias(effect),
         star_level=source.star_level,
-        effect_group=ResourceRef.from_model(
-            PetEffectGroup,
-            id=required(source.effect_group_id, source, 'effect_group_id'),
-        ),
+        effect_group=convert_model(source.effect_group, source, 'effect_group'),
     )
 
 
-@register(
-    PetEffectGroupORM,
-    ConversionPlan(relations=(Relation('effect', REFERENCE),)),
-)
-def convert_pet_effect_group(source: PetEffectGroupORM) -> 'PetEffectGroup':
+@register(PetEffectGroupORM)
+def convert_pet_effect_group(source: PetEffectGroupORM) -> PetEffectGroup:
     return PetEffectGroup(
         id=source.id,
         name=source.name,
-        effect=[
-            ResourceRef.from_model(
-                PetEffect, id=loaded_id(item, source, 'effect', 'id')
-            )
-            for item in source.effect
-        ],
     )

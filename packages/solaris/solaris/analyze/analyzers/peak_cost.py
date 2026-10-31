@@ -1,11 +1,10 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from seerapi_models.common import ResourceRef
-from seerapi_models.peak_cost import PeakCostPool
-from seerapi_models.pet import Pet
+from sqlmodel import Session
+
+from seerapi_models.peak.peak_cost import PeakCostPoolORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
 from solaris.utils import CN_TZ, parse_unity_datetime
 
 if TYPE_CHECKING:
@@ -29,15 +28,11 @@ class PeakCostAnalyzer(BaseDataSourceAnalyzer):
             )
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (PeakCostPool,)
-
-    def analyze(self):
+    def analyze(self, session: Session) -> None:
         pvp_cost_data: PvpCostModeCostConfig = self._get_data(
             'unity', 'pvpCostMode_cost.json'
         )
-        pool_map: dict[int, PeakCostPool] = {}
+        pool_map: dict[int, PeakCostPoolORM] = {}
 
         for item in pvp_cost_data['item']:
             cost = item['cost']
@@ -45,17 +40,13 @@ class PeakCostAnalyzer(BaseDataSourceAnalyzer):
                 continue
 
             start_time = parse_start_time(str(item['subkeyMonth']))
-            peak_pool = PeakCostPool(
+            peak_pool = PeakCostPoolORM(
                 id=cost,
                 cost=cost,
                 name=item['name'],
                 start_time=start_time,
                 end_time=parse_unity_datetime(item['time']),
-                pet=[
-                    ResourceRef.from_model(Pet, id=int(pet_id))
-                    for pet_id in filter(None, item['pet'].split(';'))
-                ],
             )
             pool_map[cost] = peak_pool
 
-        return (AnalyzeResult(model=PeakCostPool, data=pool_map),)
+        session.add_all(pool_map.values())

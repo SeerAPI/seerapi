@@ -1,6 +1,7 @@
 """API 映射与转换契约。"""
 
-from seerapi_models.common import ResourceRef, effect_alias
+from seerapi_models.common import ResourceRef
+from seerapi_models.core.utils import effect_alias
 from seerapi_models.pet.pet import Pet
 from seerapi_models.pet.pet_advance import PetAdvance
 from seerapi_models.pet.soulmark import (
@@ -12,7 +13,7 @@ from seerapi_models.pet.soulmark import (
 
 from ...plans import REFERENCE, ConversionPlan, Relation
 from ...registry import register
-from ...state import convert_model, loaded_id, required
+from ...state import convert_many, convert_model, loaded_id, required
 
 
 @register(
@@ -21,7 +22,7 @@ from ...state import convert_model, loaded_id, required
         fields=('intensified_to_id',),
         relations=(
             Relation('pet', REFERENCE),
-            Relation('tag', REFERENCE),
+            Relation('tag'),
             Relation('from_', REFERENCE),
             Relation('advance', REFERENCE),
             Relation('effect_in_use'),
@@ -51,12 +52,7 @@ def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
         effect_alias=effect_alias(effect, prefix='alias_')
         if effect is not None
         else None,
-        tag=[
-            ResourceRef.from_model(
-                SoulmarkTagCategory, id=loaded_id(item, source, 'tag', 'id')
-            )
-            for item in source.tag
-        ],
+        tag=convert_many(source.tag, source, 'tag'),
         intensified_to=ResourceRef.from_model(
             Soulmark, id=required(source.intensified_to_id, source, 'intensified_to_id')
         )
@@ -75,18 +71,9 @@ def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
     )
 
 
-@register(
-    SoulmarkTagORM,
-    ConversionPlan(relations=(Relation('soulmark', REFERENCE),)),
-)
-def convert_soulmark_tag(source: SoulmarkTagORM) -> 'SoulmarkTagCategory':
+@register(SoulmarkTagORM)
+def convert_soulmark_tag(source: SoulmarkTagORM) -> SoulmarkTagCategory:
     return SoulmarkTagCategory(
         id=source.id,
         name=source.name,
-        soulmark=[
-            ResourceRef.from_model(
-                Soulmark, id=loaded_id(item, source, 'soulmark', 'id')
-            )
-            for item in source.soulmark
-        ],
     )

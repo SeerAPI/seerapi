@@ -6,8 +6,8 @@ from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
-    ResourceRef,
 )
+from seerapi_models.core.api import api_resource
 
 
 class EffectSeDataBase(BaseResModel):
@@ -53,9 +53,10 @@ class PetEffectBase(EffectSeDataBase):
         return 'pet_effect'
 
 
+@api_resource(summary='精灵特性')
 class PetEffect(PetEffectBase, EffectSeData):
-    effect_group: ResourceRef['PetEffectGroup'] = Field(
-        description='特性组资源引用，同特性的不同星级属于同一组'
+    effect_group: 'PetEffectGroup' = Field(
+        description='特性组信息，同特性的不同星级属于同一组'
     )
 
 
@@ -63,11 +64,11 @@ class PetEffectORM(PetEffectBase, EffectSeDataORM, table=True):
     effect_in_use: 'EidEffectInUseORM' = Relationship(
         back_populates='pet_effect',
     )
-    effect_group_id: int = Field(foreign_key='pet_effect_group.id')
+    effect_group_id: int = Field(foreign_key='pet_effect_group.id', index=True)
     effect_group: 'PetEffectGroupORM' = Relationship(back_populates='effect')
 
 
-class PetEffectGroupBase(BaseResModel):
+class PetEffectGroup(BaseResModel):
     name: str = Field(description='名称')
 
     @classmethod
@@ -75,13 +76,7 @@ class PetEffectGroupBase(BaseResModel):
         return 'pet_effect_group'
 
 
-class PetEffectGroup(PetEffectGroupBase):
-    effect: list[ResourceRef[PetEffect]] = Field(
-        default_factory=list, description='特性列表'
-    )
-
-
-class PetEffectGroupORM(PetEffectGroupBase, table=True):
+class PetEffectGroupORM(PetEffectGroup, table=True):
     effect: list['PetEffectORM'] = Relationship(
         back_populates='effect_group',
     )

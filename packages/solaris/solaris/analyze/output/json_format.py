@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING, ClassVar
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import NamedData
-from solaris.analyze.typing_ import TResModelRequiredId
+
+from .typing_ import TResModelRequiredId
 
 if TYPE_CHECKING:
     from .outputter import JsonOutputter

@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Optional
 from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from .enegry_bead import EnergyBeadORM
@@ -26,8 +26,9 @@ class ItemBase(BaseResModel):
         return 'item'
 
 
+@api_resource(summary='物品')
 class Item(ItemBase):
-    category: ResourceRef['ItemCategory'] = Field(description='物品分类')
+    category: 'ItemCategory' = Field(description='物品分类')
 
 
 class ItemORM(ItemBase, table=True):
@@ -50,13 +51,13 @@ class ItemORM(ItemBase, table=True):
         back_populates='item',
     )
 
-    category_id: int = Field(foreign_key='item_category.id')
+    category_id: int = Field(foreign_key='item_category.id', index=True)
     category: 'ItemCategoryORM' = Relationship(
         back_populates='item',
     )
 
 
-class ItemCategoryBase(BaseResModel):
+class ItemCategory(BaseResModel):
     name: str = Field(description='物品分类名称')
     max: int = Field(description='物品最大数量')
 
@@ -65,11 +66,5 @@ class ItemCategoryBase(BaseResModel):
         return 'item_category'
 
 
-class ItemCategory(ItemCategoryBase):
-    item: list[ResourceRef['Item']] = Field(
-        default_factory=list, description='该分类下的所有物品'
-    )
-
-
-class ItemCategoryORM(ItemCategoryBase, table=True):
+class ItemCategoryORM(ItemCategory, table=True):
     item: list['ItemORM'] = Relationship(back_populates='category')

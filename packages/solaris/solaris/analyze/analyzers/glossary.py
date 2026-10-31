@@ -1,51 +1,61 @@
+import logging
 from typing import TYPE_CHECKING
 
-from seerapi_models.common import ResourceRef
-from seerapi_models.glossary import GlossaryEntry
-from seerapi_models.pet import Pet
+from sqlmodel import Session
+
+from seerapi_models.glossary import (
+    GlossaryEntryLink,
+    GlossaryEntryORM,
+    PetGlossaryEntryLink,
+)
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult
+from solaris.utils import split_string_arg
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.effect_des import EffectDesConfig
+    from seer_config_parser.parsers.monsters import MonstersConfig
+
+logger = logging.getLogger(__name__)
 
 
 class GlossaryAnalyzer(BaseDataSourceAnalyzer):
-    """术语分析器"""
-
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return DataImportConfig(
-            unity_paths=('effectDes.json',),
-        )
+        return DataImportConfig(unity_paths=('effectDes.json', 'monsters.json'))
 
-    @classmethod
-    def get_result_res_models(cls) -> tuple[type[GlossaryEntry], ...]:
-        return (GlossaryEntry,)
-
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        effect_des: EffectDesConfig = self._get_data('unity', 'effectDes.json')
-        result: dict[int, GlossaryEntry] = {}
-        for item in effect_des['root']['item']:
-            id_ = item['id']
-            glossary_entry = GlossaryEntry(
-                id=id_,
-                name=item['kinddes'],
-                desc=item['desc'],
-                kind=item['kind'],
-                link=[
-                    ResourceRef.from_model(GlossaryEntry, id=int(link))
-                    for link in val.split(' ')
-                ]
-                if (val := item['link'])
-                else None,
-                pet=[
-                    ResourceRef.from_model(Pet, id=int(monster))
-                    for monster in val.split(',')
-                ]
-                if (val := item['monster']) and val != '0'
-                else None,
+    def analyze(self, session: Session) -> None:
+        monsters_config: 'MonstersConfig' = self._get_data('unity', 'monsters.json')
+        pet_ids = {
+            item['id']
+            for item in monsters_config['monsters']['monster']
+            if item['id'] <= 9999
+        }
+        effect_des_config: 'EffectDesConfig' = self._get_data('unity', 'effectDes.json')
+        for item in effect_des_config['root']['item']:
+            entry_id = item['id']
+            session.add(
+                GlossaryEntryORM(
+                    id=entry_id,
+                    name=item['kinddes'],
+                    desc=item['desc'],
+                    kind=item['kind'],
+                )
             )
-            result[id_] = glossary_entry
-
-        return (AnalyzeResult(GlossaryEntry, result),)
+            for target_id in dict.fromkeys(
+                split_string_arg(item['link'], handle_float=False)
+            ):
+                session.add(GlossaryEntryLink(source_id=entry_id, target_id=target_id))
+            if item['monster'] and item['monster'] != '0':
+                for pet_id in dict.fromkeys(
+                    split_string_arg(
+                        item['monster'], split_char=',', handle_float=False
+                    )
+                ):
+                    if pet_id not in pet_ids:
+                        logger.warning(
+                            '术语 %s 引用未定义的精灵 %s，忽略该关联', entry_id, pet_id
+                        )
+                        continue
+                    session.add(
+                        PetGlossaryEntryLink(pet_id=pet_id, glossary_entry_id=entry_id)
+                    )

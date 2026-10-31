@@ -10,8 +10,6 @@ from seerapi_models.items.mintmark_gem import (
     GemGen1PartORM,
     GemGen2,
     GemGen2PartORM,
-    GemGenCategory,
-    GemGenCategoryORM,
     GemORM,
 )
 
@@ -221,21 +219,5 @@ def convert_gem_category(source: GemCategoryORM) -> 'GemCategory':
         gem=[
             ResourceRef.from_model(Gem, id=loaded_id(item, source, 'gems', 'id'))
             for item in source.gems
-        ],
-    )
-
-
-@register(
-    GemGenCategoryORM,
-    ConversionPlan(relations=(Relation('categories', REFERENCE),)),
-)
-def convert_gem_gen_category(source: GemGenCategoryORM) -> 'GemGenCategory':
-    return GemGenCategory(
-        id=source.id,
-        gem_category=[
-            ResourceRef.from_model(
-                GemCategory, id=loaded_id(item, source, 'categories', 'id')
-            )
-            for item in source.categories
         ],
     )

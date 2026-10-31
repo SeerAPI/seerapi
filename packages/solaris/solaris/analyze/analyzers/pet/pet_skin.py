@@ -1,118 +1,107 @@
-from seerapi_models import PetSkinSeries, PetSkinSeriesSubType
-from seerapi_models.common import ResourceRef
-from seerapi_models.pet import Pet, PetSkin, PetSkinCategory
-from solaris.analyze.base import AnalyzeResult
-from solaris.analyze.utils import CategoryMap
+from functools import cached_property
+from typing import TYPE_CHECKING
+
+from sqlmodel import Session
+
+from seerapi_models.pet.pet_skin import (
+    PetSkinCategoryORM,
+    PetSkinORM,
+    PetSkinSeriesORM,
+    PetSkinSeriesSubTypeORM,
+)
 
 from ._general import BasePetAnalyzer
 
+if TYPE_CHECKING:
+    from seer_config_parser.parsers.monsters import MonstersConfig
+    from seer_config_parser.parsers.pet_skin import _SkinItem
+
+SKIN_RESOURCE_ID_OFFSET = 1400000
+SUBTYPE_ID_STRIDE = 1000
+
 
 class PetSkinAnalyzer(BasePetAnalyzer):
-    @classmethod
-    def get_result_res_models(cls):
-        return (PetSkin, PetSkinCategory, PetSkinSeries, PetSkinSeriesSubType)
+    def analyze(self, session: Session) -> None:
+        self._add_series(session)
+        categories: set[int] = set()
+        for skin_id, item in self.pet_skin_data.items():
+            category_id = item.get('type', 0)
+            if category_id not in categories:
+                session.add(PetSkinCategoryORM(id=category_id))
+                categories.add(category_id)
+            skin = self._create_skin(skin_id, item)
+            self._apply_shop_prices(skin)
+            self._apply_skinhouse_prices(skin)
+            session.add(skin)
 
-    def analyze(self):
-        pet_skin_data = self.pet_skin_data
-        pet_skin_reward_data = self.pet_skin_reward_data
-        real_id_data: dict[int, int] = {
-            id_: pet['real_id']
-            for id_, pet in self.pet_origin_data.items()
-            if id_ >= 1400000 and pet['real_id'] != 0
-        }
-        pet_skin_map: dict[int, PetSkin] = {}
-        pet_skin_series_map: CategoryMap[int, PetSkinSeries, ResourceRef[PetSkin]] = (
-            CategoryMap(category_key='skins')
-        )
-        pet_skin_series_sub_type_map: CategoryMap[
-            int, PetSkinSeriesSubType, ResourceRef[PetSkin]
-        ] = CategoryMap(category_key='skins')
-        for series_id, reward_data in pet_skin_reward_data.items():
-            series_model = PetSkinSeries(id=series_id, name=reward_data['name'])
-            if subtypename := reward_data['subtypename']:
-                series_ref = ResourceRef.from_model(series_model)
-                for sub_type_id, sub_type_name in enumerate(
-                    subtypename.split('_'), start=1
-                ):
-                    sub_type_id = series_id * 1000 + sub_type_id
-                    sub_type_model = PetSkinSeriesSubType(
-                        id=sub_type_id,
-                        name=sub_type_name,
-                        series=series_ref,
+    def _add_series(self, session: Session) -> None:
+        for series_id, item in self.pet_skin_reward_data.items():
+            session.add(PetSkinSeriesORM(id=series_id, name=item['name']))
+            if item['subtypename']:
+                for index, name in enumerate(item['subtypename'].split('_'), start=1):
+                    session.add(
+                        PetSkinSeriesSubTypeORM(
+                            id=series_id * SUBTYPE_ID_STRIDE + index,
+                            name=name,
+                            series_id=series_id,
+                        )
                     )
-                    pet_skin_series_sub_type_map[sub_type_id] = sub_type_model
-                    sub_type_ref = ResourceRef.from_model(sub_type_model)
-                    series_model.sub_types.append(sub_type_ref)
 
-            pet_skin_series_map[series_id] = series_model
-        pet_skin_category_map: CategoryMap[
-            int, PetSkinCategory, ResourceRef[PetSkin]
-        ] = CategoryMap(category_key='skins')
+    @cached_property
+    def subtype_ids(self) -> dict[tuple[int, str], int]:
+        # 年份等子类型名称可跨系列重复，查询和生成 ID 都必须包含系列身份。
+        return {
+            (series_id, name): series_id * SUBTYPE_ID_STRIDE + index
+            for series_id, item in self.pet_skin_reward_data.items()
+            if item['subtypename']
+            for index, name in enumerate(item['subtypename'].split('_'), start=1)
+        }
 
-        for skin_id, pet_skin in pet_skin_data.items():
-            pet_id = pet_skin['mon_id']
-            category_id = pet_skin.get('type', 0)
-            series_id = pet_skin['skin_kind'][0]['skin_type']
-            sub_type_name = str(pet_skin['skin_kind'][0]['year'])
-            resource_id = 1400000 + skin_id
-            if resource_id in real_id_data:
-                resource_id = real_id_data[resource_id]
+    @cached_property
+    def resource_ids(self) -> dict[int, int]:
+        # 皮肤美术资源也存于 monsters；精灵专用的 pet_origin_data 已过滤这些记录。
+        monsters_config: 'MonstersConfig' = self._get_data('unity', 'monsters.json')
+        return {
+            item['id']: item['real_id']
+            for item in monsters_config['monsters']['monster']
+            if item['id'] >= SKIN_RESOURCE_ID_OFFSET and item['real_id']
+        }
 
-            shop_price = (
-                self.skin_shop_data.get(skin_id, {}).get('diamond_price') or None
-            )
-            gacha_price = self.skin_store_gacha_data.get(skin_id, {}).get(
-                'diamondprice'
-            )
-            prices = [p for p in (shop_price, gacha_price) if p is not None]
-            diamond_price = min(prices, default=None)
-
-            pet_skin_model = PetSkin(
-                id=skin_id,
-                name=pet_skin['name'],
-                resource_id=resource_id,
-                enemy_resource_id=self.pet_left_and_right_data.get(resource_id),
-                pet=ResourceRef.from_model(Pet, id=pet_id),
-                category=ResourceRef.from_model(PetSkinCategory, id=category_id),
-                series=ResourceRef.from_model(PetSkinSeries, id=series_id)
-                if series_id
-                else None,
-                card_price=self.skin_shop_data.get(skin_id, {}).get('card_price')
-                or None,
-                diamond_price=diamond_price,
-            )
-            store_pool_data = self.skin_store_pool_data.get(skin_id)
-            if store_pool_data:
-                pet_skin_model.skinhouse_price = store_pool_data['dis_num']
-                if store_pool_data['cos_num'] < store_pool_data['dis_num']:
-                    pet_skin_model.discounted_skinhouse_price = store_pool_data[
-                        'cos_num'
-                    ]
-                pet_skin_model.ticket_num = store_pool_data['ticket_num']
-
-            pet_skin_map[skin_id] = pet_skin_model
-
-            skin_ref = ResourceRef.from_model(pet_skin_model)
-
-            if series_id > 0:
-                pet_skin_series_map.add_element(series_id, skin_ref)
-                if sub_type_name != 0:
-                    for value in pet_skin_series_sub_type_map.values():
-                        if value.name == sub_type_name:
-                            pet_skin_model.sub_type = ResourceRef.from_model(
-                                PetSkinSeriesSubType, id=value.id
-                            )
-                            pet_skin_series_sub_type_map.add_element(value.id, skin_ref)
-                            break
-
-            if category_id not in pet_skin_category_map:
-                pet_skin_category_map[category_id] = PetSkinCategory(id=category_id)
-
-        return (
-            AnalyzeResult(model=PetSkin, data=pet_skin_map),
-            AnalyzeResult(model=PetSkinCategory, data=pet_skin_category_map),
-            AnalyzeResult(model=PetSkinSeries, data=pet_skin_series_map),
-            AnalyzeResult(
-                model=PetSkinSeriesSubType, data=pet_skin_series_sub_type_map
-            ),
+    def _create_skin(self, skin_id: int, item: '_SkinItem') -> PetSkinORM:
+        series_id = item['skin_kind'][0]['skin_type'] or None
+        subtype_name = str(item['skin_kind'][0]['year'])
+        default_resource_id = SKIN_RESOURCE_ID_OFFSET + skin_id
+        resource_id = self.resource_ids.get(default_resource_id, default_resource_id)
+        return PetSkinORM(
+            id=skin_id,
+            name=item['name'],
+            pet_id=item['mon_id'],
+            category_id=item.get('type', 0),
+            resource_id=resource_id,
+            enemy_resource_id=self.pet_left_and_right_data.get(resource_id),
+            series_id=series_id,
+            sub_type_id=self.subtype_ids.get((series_id, subtype_name))
+            if series_id is not None
+            else None,
         )
+
+    def _apply_shop_prices(self, skin: PetSkinORM) -> None:
+        shop = self.skin_shop_data.get(skin.id, {})
+        gacha = self.skin_store_gacha_data.get(skin.id, {})
+        # 同时存在商城和抽取渠道时采用较低价格；商城的 0 表示未配置售价。
+        prices = [
+            price
+            for price in (shop.get('diamond_price') or None, gacha.get('diamondprice'))
+            if price is not None
+        ]
+        skin.card_price = shop.get('card_price') or None
+        skin.diamond_price = min(prices, default=None)
+
+    def _apply_skinhouse_prices(self, skin: PetSkinORM) -> None:
+        pool = self.skin_store_pool_data.get(skin.id)
+        if pool is None:
+            return
+        skin.skinhouse_price = pool['dis_num']
+        if pool['cos_num'] < pool['dis_num']:
+            skin.discounted_skinhouse_price = pool['cos_num']
+        skin.ticket_num = pool['ticket_num']

@@ -1,7 +1,7 @@
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 
 class ResistanceCategory(BaseResModel):
@@ -23,7 +23,10 @@ class AbnormalEffectCategoryLink(SQLModel, table=True):
         default=None, foreign_key='abnormal_effect.id', primary_key=True
     )
     type_id: int | None = Field(
-        default=None, foreign_key='abnormal_effect_type.id', primary_key=True
+        default=None,
+        foreign_key='abnormal_effect_type.id',
+        primary_key=True,
+        index=True,
     )
 
 
@@ -36,9 +39,10 @@ class AbnormalEffectBase(BaseResModel):
         return 'abnormal_effect'
 
 
+@api_resource(summary='异常状态')
 class AbnormalEffect(AbnormalEffectBase):
     resistance: ResistanceCategory = Field(description='抗性类型')
-    type: list[ResourceRef['AbnormalEffectCategory']] = Field(
+    type: list['AbnormalEffectCategory'] = Field(
         default_factory=list,
         description='状态类型，可能同时属于多个类型，例如瘫痪同时属于控制类和限制类异常',
     )
@@ -59,7 +63,7 @@ class AbnormalEffectORM(AbnormalEffectBase, table=True):
     )
 
 
-class AbnormalEffectCategoryBase(BaseResModel):
+class AbnormalEffectCategory(BaseResModel):
     name: str = Field(description='状态类型名称')
 
     @classmethod
@@ -67,13 +71,7 @@ class AbnormalEffectCategoryBase(BaseResModel):
         return 'abnormal_effect_type'
 
 
-class AbnormalEffectCategory(AbnormalEffectCategoryBase):
-    effect: list[ResourceRef['AbnormalEffect']] = Field(
-        default_factory=list, description='异常状态列表'
-    )
-
-
-class AbnormalEffectCategoryORM(AbnormalEffectCategoryBase, table=True):
+class AbnormalEffectCategoryORM(AbnormalEffectCategory, table=True):
     effect: list['AbnormalEffectORM'] = Relationship(
         back_populates='type', link_model=AbnormalEffectCategoryLink
     )

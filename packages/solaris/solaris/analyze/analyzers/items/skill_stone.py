@@ -1,11 +1,14 @@
 from functools import cached_property
 from typing import TYPE_CHECKING, cast
 
-from seerapi_models.common import ResourceRef
-from seerapi_models.element_type import TypeCombination
-from seerapi_models.items import Item, SkillStone, SkillStoneCategory, SkillStoneEffect
-from solaris.analyze.base import AnalyzeResult, DataImportConfig
-from solaris.analyze.utils import CategoryMap
+from sqlmodel import Session
+
+from seerapi_models.items.skill_stone import (
+    SkillStoneCategoryORM,
+    SkillStoneEffectORM,
+    SkillStoneORM,
+)
+from solaris.analyze.base import DataImportConfig
 from solaris.utils import split_string_arg
 
 from ..skill import BaseSkillEffectAnalyzer
@@ -21,7 +24,7 @@ if TYPE_CHECKING:
         power: int
         max_pp: int
         accuracy: int
-        effect: list['SkillStoneEffect']
+        effect: list['SkillStoneEffectORM']
 
 
 class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
@@ -36,10 +39,6 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
             + BaseSkillEffectAnalyzer.get_data_import_config()
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (SkillStone, SkillStoneCategory)
-
     @cached_property
     def skill_stone_data(self) -> dict[int, 'SkillStoneDict']:
         unity_data = cast(list['Item11'], self.get_category_items(11)['root']['items'])
@@ -52,7 +51,8 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
             id_ = stone['id'] - 1100000
             flash_stone = flash_data_map[id_]
             move_effects = [
-                SkillStoneEffect(
+                SkillStoneEffectORM(
+                    skill_stone_id=id_,
                     inner_id=effect['ID'],
                     prob=effect['EffectProb'] / 100,
                     effect=self.create_skill_effect(
@@ -71,45 +71,27 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
             }
         return result
 
-    def analyze(self) -> tuple[AnalyzeResult, ...]:
-        skill_stone_data = self.skill_stone_data
-
-        category_type_set = set()
-        skill_stone_map: dict[int, SkillStone] = {}
-        skill_stone_category_map: CategoryMap[
-            int,
-            SkillStoneCategory,
-            SkillStone,
-        ] = CategoryMap('skill_stone')
-        for id_, skill_stone in skill_stone_data.items():
-            item_ref = ResourceRef.from_model(Item, id=id_ + 1100000)
-            # 获取不带等级的技能石名称
-            category_name = skill_stone['name'].split('级')[1]
-            type_id = skill_stone['type']
-            if type_id not in category_type_set:
-                category_type_set.add(type_id)
-                skill_stone_category_map[type_id] = SkillStoneCategory(
+    def analyze(self, session: Session) -> None:
+        categories: dict[int, SkillStoneCategoryORM] = {}
+        for stone_id, item in self.skill_stone_data.items():
+            type_id = item['type']
+            if type_id not in categories:
+                categories[type_id] = SkillStoneCategoryORM(
                     id=type_id,
-                    name=category_name,
-                    type=ResourceRef.from_model(TypeCombination, id=type_id),
+                    name=item['name'].split('级')[1],
+                    type_id=type_id,
                 )
-
-            category = skill_stone_category_map[type_id]
-            skill_stone_obj = SkillStone(
-                id=id_,
-                name=skill_stone['name'],
-                rank=skill_stone['rank'],
-                power=skill_stone['power'],
-                max_pp=skill_stone['max_pp'],
-                accuracy=skill_stone['accuracy'],
-                item=item_ref,
-                category=ResourceRef.from_model(category),
-                effect=skill_stone['effect'],
+            session.add(
+                SkillStoneORM(
+                    id=stone_id,
+                    name=item['name'],
+                    rank=item['rank'],
+                    power=item['power'],
+                    max_pp=item['max_pp'],
+                    accuracy=item['accuracy'],
+                    item_id=stone_id + 1100000,
+                    category_id=type_id,
+                    category=categories[type_id],
+                    effect=item['effect'],
+                )
             )
-            category.skill_stone.append(ResourceRef.from_model(skill_stone_obj))
-            skill_stone_map[id_] = skill_stone_obj
-
-        return (
-            AnalyzeResult(model=SkillStone, data=skill_stone_map),
-            AnalyzeResult(model=SkillStoneCategory, data=skill_stone_category_map),
-        )

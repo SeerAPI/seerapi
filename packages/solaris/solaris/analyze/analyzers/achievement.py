@@ -1,221 +1,163 @@
+import re
 from typing import TYPE_CHECKING
 
+from sqlmodel import Session
+
 from seerapi_models.achievement import (
-    Achievement,
-    AchievementBranch,
-    AchievementCategory,
-    AchievementType,
-    Title,
+    AchievementBranchORM,
+    AchievementORM,
+    AchievementTypeORM,
+    TitleAttrBonusORM,
+    TitlePartORM,
 )
-from seerapi_models.achievement import (
-    AchievementCategoryNameEnum as CatNameEnum,
-)
-from seerapi_models.common import ResourceRef, SixAttributes
+from seerapi_models.common import SixAttributes
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
-from solaris.analyze.typing_ import AnalyzeResult, CsvTable
-from solaris.analyze.utils import CategoryMap, create_category_map
 
 if TYPE_CHECKING:
-    from seer_config_parser.parsers.achievements import AchievementsConfig
+    from seer_config_parser.parsers.achievements import (
+        AchievementBranchItem,
+        AchievementRuleItem,
+        AchievementsConfig,
+        AchievementTypeItem,
+    )
+
+ATTRIBUTE_FIELDS = {
+    '攻击': 'atk',
+    '防御': 'def',
+    '特攻': 'sp_atk',
+    '特防': 'sp_def',
+    '速度': 'spd',
+    '体力': 'hp',
+}
+# 客户端复用了称号 79；为战斗圣光斗士保留独立身份，避免覆盖另一称号。
+TITLE_ID_OVERRIDES = {(79, '战斗圣光斗士'): 10079}
 
 
-def _from_desc_analyze_attr_bonus(desc: str) -> SixAttributes | None:
-    """从描述中分析能力加成属性"""
-    if not desc:
+def parse_title_attributes(description: str) -> SixAttributes | None:
+    if not description:
         return None
+    if match := re.search(r'全属性[+＋](\d+)', description):
+        values = dict.fromkeys(ATTRIBUTE_FIELDS.values(), int(match.group(1)))
+        return SixAttributes(**values, percent=False)
 
-    import re
-
-    attr_mapping = {
-        '攻击': 'atk',
-        '防御': 'def',
-        '特攻': 'sp_atk',
-        '特防': 'sp_def',
-        '速度': 'spd',
-        '体力': 'hp',
-    }
-
-    # 初始化属性字典
-    attributes: dict[str, int] = dict.fromkeys(attr_mapping.values(), 0)
+    values = dict.fromkeys(ATTRIBUTE_FIELDS.values(), 0)
     percent = False
-
-    match = re.search(r'全属性[+＋](\d+)', desc)
-    if match:
-        kwargs: dict[str, int] = dict.fromkeys(
-            attr_mapping.values(), int(match.group(1))
-        )
-        return SixAttributes(**kwargs, percent=False)
-
-    # 批量匹配所有属性
-    for chinese_name, english_name in attr_mapping.items():
-        match = re.search(rf'{chinese_name}[+＋](\d+)', desc)
-        if match:
-            value = int(match.group(1))
-            # 检查是否有百分比符号
-            percent_match = re.search(rf'{chinese_name}[+＋]\d+%', desc)
-            if percent_match:
-                # 如果有百分比符号，设置百分比标签
-                percent = True
-
-            attributes[english_name] = value
-
-    # 如果没有匹配到任何属性，返回None
-    if not any(attributes.values()):
+    for label, field in ATTRIBUTE_FIELDS.items():
+        if match := re.search(rf'{label}[+＋](\d+)', description):
+            values[field] = int(match.group(1))
+            percent = percent or bool(re.search(rf'{label}[+＋]\d+%', description))
+    if not any(values.values()):
         return None
-
-    attr_bonus = SixAttributes(**attributes, percent=percent)
-    return attr_bonus
+    return SixAttributes(**values, percent=percent)
 
 
-def _achievement_classifier(achievement: Achievement) -> set[CatNameEnum]:
-    """根据成就分类器"""
-    category_names = set[CatNameEnum]()
-    if achievement.is_hide:
-        category_names.add(CatNameEnum.hide_achievement)
-    if achievement.is_ability_bonus:
-        category_names.add(CatNameEnum.ability_achievement)
-
-    return category_names
-
-
-def _achievement_id_generator(type_id: int, branch_id: int, achievement_id: int) -> int:
-    return (type_id + 1) * 1000000 + branch_id * 1000 + achievement_id
-
-
-CATEGORY_NAME_MAP: CsvTable[dict] = {
-    id_: {'id': id_, 'name': enum.value} for id_, enum in enumerate(CatNameEnum)
-}
-
-
-CATEGORY_ID_MAP: dict[CatNameEnum, int] = {
-    enum.value: id_ for id_, enum in enumerate(CatNameEnum)
-}
+def build_achievement_id(type_id: int, branch_id: int, rule_id: int) -> int:
+    """客户端的规则 ID 仅在分支内唯一，组合分类、分支和规则得到资源 ID。"""
+    return (type_id + 1) * 1000000 + branch_id * 1000 + rule_id
 
 
 class AchievementAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return DataImportConfig(
-            unity_paths=('achievements.json',),
+        return DataImportConfig(unity_paths=('achievements.json',))
+
+    def analyze(self, session: Session) -> None:
+        achievements_config: 'AchievementsConfig' = self._get_data(
+            'unity', 'achievements.json'
+        )
+        categories: list['AchievementTypeItem'] = achievements_config[
+            'achievement_rules'
+        ]['type']
+        # 同一分支可能出现在多个分类中（例如 112），仅保留最后出现的定义。
+        # 必须在累计积分前去重，避免旧分类继续计入已迁移的分支积分。
+        branches = {
+            branch['id']: branch
+            for category in categories
+            for group in category['branches']
+            for branch in group['branch']
+        }
+        for category in categories:
+            self._add_category(session, category, branches)
+
+    def _add_category(
+        self,
+        session: Session,
+        category: 'AchievementTypeItem',
+        branches: dict[int, 'AchievementBranchItem'],
+    ) -> None:
+        category_record = AchievementTypeORM(
+            id=category['id'], name=category['desc'], point_total=0
+        )
+        for group in category['branches']:
+            for branch in group['branch']:
+                if branches[branch['id']] is branch:
+                    self._add_branch(session, branch, category_record)
+        session.add(category_record)
+
+    def _add_branch(
+        self,
+        session: Session,
+        branch: 'AchievementBranchItem',
+        category: AchievementTypeORM,
+    ) -> None:
+        branch_record = AchievementBranchORM(
+            id=branch['id'],
+            type_id=category.id,
+            name=branch['desc'],
+            point_total=0,
+            is_series=branch['is_show_pro'] == 1,
+            type=category,
+        )
+        previous = None
+        for rule in branch['rule']:
+            achievement = self._create_achievement(rule, branch_record)
+            # 系列成就按配置顺序连接；独立成就即使同属分支也不形成升级链。
+            if branch_record.is_series and previous is not None:
+                previous.next_level_achievement_id = achievement.id
+            previous = achievement
+            achievement.title_part = self._create_title(rule, achievement)
+            branch_record.point_total += achievement.point
+            session.add(achievement)
+        category.point_total += branch_record.point_total
+        session.add(branch_record)
+
+    @staticmethod
+    def _create_achievement(
+        rule: 'AchievementRuleItem', branch: AchievementBranchORM
+    ) -> AchievementORM:
+        name = rule['ach_name']
+        if not name and rule['hide'] != 1:
+            name = branch.name
+        return AchievementORM(
+            id=build_achievement_id(branch.type_id, branch.id, rule['id']),
+            name=name,
+            point=rule['achievement_point'],
+            desc=rule['desc'],
+            is_hide=rule['hide'] == 1,
+            is_ability_bonus=rule['ability_title'] == 1,
+            ability_desc=rule['abtext'] or None,
+            type_id=branch.type_id,
+            branch_id=branch.id,
+            type=branch.type,
+            branch=branch,
         )
 
-    @classmethod
-    def get_result_res_models(cls):
-        return (
-            Achievement,
-            AchievementBranch,
-            AchievementType,
-            AchievementCategory,
-            Title,
-        )
-
-    def analyze(self):
-        data: 'AchievementsConfig' = self._get_data('unity', 'achievements.json')
-        achievement_map: dict[int, Achievement] = {}
-        title_map: dict[int, Title] = {}
-        achievement_branch_map: dict[int, AchievementBranch] = {}
-        achievement_type_map: dict[int, AchievementType] = {}
-        category_map: CategoryMap[int, AchievementCategory, ResourceRef] = (
-            create_category_map(
-                CATEGORY_NAME_MAP,
-                model_cls=AchievementCategory,
-                array_key='achievement',
-            )
-        )
-        for type_ in data['achievement_rules']['type']:
-            type_id = type_['id']
-            type_model = AchievementType(
-                id=type_id,
-                name=type_['desc'],
-                point_total=0,
-            )
-            for branch_ in type_['branches']:
-                for rule_ in branch_['branch']:
-                    branch_point_total = 0
-                    branch_id = rule_['id']
-                    branch_model = AchievementBranch(
-                        id=branch_id,
-                        name=rule_['desc'],
-                        point_total=0,
-                        is_series=rule_['is_show_pro'] == 1,
-                        type=ResourceRef.from_model(AchievementType, id=type_id),
-                    )
-                    for achievement in rule_['rule']:
-                        achievement_id = _achievement_id_generator(
-                            type_id, branch_id, achievement['id']
-                        )
-                        original_title = achievement['title']
-                        title = original_title.replace('|', '')
-                        name = achievement['ach_name']
-                        if not name and achievement['hide'] != 1:
-                            name = rule_['desc']
-
-                        achievement_model = Achievement(
-                            id=achievement_id,
-                            title_id=achievement['spe_name_bonus'] or None,
-                            name=name,
-                            point=achievement['achievement_point'],
-                            desc=achievement['desc'],
-                            original_title=original_title or None,
-                            title=title or None,
-                            is_ability_bonus=achievement['ability_title'] == 1,
-                            ability_desc=achievement['abtext'] or None,
-                            is_hide=achievement['hide'] == 1,
-                            type=ResourceRef.from_model(AchievementType, id=type_id),
-                            branch=ResourceRef.from_model(
-                                AchievementBranch, id=branch_id
-                            ),
-                            attr_bonus=_from_desc_analyze_attr_bonus(
-                                achievement['abtext']
-                            ),
-                        )
-
-                        # 有两个title_id为79的称号，为其中一个分配新序号解决这个问题
-                        if (
-                            achievement_model.title_id == 79
-                            and achievement_model.name == '战斗圣光斗士'
-                        ):
-                            achievement_model.title_id = 10079
-
-                        title_model = achievement_model.to_title()
-                        if title_model is not None:
-                            title_map[title_model.id] = title_model
-                        ref = ResourceRef.from_model(achievement_model)
-                        category_names = _achievement_classifier(achievement_model)
-                        for category_name in category_names:
-                            category_map.add_element(
-                                CATEGORY_ID_MAP[category_name], ref
-                            )
-
-                        achievement_map[achievement_id] = achievement_model
-                        branch_point_total += achievement_model.point
-                        branch_model.achievement.append(ref)
-
-                    branch_model.point_total = branch_point_total
-                    type_model.point_total += branch_model.point_total
-                    type_model.branch.append(ResourceRef.from_model(branch_model))
-                    achievement_branch_map[branch_id] = branch_model
-
-            achievement_type_map[type_id] = type_model
-
-        # 添加下一级成就和上一级成就
-        for achievement in achievement_branch_map.values():
-            if not achievement.is_series:
-                continue
-            for prev_ref, next_ref in zip(
-                achievement.achievement, achievement.achievement[1:]
-            ):
-                prev_model = achievement_map[prev_ref.id]
-                next_model = achievement_map[next_ref.id]
-                prev_model.next_level_achievement = next_ref
-                next_model.prev_level_achievement = prev_ref
-
-        for category in category_map.values():
-            category.name = category.name.value
-        return (
-            AnalyzeResult(Achievement, achievement_map),
-            AnalyzeResult(AchievementBranch, achievement_branch_map),
-            AnalyzeResult(AchievementType, achievement_type_map),
-            AnalyzeResult(AchievementCategory, category_map, output_mode='json'),
-            AnalyzeResult(Title, title_map, output_mode='json'),
+    @staticmethod
+    def _create_title(
+        rule: 'AchievementRuleItem', achievement: AchievementORM
+    ) -> TitlePartORM | None:
+        title_id = rule['spe_name_bonus']
+        if not title_id:
+            return None
+        title_id = TITLE_ID_OVERRIDES.get((title_id, achievement.name), title_id)
+        attributes = parse_title_attributes(rule['abtext'])
+        return TitlePartORM(
+            id=title_id,
+            achievement_id=achievement.id,
+            name=rule['title'].replace('|', ''),
+            original_name=rule['title'],
+            ability_desc=rule['abtext'] or None,
+            attr_bonus=TitleAttrBonusORM(**attributes.model_dump(exclude={'total'}))
+            if attributes
+            else None,
         )

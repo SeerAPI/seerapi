@@ -25,6 +25,7 @@ def convert_avatar_head(source: AvatarHeadORM) -> 'AvatarHead':
         name=source.name,
         desc=source.desc,
         icon_id=source.icon_id,
+        icon_path=source.icon_path,
     )
 
 

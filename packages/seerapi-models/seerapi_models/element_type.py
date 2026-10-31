@@ -5,6 +5,7 @@ from sqlmodel import Boolean, Column, Computed, Field, Float, Relationship, SQLM
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
+from seerapi_models.core.api import api_resource
 
 if TYPE_CHECKING:
     from .items.skill_stone import SkillStoneCategoryORM
@@ -53,6 +54,7 @@ class ElementTypeBase(BaseResModel):
         return 'element_type'
 
 
+@api_resource(summary='属性')
 class ElementType(ElementTypeBase):
     relations: list[ElementTypeRelation] = Field(
         default_factory=list, description='属性克制关系'
@@ -100,6 +102,7 @@ class TypeCombinationBase(BaseResModel):
         return 'element_type_combination'
 
 
+@api_resource(summary='属性组合')
 class TypeCombination(TypeCombinationBase):
     primary: ResourceRef[ElementType] = Field(description='第一属性')
     secondary: ResourceRef[ElementType] | None = Field(
