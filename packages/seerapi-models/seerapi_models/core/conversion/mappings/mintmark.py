@@ -114,6 +114,8 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
     if source.type_id == 0:
         part = required(source.ability_part, source, 'ability_part')
         return Mintmark(
+            icon_path=source.icon_path,
+            swf_icon_path=source.swf_icon_path,
             id=source.id,
             name=source.name,
             desc=source.desc,
@@ -126,6 +128,8 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
         )
     if source.type_id == 1:
         return Mintmark(
+            icon_path=source.icon_path,
+            swf_icon_path=source.swf_icon_path,
             id=source.id,
             name=source.name,
             desc=source.desc,
@@ -143,6 +147,8 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
     if source.type_id == 3:
         universal = required(source.universal_part, source, 'universal_part')
         return Mintmark(
+            icon_path=source.icon_path,
+            swf_icon_path=source.swf_icon_path,
             id=source.id,
             name=source.name,
             desc=source.desc,
@@ -172,7 +178,7 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
 
 
 MINTMARK_COMMON_PLAN = ConversionPlan(
-    fields=('id', 'name', 'desc', 'rarity', 'type_id'),
+    fields=('id', 'name', 'desc', 'rarity', 'type_id', 'icon_path', 'swf_icon_path'),
     relations=(Relation('type'), Relation('pet', REFERENCE)),
 )
 
@@ -198,6 +204,8 @@ def mintmark_parent(
 def convert_ability_mintmark(source: AbilityPartORM) -> AbilityMintmark:
     parent = mintmark_parent(source, 0)
     return AbilityMintmark(
+        icon_path=parent.icon_path,
+        swf_icon_path=parent.swf_icon_path,
         id=parent.id,
         name=parent.name,
         desc=parent.desc,
@@ -230,6 +238,8 @@ def convert_ability_mintmark(source: AbilityPartORM) -> AbilityMintmark:
 def convert_skill_mintmark(source: SkillPartORM) -> SkillMintmark:
     parent = mintmark_parent(source, 1)
     return SkillMintmark(
+        icon_path=parent.icon_path,
+        swf_icon_path=parent.swf_icon_path,
         id=parent.id,
         name=parent.name,
         desc=parent.desc,
@@ -257,6 +267,8 @@ def convert_skill_mintmark(source: SkillPartORM) -> SkillMintmark:
 def convert_universal_mintmark(source: UniversalPartORM) -> UniversalMintmark:
     parent = mintmark_parent(source, 3)
     return UniversalMintmark(
+        icon_path=parent.icon_path,
+        swf_icon_path=parent.swf_icon_path,
         id=parent.id,
         name=parent.name,
         desc=parent.desc,

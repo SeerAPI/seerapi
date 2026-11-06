@@ -24,6 +24,10 @@ ACHIEVEMENT_PLAN = ConversionPlan(
     fields=(
         'id',
         'name',
+        'proicon',
+        'icon_path',
+        'point_icon_path',
+        'swf_icon_path',
         'point',
         'desc',
         'is_hide',
@@ -38,7 +42,7 @@ ACHIEVEMENT_PLAN = ConversionPlan(
         Relation(
             'title_part',
             ConversionPlan(
-                fields=('id', 'achievement_id', 'name', 'original_name'),
+                fields=('id', 'achievement_id', 'name', 'original_name', 'icon_path'),
                 relations=(Relation('attr_bonus'),),
             ),
         ),
@@ -50,8 +54,12 @@ ACHIEVEMENT_PLAN = ConversionPlan(
 def convert_achievement(source: AchievementORM) -> Achievement:
     title = source.title_part
     return Achievement(
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
+        point_icon_path=source.point_icon_path,
         id=source.id,
         name=source.name,
+        proicon=source.proicon,
         point=source.point,
         desc=source.desc,
         is_hide=source.is_hide,
@@ -108,11 +116,17 @@ def convert_achievement(source: AchievementORM) -> Achievement:
 def convert_title(source: TitlePartORM) -> Title:
     achievement = required(source.achievement, source, 'achievement')
     return Title(
+        icon_path=source.icon_path,
+        swf_icon_path=achievement.swf_icon_path,
+        swf_equipped_path=source.swf_equipped_path,
+        achievement_icon_path=achievement.icon_path,
+        point_icon_path=achievement.point_icon_path,
         id=source.id,
         name=source.name,
         original_name=source.original_name,
         achievement_id=achievement.id,
         achievement_name=achievement.name,
+        proicon=achievement.proicon,
         point=achievement.point,
         desc=achievement.desc,
         is_hide=achievement.is_hide,

@@ -57,6 +57,8 @@ class AutocardCardAnalyzer(BaseAutocardAnalyzer):
                     description=item['desc'],
                     health=item['health'],
                     skill_desc=item['skill_txt'],
+                    pic_id=item['pic_id'],
+                    skill_id=item['skill_id'],
                     is_passive_skill=passive,
                     skill_cost=None if passive else item['skill_cost_num'],
                     skill_game_limit=None if passive else item['skill_game_limit'],

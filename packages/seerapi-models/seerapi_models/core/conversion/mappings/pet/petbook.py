@@ -6,7 +6,6 @@ from seerapi_models.pet.petbook import (
     PetArchiveStoryBook,
     PetArchiveStoryBookORM,
     PetArchiveStoryEntry,
-    PetArchiveStoryEntryBase,
     PetArchiveStoryEntryORM,
     PetEncyclopediaEntry,
     PetEncyclopediaEntryORM,
@@ -65,7 +64,7 @@ def convert_pet_archive_story_book(
         name=source.name,
         entries=[
             ResourceRef.from_model(
-                PetArchiveStoryEntryBase, id=loaded_id(item, source, 'entries', 'id')
+                PetArchiveStoryEntry, id=loaded_id(item, source, 'entries', 'id')
             )
             for item in source.entries
         ],

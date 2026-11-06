@@ -89,7 +89,7 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
                     power=item['power'],
                     max_pp=item['max_pp'],
                     accuracy=item['accuracy'],
-                    item_id=stone_id + 1100000,
+                    item_id=item['id'],
                     category_id=type_id,
                     category=categories[type_id],
                     effect=item['effect'],

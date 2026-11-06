@@ -22,7 +22,7 @@ from sqlalchemy.orm import column_property, declared_attr
 from sqlmodel import JSON, Column, Computed, Field, Numeric, Relationship
 from sqlmodel._compat import SQLModelConfig
 
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 from seerapi_models.core.utils import move_to_last
 
 from .build_model import BaseGeneralModel, BaseResModel
@@ -42,8 +42,8 @@ if TYPE_CHECKING:
 BASE_DATA_URL = 'you_should_set_this_url.example.com'
 
 
-TResModel = TypeVar('TResModel', bound=BaseResModel)
-_TResModelArg = TypeVar('_TResModelArg', bound=BaseResModel)
+TResModel = TypeVar('TResModel', bound=BaseAPIResource)
+_TResModelArg = TypeVar('_TResModelArg', bound=BaseAPIResource)
 
 
 class ResourceRef(BaseGeneralModel, Generic[TResModel]):
@@ -106,6 +106,11 @@ class ResourceRef(BaseGeneralModel, Generic[TResModel]):
         *,
         id: int | None = None,
     ) -> 'ResourceRef[_TResModelArg]':
+        model_type = model if inspect.isclass(model) else type(model)
+        if not issubclass(model_type, BaseAPIResource) or inspect.isabstract(
+            model_type
+        ):
+            raise TypeError('ResourceRef 只能引用具体的 API 资源')
         if not inspect.isclass(model):
             id = model.id
         if id is None:
@@ -115,8 +120,7 @@ class ResourceRef(BaseGeneralModel, Generic[TResModel]):
         return cast(ResourceRef[_TResModelArg], obj)
 
 
-@api_resource(summary='EID 资源')
-class EidEffect(BaseResModel, BaseGeneralModel):
+class EidEffectBase(BaseResModel, BaseGeneralModel):
     args_num: int = Field(
         description='效果需要的参数数量，该值是从使用该效果的资源中推测得出的'
     )
@@ -130,7 +134,11 @@ class EidEffect(BaseResModel, BaseGeneralModel):
         return 'eid_effect'
 
 
-class EidEffectORM(EidEffect, table=True):
+class EidEffect(EidEffectBase, BaseAPIResource, summary='EID 资源'):
+    pass
+
+
+class EidEffectORM(EidEffectBase, table=True):
     in_use: list['EidEffectInUseORM'] = Relationship(back_populates='effect')
 
 

@@ -2,6 +2,7 @@ from typing import ClassVar, Optional
 
 from sqlmodel import Field, Relationship
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
@@ -10,12 +11,22 @@ from seerapi_models.common import (
     SixAttributes,
     SixAttributesORMBase,
 )
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 from ._common import Item, ItemORM
 
 
 class EnergyBeadBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.ITEM_ICON.template(category_id=3),
+        description='能量珠图标相对路径',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/item/petItem/icon/{id}.swf',
+        platform='flash',
+        description='能量珠图标SWF路径',
+    )
     id: int = Field(primary_key=True, foreign_key='item.id', description='能量珠ID')
     name: str = Field(description='能量珠名称')
     desc: str = Field(description='能量珠描述')
@@ -27,8 +38,7 @@ class EnergyBeadBase(BaseResModel):
         return 'energy_bead'
 
 
-@api_resource(summary='能量珠')
-class EnergyBead(EnergyBeadBase):
+class EnergyBead(EnergyBeadBase, BaseAPIResource, summary='能量珠'):
     item: ResourceRef['Item'] = Field(description='能量珠物品资源引用')
     effect: EidEffectInUse = Field(description='能量珠效果')
     ability_buff: SixAttributes | None = Field(

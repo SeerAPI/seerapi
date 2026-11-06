@@ -24,6 +24,8 @@ from ...state import (
 )
 def convert_energy_bead(source: EnergyBeadORM) -> 'EnergyBead':
     return EnergyBead(
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,

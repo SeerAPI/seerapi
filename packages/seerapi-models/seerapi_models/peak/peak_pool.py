@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -23,8 +23,7 @@ class BasePeakPool(BaseResModel):
         return 'peak_pool'
 
 
-@api_resource(summary='巅峰竞技/狂野模式限制池')
-class PeakPool(BasePeakPool):
+class PeakPool(BasePeakPool, BaseAPIResource, summary='巅峰竞技/狂野模式限制池'):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='该池内的精灵'
     )
@@ -46,8 +45,7 @@ class BasePeakExpertPool(BaseResModel):
         return 'peak_expert_pool'
 
 
-@api_resource(summary='巅峰专家模式限制池')
-class PeakExpertPool(BasePeakExpertPool):
+class PeakExpertPool(BasePeakExpertPool, BaseAPIResource, summary='巅峰专家模式限制池'):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='该池内的精灵'
     )
@@ -68,8 +66,7 @@ class BasePeakPoolVote(BaseResModel):
         return 'peak_pool_vote'
 
 
-@api_resource(summary='巅峰竞技模式票选池')
-class PeakPoolVote(BasePeakPoolVote):
+class PeakPoolVote(BasePeakPoolVote, BaseAPIResource, summary='巅峰竞技模式票选池'):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='参与投票的精灵'
     )

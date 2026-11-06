@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 
 class NatureAttrORM(SixAttributesORMBase, table=True):
@@ -29,8 +29,7 @@ class BaseNature(BaseResModel):
         return 'nature'
 
 
-@api_resource(summary='精灵性格修正')
-class Nature(BaseNature):
+class Nature(BaseNature, BaseAPIResource, summary='精灵性格修正'):
     """精灵性格修正模型"""
 
     attributes: SixAttributes = Field(description='性格修正属性')

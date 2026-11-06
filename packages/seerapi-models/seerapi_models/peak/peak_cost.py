@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -22,8 +22,7 @@ class BasePeakCostPool(BaseResModel):
         return 'peak_cost_pool'
 
 
-@api_resource(summary='巅峰大师模式精灵池')
-class PeakCostPool(BasePeakCostPool):
+class PeakCostPool(BasePeakCostPool, BaseAPIResource, summary='巅峰大师模式精灵池'):
     pet: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='该池内的精灵'
     )

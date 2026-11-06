@@ -2,9 +2,11 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from .pet import Pet, PetORM
@@ -93,6 +95,15 @@ class SkillMintmarkEffect(SQLModel):
 
 
 class MintmarkBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.MINTMARK_ICON.template(),
+        description='刻印图标相对路径',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/countermark/icon/{id}.swf',
+        platform='flash',
+        description='刻印图标SWF路径',
+    )
     name: str = Field(description='名称')
     desc: str = Field(description='刻印描述')
     rarity: int = Field(description='刻印的稀有度')
@@ -105,8 +116,9 @@ class MintmarkResRefs(SQLModel):
     )
 
 
-@api_resource(summary='能力刻印')
-class AbilityMintmark(MintmarkBase, MintmarkResRefs):
+class AbilityMintmark(
+    MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='能力刻印'
+):
     max_attr_value: SixAttributes = Field(description='刻印属性值')
 
     @classmethod
@@ -114,8 +126,7 @@ class AbilityMintmark(MintmarkBase, MintmarkResRefs):
         return 'ability_mintmark'
 
 
-@api_resource(summary='技能刻印')
-class SkillMintmark(MintmarkBase, MintmarkResRefs):
+class SkillMintmark(MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='技能刻印'):
     effect: SkillMintmarkEffect = Field(
         description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
@@ -128,8 +139,9 @@ class SkillMintmark(MintmarkBase, MintmarkResRefs):
         return 'skill_mintmark'
 
 
-@api_resource(summary='全能刻印')
-class UniversalMintmark(MintmarkBase, MintmarkResRefs):
+class UniversalMintmark(
+    MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='全能刻印'
+):
     mintmark_class: Optional['MintmarkClassCategory'] = Field(
         default=None, description='刻印所属系列，当该刻印是精灵专属刻印时可能为null'
     )
@@ -238,8 +250,7 @@ class UniversalPartORM(SQLModel, table=True):
     )
 
 
-@api_resource(summary='刻印')
-class Mintmark(MintmarkBase, MintmarkResRefs):
+class Mintmark(MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='刻印'):
     effect: SkillMintmarkEffect | None = Field(
         default=None, description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
@@ -317,8 +328,7 @@ class MintmarkORM(MintmarkBase, table=True):
         return 'mintmark'
 
 
-@api_resource(summary='刻印系列')
-class MintmarkClassCategory(BaseResModel):
+class MintmarkClassCategoryBase(BaseResModel):
     name: str = Field(description='名称')
 
     @classmethod
@@ -326,7 +336,13 @@ class MintmarkClassCategory(BaseResModel):
         return 'mintmark_class'
 
 
-class MintmarkClassCategoryORM(MintmarkClassCategory, table=True):
+class MintmarkClassCategory(
+    MintmarkClassCategoryBase, BaseAPIResource, summary='刻印系列'
+):
+    pass
+
+
+class MintmarkClassCategoryORM(MintmarkClassCategoryBase, table=True):
     mintmark: list['UniversalPartORM'] = Relationship(
         back_populates='mintmark_class',
     )

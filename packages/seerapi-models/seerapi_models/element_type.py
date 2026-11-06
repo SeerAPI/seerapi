@@ -3,9 +3,11 @@ from typing import TYPE_CHECKING, ClassVar
 from pydantic import computed_field
 from sqlmodel import Boolean, Column, Computed, Field, Float, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from .items.skill_stone import SkillStoneCategoryORM
@@ -46,6 +48,11 @@ class ElementTypeRelationORM(SQLModel, table=True):
 
 
 class ElementTypeBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.TYPE_ICON.template(),
+        description='精灵属性图标相对路径',
+    )
+
     name: str = Field(description='属性中文名')
     name_en: str = Field(description='属性英文名')
 
@@ -54,8 +61,7 @@ class ElementTypeBase(BaseResModel):
         return 'element_type'
 
 
-@api_resource(summary='属性')
-class ElementType(ElementTypeBase):
+class ElementType(ElementTypeBase, BaseAPIResource, summary='属性'):
     relations: list[ElementTypeRelation] = Field(
         default_factory=list, description='属性克制关系'
     )
@@ -94,6 +100,11 @@ class ElementTypeORM(ElementTypeBase, table=True):
 
 
 class TypeCombinationBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.TYPE_ICON.template(),
+        description='精灵属性组合图标相对路径',
+    )
+
     name: str = Field(description='组合类型中文名')
     name_en: str = Field(description='组合类型英文名')
 
@@ -102,8 +113,7 @@ class TypeCombinationBase(BaseResModel):
         return 'element_type_combination'
 
 
-@api_resource(summary='属性组合')
-class TypeCombination(TypeCombinationBase):
+class TypeCombination(TypeCombinationBase, BaseAPIResource, summary='属性组合'):
     primary: ResourceRef[ElementType] = Field(description='第一属性')
     secondary: ResourceRef[ElementType] | None = Field(
         default=None, description='第二属性，仅在该属性为双属性时有效'

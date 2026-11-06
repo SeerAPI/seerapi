@@ -33,6 +33,8 @@ def convert_resistance_category(source: ResistanceCategoryORM) -> 'ResistanceCat
 )
 def convert_abnormal_effect(source: AbnormalEffectORM) -> 'AbnormalEffect':
     return AbnormalEffect(
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,

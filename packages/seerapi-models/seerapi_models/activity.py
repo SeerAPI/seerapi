@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlmodel import Field
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 
 class BaseActivity(BaseResModel):
@@ -23,8 +23,7 @@ class BaseActivity(BaseResModel):
         return 'activity'
 
 
-@api_resource(summary='活动')
-class Activity(BaseActivity):
+class Activity(BaseActivity, BaseAPIResource, summary='活动'):
     pass
 
 

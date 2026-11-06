@@ -3,9 +3,11 @@ from typing import ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 
 class AchievementCategoryNameEnum(str, Enum):
@@ -42,12 +44,27 @@ class TitleAttrBonusORM(SixAttributesORMBase, table=True):
 
 
 class BaseAchievement(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.ACHIEVEMENT_ICON.template(id='{proicon}'),
+        description='成就图标相对路径',
+    )
+    point_icon_path: str | None = AssetPathField(
+        template=asset_routes.ACHIEVEMENT_POINT.template(id='{point}'),
+        description='成就点数图标相对路径',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/achieve/icon/{proicon}.swf',
+        platform='flash',
+        description='成就图标SWF路径',
+    )
+
     id: int = Field(
         primary_key=True,
         description='成就ID，由 SeerAPI 生成，游戏内不存在该ID',
     )
 
     name: str = Field(description='成就名称')
+    proicon: int = Field(description='成就图标资源编号，对应源配置的 proicon')
     point: int = Field(description='成就点数')
     desc: str = Field(description='成就描述')
     is_hide: bool = Field(
@@ -74,8 +91,13 @@ class AchievementRefsMixin(SQLModel):
     )
 
 
-@api_resource(summary='成就')
-class Achievement(BaseAchievement, AchievementRefsMixin, AbilityBonusMixin):
+class Achievement(
+    BaseAchievement,
+    BaseAPIResource,
+    AchievementRefsMixin,
+    AbilityBonusMixin,
+    summary='成就',
+):
     """成就资源"""
 
     title_id: int | None = Field(default=None, description='称号ID')
@@ -130,6 +152,20 @@ class AchievementORM(BaseAchievement, AbilityBonusMixin, table=True):
 
 
 class BaseTitle(BaseAchievement, AbilityBonusMixin):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.TITLE_ICON.template(),
+        description='称号图标相对路径',
+    )
+    achievement_icon_path: str | None = AssetPathField(
+        template=asset_routes.ACHIEVEMENT_ICON.template(id='{proicon}'),
+        description='所属成就图标相对路径',
+    )
+    swf_equipped_path: str | None = AssetPathField(
+        template='resource/achieve/title/{id}.swf',
+        platform='flash',
+        description='称号穿戴时，显示在玩家脚下的SWF资源的路径，该资源在Unity端不存在',
+    )
+
     id: int = Field(description='称号ID')
     achievement_id: int = Field(description='成就ID，由 SeerAPI 生成，游戏内不存在该ID')
     achievement_name: str = Field(description='成就名称')
@@ -141,13 +177,23 @@ class BaseTitle(BaseAchievement, AbilityBonusMixin):
         return 'title'
 
 
-@api_resource(summary='称号')
-class Title(BaseTitle, AchievementRefsMixin):
+class Title(BaseTitle, BaseAPIResource, AchievementRefsMixin, summary='称号'):
     """成就称号资源"""
 
 
 class TitlePartORM(BaseResModel, TitleInfoMixin, table=True):
     """成就的可选附属记录；每个称号必须归属于唯一成就。"""
+
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.TITLE_ICON.template(),
+        description='称号图标相对路径',
+    )
+
+    swf_equipped_path: str | None = AssetPathField(
+        template='resource/achieve/title/{id}.swf',
+        platform='flash',
+        description='称号穿戴时显示在玩家脚下的SWF资源路径',
+    )
 
     ability_desc: str | None = Field(default=None, description='能力加成描述')
 
@@ -183,7 +229,7 @@ class BaseAchievementType(BaseResModel):
         return 'achievement_type'
 
 
-class AchievementType(BaseAchievementType):
+class AchievementType(BaseAchievementType, BaseAPIResource, summary='成就类型'):
     """成就类型资源"""
 
     achievement: list[ResourceRef['Achievement']] = Field(
@@ -215,7 +261,7 @@ class BaseAchievementBranch(BaseResModel):
         return 'achievement_branch'
 
 
-class AchievementBranch(BaseAchievementBranch):
+class AchievementBranch(BaseAchievementBranch, BaseAPIResource, summary='成就分支'):
     """成就分支资源，当is_series为True时，分支存放同一个系列的成就，反之仅作为分类使用"""
 
     achievement: list[ResourceRef['Achievement']] = Field(

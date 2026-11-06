@@ -8,7 +8,7 @@ from pathlib import Path
 import types
 from typing import get_args, get_origin
 
-from seerapi_models.conversion import get_conversions
+from seerapi_models.core.conversion import get_conversions
 
 
 def render_stub() -> str:
@@ -41,24 +41,27 @@ def render_stub() -> str:
                 f'    source: {input_type},\n'
                 '    *,\n'
                 '    session: AsyncSession | None = None,\n'
+                '    asset_base_urls: Mapping[AssetPlatform, str] | None = None,\n'
                 f') -> {output_type}: ...\n'
             )
     imports = [
-        'from collections.abc import Sequence',
+        'from collections.abc import Mapping, Sequence',
         'from typing import overload',
         '',
         'from sqlalchemy.ext.asyncio import AsyncSession',
         '',
     ]
-    for module, alias in sorted(modules.items()):
+    model_imports = ['from seerapi_models.core.assets import AssetPlatform']
+    for module, alias in modules.items():
         parent, name = module.rsplit('.', 1)
-        imports.append(f'from {parent} import {name} as {alias}')
+        model_imports.append(f'from {parent} import {name} as {alias}')
+    imports.extend(sorted(model_imports))
     imports.extend(
         [
             '',
-            'from ._conversion.registry import ConversionInfo as ConversionInfo',
-            'from ._conversion.registry import get_conversions as get_conversions',
-            'from ._conversion.state import APIConversionError as APIConversionError',
+            'from .registry import ConversionInfo as ConversionInfo',
+            'from .registry import get_conversions as get_conversions',
+            'from .state import APIConversionError as APIConversionError',
         ]
     )
     return (
@@ -70,5 +73,11 @@ def render_stub() -> str:
 
 
 if __name__ == '__main__':
-    destination = Path(__file__).parents[1] / 'seerapi_models' / 'conversion.pyi'
+    destination = (
+        Path(__file__).parents[1]
+        / 'seerapi_models'
+        / 'core'
+        / 'conversion'
+        / '__init__.pyi'
+    )
     destination.write_text(render_stub(), encoding='utf-8')

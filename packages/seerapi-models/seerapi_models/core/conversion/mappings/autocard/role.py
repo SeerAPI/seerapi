@@ -16,6 +16,11 @@ from ...state import convert_model
 def convert_autocard_role(source: AutocardRoleORM) -> 'AutocardRole':
 
     return AutocardRole(
+        pic_id=source.pic_id,
+        skill_id=source.skill_id,
+        card_path=source.card_path,
+        head_path=source.head_path,
+        skill_icon_path=source.skill_icon_path,
         id=source.id,
         name=source.name,
         description=source.description,

@@ -22,6 +22,11 @@ if TYPE_CHECKING:
 
 _ItemConfigType: TypeAlias = 'DataRoot[BaseItemData]'
 
+# 与 assets-backend 开放的分类一致；NONO 和没有资源路由的分类不生成路径。
+ITEM_ICON_CATEGORY_IDS = frozenset(
+    {0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 17, 18, 23, 24, 25, 26, 27}
+)
+
 
 def _range() -> range:
     return range(27)
@@ -97,4 +102,6 @@ class ItemAnalyzer(BaseItemAnalyzer):
                     desc=get_nested_value(self.item_tip_data, [item['id'], 'des']),
                     category_id=item['cat_id'],
                 )
+                if item['cat_id'] not in ITEM_ICON_CATEGORY_IDS:
+                    items[item['id']].icon_path = None
         session.add_all(items.values())

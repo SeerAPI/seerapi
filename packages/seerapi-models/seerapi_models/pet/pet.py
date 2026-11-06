@@ -2,9 +2,11 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from seerapi_models.element_type import TypeCombination, TypeCombinationORM
@@ -42,6 +44,11 @@ if TYPE_CHECKING:
 
 class PetGender(BaseResModel):
     """精灵 API 中内嵌的性别信息。"""
+
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.PET_GENDER.template(),
+        description='精灵性别图标相对路径',
+    )
 
     name: str = Field(description='性别名称')
     description: str = Field(description='性别说明')
@@ -184,6 +191,34 @@ class SkillInPetORM(SkillInPetBase, table=True):
 
 
 class PetBase(BaseResModel):
+    head_path: str | None = AssetPathField(
+        template=asset_routes.PET_HEAD.template(id='{resource_id}'),
+        description='精灵头像相对路径',
+    )
+
+    body_path: str | None = AssetPathField(
+        template=asset_routes.PET_BODY.template(id='{resource_id}'),
+        description='精灵立绘相对路径',
+    )
+
+    swf_head_path: str | None = AssetPathField(
+        template='resource/pet/head/{resource_id}.swf',
+        platform='flash',
+        description='精灵头像SWF路径',
+    )
+
+    swf_body_path: str | None = AssetPathField(
+        template='resource/fightResource/pet/swf/{resource_id}.swf',
+        platform='flash',
+        description='精灵立绘SWF路径',
+    )
+
+    swf_follow_path: str | None = AssetPathField(
+        template='resource/groupFightResource/pet/swf/{resource_id}.swf',
+        platform='flash',
+        description='精灵跟随动画SWF路径',
+    )
+
     name: str = Field(description='精灵名称')
     # 精灵基础信息
     yielding_exp: int = Field(description='击败精灵可获得的经验值')
@@ -209,8 +244,7 @@ class PetBase(BaseResModel):
         return 'pet'
 
 
-@api_resource(summary='精灵')
-class Pet(PetBase):
+class Pet(PetBase, BaseAPIResource, summary='精灵'):
     type: ResourceRef['TypeCombination'] = Field(description='精灵属性')
     base_stats: SixAttributes = Field(description='精灵种族值')
     pet_class: ResourceRef['PetClass'] | None = Field(
@@ -397,8 +431,7 @@ class PetClassBase(BaseResModel):
         return 'pet_class'
 
 
-@api_resource(summary='精灵进化链')
-class PetClass(PetClassBase):
+class PetClass(PetClassBase, BaseAPIResource, summary='精灵进化链'):
     """描述一个精灵类别，所有第一形态为同一ID的精灵为一类"""
 
     evolution_chain: list[ResourceRef['Pet']] = Field(

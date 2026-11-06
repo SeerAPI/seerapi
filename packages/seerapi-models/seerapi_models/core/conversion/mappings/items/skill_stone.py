@@ -12,9 +12,9 @@ from seerapi_models.items.skill_stone import (
     SkillStoneORM,
 )
 
-from ...plans import REFERENCE, ConversionPlan, Relation
+from ...plans import ConversionPlan, Relation
 from ...registry import register
-from ...state import convert_many, loaded_id, required
+from ...state import convert_many, convert_model, required
 
 
 @register(
@@ -33,20 +33,21 @@ def convert_skill_stone_effect(source: SkillStoneEffectORM) -> 'SkillStoneEffect
     SkillStoneORM,
     ConversionPlan(
         fields=('category_id', 'item_id'),
-        relations=(Relation('effect'),),
+        relations=(Relation('category'), Relation('effect')),
     ),
 )
 def convert_skill_stone(source: SkillStoneORM) -> 'SkillStone':
     return SkillStone(
+        item_id=source.item_id,
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
         id=source.id,
         name=source.name,
         rank=source.rank,
         power=source.power,
         max_pp=source.max_pp,
         accuracy=source.accuracy,
-        category=ResourceRef.from_model(
-            SkillStoneCategory, id=required(source.category_id, source, 'category_id')
-        ),
+        category=convert_model(source.category, source, 'category'),
         item=ResourceRef.from_model(
             Item, id=required(source.item_id, source, 'item_id')
         ),
@@ -58,7 +59,6 @@ def convert_skill_stone(source: SkillStoneORM) -> 'SkillStone':
     SkillStoneCategoryORM,
     ConversionPlan(
         fields=('type_id',),
-        relations=(Relation('skill_stone', REFERENCE),),
     ),
 )
 def convert_skill_stone_category(source: SkillStoneCategoryORM) -> 'SkillStoneCategory':
@@ -66,12 +66,6 @@ def convert_skill_stone_category(source: SkillStoneCategoryORM) -> 'SkillStoneCa
     return SkillStoneCategory(
         id=source.id,
         name=source.name,
-        skill_stone=[
-            ResourceRef.from_model(
-                SkillStone, id=loaded_id(item, source, 'skill_stone', 'id')
-            )
-            for item in source.skill_stone
-        ],
         type=ResourceRef.from_model(
             TypeCombination, id=required(source.type_id, source, 'type_id')
         ),

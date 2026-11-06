@@ -1,11 +1,12 @@
 from seerapi_models.core.api import (
+    BaseAPIResource,
     ResourceSpec,
-    api_resource,
     get_api_resource,
     get_api_resources,
 )
 from seerapi_models.core.assets import (
     AssetPathField,
+    AssetPlatform,
     AssetURLGenerator,
     populate_asset_paths,
 )
@@ -252,6 +253,7 @@ __all__ = [
     'ApiMetadata',
     'ApiMetadataORM',
     'AssetPathField',
+    'AssetPlatform',
     'AssetURLGenerator',
     'Autocard',
     'AutocardCardType',
@@ -269,6 +271,7 @@ __all__ = [
     'AvatarHead',
     'AvatarHeadBase',
     'AvatarHeadORM',
+    'BaseAPIResource',
     'BaseStatORM',
     'Buff',
     'BuffORM',
@@ -435,7 +438,6 @@ __all__ = [
     'VariationEffect',
     'VariationEffectORM',
     'YieldingEvORM',
-    'api_resource',
     'get_api_resource',
     'get_api_resources',
     'populate_asset_paths',

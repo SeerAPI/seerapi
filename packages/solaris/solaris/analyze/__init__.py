@@ -8,6 +8,7 @@ from sqlalchemy.schema import sort_tables_and_constraints
 from sqlmodel import Session, SQLModel, create_engine
 from tqdm import tqdm
 
+from seerapi_models.core.assets import populate_asset_paths
 from seerapi_models.metadata import ApiMetadata, ApiMetadataORM
 from solaris.utils import import_all_classes
 
@@ -51,6 +52,9 @@ def run_all_analyzer(
         with Session(engine, autoflush=False) as session, session.begin():
             _clear_snapshot(session)
             _run_analyzers(session, analyzers)
+            for record in session.new:
+                if isinstance(record, SQLModel):
+                    populate_asset_paths(record)
             session.add(ApiMetadataORM(**metadata.model_dump()))
             session.flush()
             _validate_foreign_keys(session)

@@ -2,9 +2,11 @@ from typing import Optional
 
 from sqlmodel import Field, Relationship
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 from .element_type import AutocardElementType, AutocardElementTypeORM
 
@@ -14,6 +16,11 @@ def card_is_spell(type_id: int) -> bool:
 
 
 class AutocardBase(BaseResModel):
+    card_path: str | None = AssetPathField(
+        template=asset_routes.AUTOCARD_CARD.template(),
+        description='群星牌卡牌图像相对路径',
+    )
+
     name: str = Field(description='卡牌名称')
     description: str = Field(description='卡牌描述')
     level: int = Field(description='卡牌等级')
@@ -25,8 +32,7 @@ class AutocardBase(BaseResModel):
         return 'autocard'
 
 
-@api_resource(summary='群星牌卡牌')
-class Autocard(AutocardBase):
+class Autocard(AutocardBase, BaseAPIResource, summary='群星牌卡牌'):
     attack: int | None = Field(
         default=None, description='卡牌攻击力，仅当该卡牌为精灵卡时有效'
     )

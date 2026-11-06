@@ -1,8 +1,10 @@
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 from seerapi_models.pet import Pet, SkillInPetORM
 from seerapi_models.skill import Skill
 
@@ -10,6 +12,11 @@ from ._common import Item, ItemORM
 
 
 class SkillActivationItemBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.ITEM_ICON.template(category_id=17),
+        description='技能激活道具图标相对路径',
+    )
+
     id: int = Field(
         primary_key=True, foreign_key='item.id', description='技能激活道具ID'
     )
@@ -28,8 +35,9 @@ class SkillActivationTarget(SQLModel):
     pet: ResourceRef['Pet'] = Field(description='使用该道具的精灵')
 
 
-@api_resource(summary='技能激活道具')
-class SkillActivationItem(SkillActivationItemBase):
+class SkillActivationItem(
+    SkillActivationItemBase, BaseAPIResource, summary='技能激活道具'
+):
     item: ResourceRef['Item'] = Field(description='道具资源引用')
     targets: list[SkillActivationTarget] = Field(
         default_factory=list, description='使用该道具激活的所有精灵与技能组合'

@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 if TYPE_CHECKING:
     from ..factor_design import FactorDesign, FactorDesignORM
@@ -34,8 +34,7 @@ class BaseFactor(BaseResModel):
         return 'factor'
 
 
-@api_resource(summary='精灵因子')
-class Factor(BaseFactor):
+class Factor(BaseFactor, BaseAPIResource, summary='精灵因子'):
     item: ResourceRef['Item'] = Field(description='因子道具资源引用')
     design: ResourceRef['FactorDesign'] | None = Field(
         default=None,

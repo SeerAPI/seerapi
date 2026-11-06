@@ -41,6 +41,7 @@ from ...state import (
 @register(PetGenderORM)
 def convert_pet_gender(source: PetGenderORM) -> 'PetGender':
     return PetGender(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         description=source.description,
@@ -163,6 +164,11 @@ def convert_skill_in_pet(source: SkillInPetORM) -> 'SkillInPet':
 def convert_pet(source: PetORM) -> 'Pet':
 
     return Pet(
+        head_path=source.head_path,
+        body_path=source.body_path,
+        swf_head_path=source.swf_head_path,
+        swf_body_path=source.swf_body_path,
+        swf_follow_path=source.swf_follow_path,
         id=source.id,
         name=source.name,
         yielding_exp=source.yielding_exp,

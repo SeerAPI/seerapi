@@ -131,6 +131,7 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
         return AchievementORM(
             id=build_achievement_id(branch.type_id, branch.id, rule['id']),
             name=name,
+            proicon=rule['proicon'],
             point=rule['achievement_point'],
             desc=rule['desc'],
             is_hide=rule['hide'] == 1,

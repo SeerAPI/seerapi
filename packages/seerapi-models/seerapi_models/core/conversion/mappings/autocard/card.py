@@ -30,6 +30,7 @@ def convert_autocard(source: AutocardORM) -> 'Autocard':
             source, 'type_id', f'不支持的卡牌类型：{source.type_id}'
         )
     return Autocard(
+        card_path=source.card_path,
         type=convert_model(source.type, source, 'type'),
         element_type=convert_model(source.element_type, source, 'element_type'),
         id=source.id,

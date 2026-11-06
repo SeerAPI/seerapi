@@ -36,6 +36,7 @@ def convert_element_type_relation(
 )
 def convert_element_type(source: ElementTypeORM) -> 'ElementType':
     return ElementType(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         name_en=source.name_en,
@@ -49,6 +50,7 @@ def convert_element_type(source: ElementTypeORM) -> 'ElementType':
 )
 def convert_type_combination(source: TypeCombinationORM) -> 'TypeCombination':
     return TypeCombination(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         name_en=source.name_en,

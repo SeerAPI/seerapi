@@ -3,6 +3,7 @@ from typing_extensions import Self
 
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
@@ -11,7 +12,8 @@ from seerapi_models.common import (
     SixAttributes,
     SixAttributesORMBase,
 )
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 from seerapi_models.items._common import Item, ItemORM
 
 if TYPE_CHECKING:
@@ -157,6 +159,15 @@ class SuitBonusORM(SuitBonusBase, table=True):
 
 
 class SuitBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.SUIT_ICON.template(),
+        description='套装图标相对路径',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/item/cloth/suitIcon/{id}.swf',
+        platform='flash',
+        description='套装图标SWF路径',
+    )
     name: str = Field(description='名称')
     transform: bool = Field(description='是否可变形')
     tran_speed: float | None = Field(
@@ -169,8 +180,7 @@ class SuitBase(BaseResModel):
         return 'suit'
 
 
-@api_resource(summary='套装')
-class Suit(SuitBase):
+class Suit(SuitBase, BaseAPIResource, summary='套装'):
     equips: list[ResourceRef['Equip']] = Field(
         default_factory=list, description='部件列表'
     )
@@ -189,6 +199,25 @@ class SuitORM(SuitBase, table=True):
 
 
 class EquipBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.EQUIP_ICON.template(),
+        description='装备图标相对路径',
+    )
+    preview_path: str | None = AssetPathField(
+        template=asset_routes.EQUIP_PREVIEW.template(),
+        description='装备预览图相对路径',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/item/cloth/icon/{id}.swf',
+        platform='flash',
+        description='装备图标SWF',
+    )
+    swf_preview_path: str | None = AssetPathField(
+        template='resource/item/cloth/prev/{id}.swf',
+        platform='flash',
+        description='装备预览图SWF',
+    )
+
     id: int = Field(primary_key=True, foreign_key='item.id', description='部件ID')
     name: str = Field(description='部件名称')
     speed: float | None = Field(
@@ -202,8 +231,7 @@ class EquipBase(BaseResModel):
         return 'equip'
 
 
-@api_resource(summary='装备部件')
-class Equip(EquipBase):
+class Equip(EquipBase, BaseAPIResource, summary='装备部件'):
     item: ResourceRef['Item'] = Field(description='装备部件物品资源引用')
     bonus: EquipBonus | None = Field(
         default=None, description='部件效果，仅当该部件为能力加成部件时有效'

@@ -2,15 +2,17 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from . import Pet, PetORM
 
 
-class PetSkinSeriesBase(BaseResModel):
+class PetSkinSeries(BaseResModel):
     id: int = Field(primary_key=True, description='系列ID')
     name: str = Field(description='系列名称')
 
@@ -19,7 +21,7 @@ class PetSkinSeriesBase(BaseResModel):
         return 'pet_skin_series'
 
 
-class PetSkinSeriesSubTypeBase(BaseResModel):
+class PetSkinSeriesSubType(BaseResModel):
     id: int = Field(
         primary_key=True,
         description='子类型ID，该值是由 SeerAPI 计算得出的，公式为（系列ID * 1000 + 子类型ID）',
@@ -31,29 +33,13 @@ class PetSkinSeriesSubTypeBase(BaseResModel):
         return 'pet_skin_series_sub_type'
 
 
-class PetSkinSeriesSubType(PetSkinSeriesSubTypeBase):
-    series: ResourceRef['PetSkinSeries'] = Field(description='所属系列')
-    skins: list[ResourceRef['PetSkin']] = Field(
-        default_factory=list, description='该子类型对应的皮肤列表'
-    )
-
-
-class PetSkinSeriesSubTypeORM(PetSkinSeriesSubTypeBase, table=True):
+class PetSkinSeriesSubTypeORM(PetSkinSeriesSubType, table=True):
     series_id: int = Field(foreign_key='pet_skin_series.id')
     series: 'PetSkinSeriesORM' = Relationship(back_populates='sub_types')
     skins: list['PetSkinORM'] = Relationship(back_populates='sub_type')
 
 
-class PetSkinSeries(PetSkinSeriesBase):
-    skins: list[ResourceRef['PetSkin']] = Field(
-        default_factory=list, description='该系列的皮肤列表'
-    )
-    sub_types: list[ResourceRef['PetSkinSeriesSubType']] = Field(
-        default_factory=list, description='该系列的子类型列表'
-    )
-
-
-class PetSkinSeriesORM(PetSkinSeriesBase, table=True):
+class PetSkinSeriesORM(PetSkinSeries, table=True):
     skins: list['PetSkinORM'] = Relationship(back_populates='series')
     sub_types: list['PetSkinSeriesSubTypeORM'] = Relationship(
         back_populates='series',
@@ -61,6 +47,34 @@ class PetSkinSeriesORM(PetSkinSeriesBase, table=True):
 
 
 class PetSkinBase(BaseResModel):
+    head_path: str | None = AssetPathField(
+        template=asset_routes.PET_HEAD.template(id='{resource_id}'),
+        description='皮肤头像相对路径',
+    )
+
+    body_path: str | None = AssetPathField(
+        template=asset_routes.PET_BODY.template(id='{resource_id}'),
+        description='皮肤立绘相对路径',
+    )
+
+    swf_head_path: str | None = AssetPathField(
+        template='resource/pet/head/{resource_id}.swf',
+        platform='flash',
+        description='精灵头像SWF路径',
+    )
+
+    swf_body_path: str | None = AssetPathField(
+        template='resource/fightResource/pet/swf/{resource_id}.swf',
+        platform='flash',
+        description='精灵立绘SWF路径',
+    )
+
+    swf_follow_path: str | None = AssetPathField(
+        template='resource/groupFightResource/pet/swf/{resource_id}.swf',
+        platform='flash',
+        description='精灵跟随动画SWF路径',
+    )
+
     id: int = Field(
         primary_key=True, description='皮肤ID，注意该字段不是头像/立绘等所使用的资源ID'
     )
@@ -96,15 +110,14 @@ class PetSkinBase(BaseResModel):
         return 'pet_skin'
 
 
-@api_resource(summary='精灵皮肤')
-class PetSkin(PetSkinBase):
+class PetSkin(PetSkinBase, BaseAPIResource, summary='精灵皮肤'):
     pet: ResourceRef['Pet'] = Field(description='使用该皮肤的精灵')
     category_id: int = Field(description='皮肤稀有度编号；源数据未提供名称或说明')
-    series: ResourceRef['PetSkinSeries'] | None = Field(
+    series: PetSkinSeries | None = Field(
         default=None,
         description='该皮肤所属的图鉴收集系列（在Unity端图鉴面板中显示），为null时表示该皮肤不属于任何图鉴收集系列',
     )
-    sub_type: ResourceRef['PetSkinSeriesSubType'] | None = Field(
+    sub_type: PetSkinSeriesSubType | None = Field(
         default=None,
         description='该皮肤所属的系列子类型，为null时表示该皮肤直接归属主系列',
     )
@@ -115,12 +128,18 @@ class PetSkinORM(PetSkinBase, table=True):
     pet: 'PetORM' = Relationship(back_populates='skins')
     category_id: int = Field(foreign_key='pet_skin_category.id', index=True)
     category: 'PetSkinCategoryORM' = Relationship(back_populates='skins')
-    series_id: int | None = Field(default=None, foreign_key='pet_skin_series.id')
-    series: Optional['PetSkinSeriesORM'] = Relationship(back_populates='skins')
-    sub_type_id: int | None = Field(
-        default=None, foreign_key='pet_skin_series_sub_type.id'
+    series_id: int | None = Field(
+        default=None, foreign_key='pet_skin_series.id', index=True
     )
-    sub_type: Optional['PetSkinSeriesSubTypeORM'] = Relationship(back_populates='skins')
+    series: Optional['PetSkinSeriesORM'] = Relationship(
+        back_populates='skins', sa_relationship_kwargs={'lazy': 'joined'}
+    )
+    sub_type_id: int | None = Field(
+        default=None, foreign_key='pet_skin_series_sub_type.id', index=True
+    )
+    sub_type: Optional['PetSkinSeriesSubTypeORM'] = Relationship(
+        back_populates='skins', sa_relationship_kwargs={'lazy': 'joined'}
+    )
 
 
 class PetSkinCategory(BaseResModel):

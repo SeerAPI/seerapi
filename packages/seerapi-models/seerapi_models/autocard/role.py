@@ -1,12 +1,31 @@
 from sqlmodel import Field, Relationship
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 from .element_type import AutocardElementType, AutocardElementTypeORM
 
 
 class BaseAutocardRole(BaseResModel):
+    pic_id: int = Field(description='角色图像资源编号，对应源配置的 pic_id')
+    skill_id: int = Field(description='角色技能图标编号，对应源配置的 skill_id')
+    card_path: str | None = AssetPathField(
+        template=asset_routes.AUTOCARD_ROLE_CARD.template(id='{pic_id}'),
+        description='角色卡图像相对路径，按源配置 pic_id 保存',
+    )
+
+    head_path: str | None = AssetPathField(
+        template=asset_routes.AUTOCARD_ROLE_HEAD.template(id='{pic_id}'),
+        description='角色头像相对路径，按源配置 pic_id 保存',
+    )
+
+    skill_icon_path: str | None = AssetPathField(
+        template=asset_routes.AUTOCARD_ROLE_SKILL.template(id='{skill_id}'),
+        description='角色技能图标相对路径，按源配置 skill_id 保存',
+    )
+
     name: str = Field(description='角色名称')
     description: str = Field(description='角色描述')
     health: int = Field(description='角色初始生命值')
@@ -30,8 +49,7 @@ class BaseAutocardRole(BaseResModel):
         return 'autocard_role'
 
 
-@api_resource(summary='群星牌角色')
-class AutocardRole(BaseAutocardRole):
+class AutocardRole(BaseAutocardRole, BaseAPIResource, summary='群星牌角色'):
     element_type: AutocardElementType = Field(description='角色元素类型')
 
 

@@ -13,54 +13,26 @@ from seerapi_models.pet.pet_skin import (
     PetSkinSeriesSubTypeORM,
 )
 
-from ...plans import REFERENCE, ConversionPlan, Relation
+from ...plans import ConversionPlan, Relation
 from ...registry import register
-from ...state import loaded_id, required
+from ...state import convert_model, required
 
 
-@register(
-    PetSkinSeriesSubTypeORM,
-    ConversionPlan(fields=('series_id',), relations=(Relation('skins', REFERENCE),)),
-)
+@register(PetSkinSeriesSubTypeORM)
 def convert_pet_skin_series_sub_type(
     source: PetSkinSeriesSubTypeORM,
 ) -> 'PetSkinSeriesSubType':
     return PetSkinSeriesSubType(
         id=source.id,
         name=source.name,
-        series=ResourceRef.from_model(
-            PetSkinSeries, id=required(source.series_id, source, 'series_id')
-        ),
-        skins=[
-            ResourceRef.from_model(PetSkin, id=loaded_id(item, source, 'skins', 'id'))
-            for item in source.skins
-        ],
     )
 
 
-@register(
-    PetSkinSeriesORM,
-    ConversionPlan(
-        relations=(
-            Relation('skins', REFERENCE),
-            Relation('sub_types', REFERENCE),
-        ),
-    ),
-)
+@register(PetSkinSeriesORM)
 def convert_pet_skin_series(source: PetSkinSeriesORM) -> 'PetSkinSeries':
     return PetSkinSeries(
         id=source.id,
         name=source.name,
-        skins=[
-            ResourceRef.from_model(PetSkin, id=loaded_id(item, source, 'skins', 'id'))
-            for item in source.skins
-        ],
-        sub_types=[
-            ResourceRef.from_model(
-                PetSkinSeriesSubType, id=loaded_id(item, source, 'sub_types', 'id')
-            )
-            for item in source.sub_types
-        ],
     )
 
 
@@ -68,11 +40,17 @@ def convert_pet_skin_series(source: PetSkinSeriesORM) -> 'PetSkinSeries':
     PetSkinORM,
     ConversionPlan(
         fields=('pet_id', 'category_id', 'series_id', 'sub_type_id'),
+        relations=(Relation('series'), Relation('sub_type')),
     ),
 )
 def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
 
     return PetSkin(
+        head_path=source.head_path,
+        body_path=source.body_path,
+        swf_head_path=source.swf_head_path,
+        swf_body_path=source.swf_body_path,
+        swf_follow_path=source.swf_follow_path,
         id=source.id,
         name=source.name,
         resource_id=source.resource_id,
@@ -84,14 +62,10 @@ def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
         ticket_num=source.ticket_num,
         pet=ResourceRef.from_model(Pet, id=required(source.pet_id, source, 'pet_id')),
         category_id=source.category_id,
-        series=ResourceRef.from_model(
-            PetSkinSeries, id=required(source.series_id, source, 'series_id')
-        )
+        series=convert_model(source.series, source, 'series')
         if source.series_id is not None
         else None,
-        sub_type=ResourceRef.from_model(
-            PetSkinSeriesSubType, id=required(source.sub_type_id, source, 'sub_type_id')
-        )
+        sub_type=convert_model(source.sub_type, source, 'sub_type')
         if source.sub_type_id is not None
         else None,
     )

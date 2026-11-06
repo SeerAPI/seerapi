@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 if TYPE_CHECKING:
     from .pet import Pet, PetORM
@@ -31,8 +31,9 @@ class PetEncyclopediaEntryBase(BaseResModel):
         return 'pet_encyclopedia_entry'
 
 
-@api_resource(summary='精灵图鉴信息')
-class PetEncyclopediaEntry(PetEncyclopediaEntryBase):
+class PetEncyclopediaEntry(
+    PetEncyclopediaEntryBase, BaseAPIResource, summary='精灵图鉴信息'
+):
     pet: ResourceRef['Pet'] = Field(description='精灵')
 
 
@@ -49,8 +50,9 @@ class PetArchiveStoryEntryBase(BaseResModel):
         return 'pet_archive_story_entry'
 
 
-@api_resource(summary='精灵故事条目')
-class PetArchiveStoryEntry(PetArchiveStoryEntryBase):
+class PetArchiveStoryEntry(
+    PetArchiveStoryEntryBase, BaseAPIResource, summary='精灵故事条目'
+):
     pet: ResourceRef['Pet'] = Field(description='精灵')
     book: ResourceRef['PetArchiveStoryBook'] = Field(description='故事系列')
 
@@ -72,8 +74,10 @@ class PetArchiveStoryBookBase(BaseResModel):
         return 'pet_archive_story_book'
 
 
-class PetArchiveStoryBook(PetArchiveStoryBookBase):
-    entries: list[ResourceRef[PetArchiveStoryEntryBase]] = Field(
+class PetArchiveStoryBook(
+    PetArchiveStoryBookBase, BaseAPIResource, summary='精灵故事册'
+):
+    entries: list[ResourceRef[PetArchiveStoryEntry]] = Field(
         default_factory=list, description='故事条目'
     )
 

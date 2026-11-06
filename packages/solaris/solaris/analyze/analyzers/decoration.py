@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Session
 
+from seerapi_models.core.assets import populate_asset_paths
 from seerapi_models.decoration import (
     AvatarFrameORM,
     AvatarHeadORM,
@@ -36,11 +37,13 @@ class DecorationAnalyzer(BaseDataSourceAnalyzer):
         for item in profilephoto_config['root']['item']:
             model = models.get(item['type'])
             if model is not None:
-                session.add(
-                    model(
-                        id=item['id'],
-                        name=item['name'],
-                        desc=item['desc'],
-                        icon_id=item['icon'],
-                    )
+                decoration = model(
+                    id=item['id'],
+                    name=item['name'],
+                    desc=item['desc'],
+                    icon_id=item['icon'],
                 )
+                if isinstance(decoration, NicknameBackgroundORM) and item['icon'] == 0:
+                    decoration.icon_path = None
+                populate_asset_paths(decoration)
+                session.add(decoration)

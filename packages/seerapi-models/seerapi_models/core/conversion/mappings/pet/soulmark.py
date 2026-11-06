@@ -37,6 +37,9 @@ def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
         else None
     )
     return Soulmark(
+        icon_id=source.icon_id,
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
         id=source.id,
         desc=source.desc,
         desc_formatting_adjustment=source.desc_formatting_adjustment,

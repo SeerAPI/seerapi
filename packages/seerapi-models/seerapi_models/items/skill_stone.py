@@ -2,9 +2,11 @@ from typing import TYPE_CHECKING, ClassVar
 
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 from ._common import Item, ItemORM
 
@@ -47,6 +49,17 @@ class SkillStoneEffectORM(SkillStoneEffectBase, table=True):
 
 
 class SkillStoneBase(BaseResModel):
+    item_id: int = Field(description='技能石对应的物品编号，也是图标资源编号')
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.ITEM_ICON.template(category_id=11, id='{item_id}'),
+        description='技能石图标相对路径，使用关联的物品 ID',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/item/skillStone/icon/{item_id}.swf',
+        platform='flash',
+        description='技能石图标SWF路径，使用关联的物品 ID',
+    )
+
     id: int = Field(primary_key=True, description='技能石ID')
     name: str = Field(description='技能石名称')
     rank: int = Field(description='技能石等级，1到5分别对应D, C, B, A, S')
@@ -59,19 +72,19 @@ class SkillStoneBase(BaseResModel):
         return 'skill_stone'
 
 
-@api_resource(summary='技能石')
-class SkillStone(SkillStoneBase):
-    category: ResourceRef['SkillStoneCategory'] = Field(description='技能石分类')
+class SkillStone(SkillStoneBase, BaseAPIResource, summary='技能石'):
+    category: 'SkillStoneCategory' = Field(description='技能石分类')
     item: ResourceRef['Item'] = Field(description='技能石物品资源引用')
     effect: list['SkillStoneEffect'] = Field(description='完美技能石效果列表')
 
 
 class SkillStoneORM(SkillStoneBase, table=True):
     category_id: int = Field(
-        description='技能石分类ID', foreign_key='skill_stone_category.id'
+        description='技能石分类ID', foreign_key='skill_stone_category.id', index=True
     )
     category: 'SkillStoneCategoryORM' = Relationship(
         back_populates='skill_stone',
+        sa_relationship_kwargs={'lazy': 'joined'},
     )
     item_id: int = Field(foreign_key='item.id')
     item: 'ItemORM' = Relationship(
@@ -91,16 +104,14 @@ class SkillStoneCategoryBase(BaseResModel):
 
 
 class SkillStoneCategory(SkillStoneCategoryBase):
-    skill_stone: list[ResourceRef['SkillStone']] = Field(
-        default_factory=list,
-        description='技能石列表',
-    )
-    type: ResourceRef['TypeCombination'] = Field(description='技能石类型')
+    type: ResourceRef['TypeCombination'] = Field(description='技能石属性')
 
 
 class SkillStoneCategoryORM(SkillStoneCategoryBase, table=True):
     type_id: int = Field(
-        description='技能石类型ID', foreign_key='element_type_combination.id'
+        description='技能石属性ID',
+        foreign_key='element_type_combination.id',
+        index=True,
     )
     type: 'TypeCombinationORM' = Relationship(
         back_populates='skill_stone_category',

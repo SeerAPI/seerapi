@@ -10,6 +10,7 @@ from ..registry import register
 @register(BuffORM)
 def convert_buff(source: BuffORM) -> 'Buff':
     return Buff(
+        icon_paths=list(source.icon_paths),
         id=source.id,
         desc=source.desc,
         tag=source.tag,

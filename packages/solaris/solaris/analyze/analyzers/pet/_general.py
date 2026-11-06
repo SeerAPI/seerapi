@@ -7,7 +7,6 @@ from solaris.analyze.base import (
     BaseDataSourceAnalyzer,
     DataImportConfig,
 )
-from solaris.analyze.utils import merge_dict_item
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.awakendetail import AwakenDetailConfig
@@ -31,6 +30,21 @@ if TYPE_CHECKING:
         SkinStorePoolItem,
     )
     from seer_config_parser.parsers.sp_hide_moves import SpHideMovesConfig, SpMovesItem
+
+from collections.abc import Hashable, Mapping, MutableMapping
+from typing import TypeVar
+
+T = TypeVar('T', bound=Hashable)
+
+
+def merge_dict_item(
+    target: MutableMapping[T, Any], source: Mapping[T, Any], key: T
+) -> None:
+    """将 source 字典中的key对应的值合并到 target 中，
+    若 source 中不存在key，则不进行合并
+    """
+    if source.get(key) is not None:
+        target[key] = source[key]
 
 
 class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):

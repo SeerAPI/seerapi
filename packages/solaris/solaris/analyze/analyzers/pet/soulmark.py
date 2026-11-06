@@ -61,6 +61,7 @@ class SoulmarkAnalyzer(BasePetAnalyzer):
             pve_effective = bool(description['affectedBoss'])
         return SoulmarkORM(
             id=item['id'],
+            icon_id=item['icon_id'],
             desc=item['tips'],
             effect_in_use=self._create_effect(session, item),
             intensified_to_id=item.get('to') or None,

@@ -106,6 +106,8 @@ def convert_suit_bonus(source: SuitBonusORM) -> 'SuitBonus':
 )
 def convert_suit(source: SuitORM) -> 'Suit':
     return Suit(
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
         id=source.id,
         name=source.name,
         transform=source.transform,
@@ -133,6 +135,10 @@ def convert_suit(source: SuitORM) -> 'Suit':
 )
 def convert_equip(source: EquipORM) -> 'Equip':
     return Equip(
+        icon_path=source.icon_path,
+        swf_icon_path=source.swf_icon_path,
+        preview_path=source.preview_path,
+        swf_preview_path=source.swf_preview_path,
         id=source.id,
         name=source.name,
         speed=source.speed,

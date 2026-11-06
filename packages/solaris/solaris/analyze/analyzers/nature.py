@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Session
 
-from seerapi_models.nature import NatureAttrORM, NatureORM
+from seerapi_models.pet.nature import NatureAttrORM, NatureORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 
 if TYPE_CHECKING:

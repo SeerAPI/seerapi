@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlmodel import Field
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 
 class BasePeakSeason(BaseResModel):
@@ -19,8 +19,7 @@ class BasePeakSeason(BaseResModel):
         return 'peak_season'
 
 
-@api_resource(summary='巅峰赛季')
-class PeakSeason(BasePeakSeason):
+class PeakSeason(BasePeakSeason, BaseAPIResource, summary='巅峰赛季'):
     pass
 
 

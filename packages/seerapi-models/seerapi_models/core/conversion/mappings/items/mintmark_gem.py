@@ -91,6 +91,9 @@ def convert_gem(source: GemORM) -> Gem:
     if generation_id == 1:
         part = required(source.gen1_part, source, 'gen1_part')
         return Gem(
+            icon_path=source.icon_path,
+            swf_icon_path=source.swf_icon_path,
+            category_id=source.category_id,
             id=source.id,
             name=source.name,
             level=source.level,
@@ -112,6 +115,9 @@ def convert_gem(source: GemORM) -> Gem:
     if generation_id == 2:
         second = required(source.gen2_part, source, 'gen2_part')
         return Gem(
+            icon_path=source.icon_path,
+            swf_icon_path=source.swf_icon_path,
+            category_id=source.category_id,
             id=source.id,
             name=source.name,
             level=source.level,
@@ -133,7 +139,15 @@ def convert_gem(source: GemORM) -> Gem:
 
 
 GEM_COMMON_PLAN = ConversionPlan(
-    fields=('id', 'name', 'level', 'category_id', 'next_level_gem_id'),
+    fields=(
+        'id',
+        'name',
+        'level',
+        'category_id',
+        'next_level_gem_id',
+        'icon_path',
+        'swf_icon_path',
+    ),
     relations=GEM_PLAN.relations,
 )
 
@@ -157,6 +171,9 @@ def gem_parent(source: GemGen1PartORM | GemGen2PartORM, generation: int) -> GemO
 def convert_gem_gen1(source: GemGen1PartORM) -> GemGen1:
     parent = gem_parent(source, 1)
     return GemGen1(
+        icon_path=parent.icon_path,
+        swf_icon_path=parent.swf_icon_path,
+        category_id=parent.category_id,
         id=source.id,
         name=parent.name,
         level=parent.level,
@@ -188,6 +205,9 @@ def convert_gem_gen1(source: GemGen1PartORM) -> GemGen1:
 def convert_gem_gen2(source: GemGen2PartORM) -> GemGen2:
     parent = gem_parent(source, 2)
     return GemGen2(
+        icon_path=parent.icon_path,
+        swf_icon_path=parent.swf_icon_path,
+        category_id=parent.category_id,
         id=source.id,
         name=parent.name,
         level=parent.level,

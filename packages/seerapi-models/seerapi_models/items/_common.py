@@ -2,8 +2,10 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from .enegry_bead import EnergyBeadORM
@@ -15,6 +17,11 @@ if TYPE_CHECKING:
 
 
 class ItemBase(BaseResModel):
+    category_id: int = Field(description='物品分类编号，也是图标路径中的分类编号')
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.ITEM_ICON.template(),
+        description='物品图标相对路径；未开放的分类为 null',
+    )
     name: str = Field(description='物品名称')
     desc: str | None = Field(
         default=None, description='物品描述，可能为空（在游戏内显示为默认描述）'
@@ -26,8 +33,7 @@ class ItemBase(BaseResModel):
         return 'item'
 
 
-@api_resource(summary='物品')
-class Item(ItemBase):
+class Item(ItemBase, BaseAPIResource, summary='物品'):
     category: 'ItemCategory' = Field(description='物品分类')
 
 

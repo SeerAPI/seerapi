@@ -1,10 +1,17 @@
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 
 class BaseSign(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.SIGN_ICON.template(),
+        description='战斗印记默认图标相对路径',
+    )
+
     name: str = Field(description='名称')
     desc: str | None = Field(
         default=None, description='描述，当子项描述覆盖主项描述时为null'
@@ -26,8 +33,7 @@ class BaseSign(BaseResModel):
         return 'sign'
 
 
-@api_resource(summary='特殊战斗印记')
-class Sign(BaseSign):
+class Sign(BaseSign, BaseAPIResource, summary='特殊战斗印记'):
     subitem: dict[int, 'SignSubitem'] = Field(
         default_factory=dict, description='子项，key为子项内部ID，value为子项对象'
     )
@@ -38,6 +44,20 @@ class SignORM(BaseSign, table=True):
 
 
 class SignSubitem(SQLModel):
+    sign_id: int = Field(description='所属印记编号，也是图标文件的主编号')
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.SIGN_ICON.template(id='{sign_id}_{icon_subid}'),
+        fallback_template=asset_routes.SIGN_ICON.template(id='{sign_id}'),
+        description='战斗印记子项图标相对路径，包含所属印记编号及可选子项后缀',
+    )
+
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/battleEffect/signBuff/{sign_id}_{icon_subid}.swf',
+        fallback_template='resource/battleEffect/signBuff/{sign_id}.swf',
+        platform='flash',
+        description='战斗印记子项图标相对路径，包含所属印记编号及可选子项后缀',
+    )
+
     subitem_id: int = Field(description='子项ID')
     name: str | None = Field(default=None, description='名称，为null时使用主项名称')
     desc: str | None = Field(default=None, description='描述，为null时使用主项描述')

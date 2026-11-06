@@ -1,7 +1,9 @@
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 
 class ResistanceCategory(BaseResModel):
@@ -31,6 +33,16 @@ class AbnormalEffectCategoryLink(SQLModel, table=True):
 
 
 class AbnormalEffectBase(BaseResModel):
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.ABNORMAL_ICON.template(),
+        description='异常状态图标相对路径',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/battleEffect/abnormal/{id}.swf',
+        platform='flash',
+        description='异常状态SWF图标路径',
+    )
+
     name: str = Field(description='状态名称')
     desc: str = Field(description='状态描述')
 
@@ -39,8 +51,7 @@ class AbnormalEffectBase(BaseResModel):
         return 'abnormal_effect'
 
 
-@api_resource(summary='异常状态')
-class AbnormalEffect(AbnormalEffectBase):
+class AbnormalEffect(AbnormalEffectBase, BaseAPIResource, summary='异常状态'):
     resistance: ResistanceCategory = Field(description='抗性类型')
     type: list['AbnormalEffectCategory'] = Field(
         default_factory=list,

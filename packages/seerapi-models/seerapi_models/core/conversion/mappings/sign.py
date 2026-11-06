@@ -15,6 +15,7 @@ from ..state import convert_many
 )
 def convert_sign(source: SignORM) -> 'Sign':
     return Sign(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,
@@ -31,6 +32,9 @@ def convert_sign(source: SignORM) -> 'Sign':
 @register(SignSubitemORM)
 def convert_sign_subitem(source: SignSubitemORM) -> 'SignSubitem':
     return SignSubitem(
+        sign_id=source.sign_id,
+        swf_icon_path=source.swf_icon_path,
+        icon_path=source.icon_path,
         subitem_id=source.subitem_id,
         name=source.name,
         desc=source.desc,

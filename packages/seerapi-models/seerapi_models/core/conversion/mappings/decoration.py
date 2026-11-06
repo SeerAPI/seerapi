@@ -32,6 +32,7 @@ def convert_avatar_head(source: AvatarHeadORM) -> 'AvatarHead':
 @register(AvatarFrameORM)
 def convert_avatar_frame(source: AvatarFrameORM) -> 'AvatarFrame':
     return AvatarFrame(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,
@@ -42,6 +43,8 @@ def convert_avatar_frame(source: AvatarFrameORM) -> 'AvatarFrame':
 @register(NamecardBackgroundORM)
 def convert_namecard_background(source: NamecardBackgroundORM) -> 'NamecardBackground':
     return NamecardBackground(
+        icon_path=source.icon_path,
+        thumbnail_path=source.thumbnail_path,
         id=source.id,
         name=source.name,
         desc=source.desc,
@@ -52,6 +55,7 @@ def convert_namecard_background(source: NamecardBackgroundORM) -> 'NamecardBackg
 @register(NicknameBackgroundORM)
 def convert_nickname_background(source: NicknameBackgroundORM) -> 'NicknameBackground':
     return NicknameBackground(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,
@@ -72,6 +76,7 @@ def convert_homepage_background(source: HomepageBackgroundORM) -> 'HomepageBackg
 @register(EmojiORM)
 def convert_emoji(source: EmojiORM) -> 'Emoji':
     return Emoji(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,

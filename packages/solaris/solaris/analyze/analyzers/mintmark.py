@@ -75,7 +75,7 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
         # 三种刻印的专属字段分别持久化，避免把不适用字段填成零或空对象。
         if item['type'] == 0:
             record.ability_part = AbilityPartORM(
-                mintmark_id=mintmark_id,
+                id=mintmark_id,
                 max_attr_value=MintmarkMaxAttrORM(**_attribute_values(item['arg'])),
             )
         elif item['type'] == 1:
@@ -86,7 +86,7 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
                 else None
             )
             record.skill_part = SkillPartORM(
-                mintmark_id=mintmark_id, effect=effects[mintmark_id], arg=arg
+                id=mintmark_id, effect=effects[mintmark_id], arg=arg
             )
         elif item['type'] == 3:
             record.universal_part = self._create_universal_part(item)
@@ -97,7 +97,7 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
     @staticmethod
     def _create_universal_part(item: 'MintMarkItem') -> UniversalPartORM:
         return UniversalPartORM(
-            mintmark_id=item['id'],
+            id=item['id'],
             mintmark_class_id=item['mintmark_class'] or None,
             connect_id=item['connect'] or None,
             is_hidden=item['hide'] == 1,

@@ -39,6 +39,7 @@ def convert_skill_activation_item(
         for index, link in enumerate(source.skill_links)
     ]
     return SkillActivationItem(
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         item_number=source.item_number,

@@ -3,13 +3,15 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 from pydantic import AliasChoices
 from sqlmodel import Field, Relationship, SQLModel
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
     ResourceRef,
 )
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from seerapi_models.items import FactorORM
@@ -35,6 +37,17 @@ class SoulmarkTagLink(SQLModel, table=True):
 
 
 class SoulmarkBase(BaseResModel):
+    icon_id: int = Field(description='魂印图标资源编号，对应源配置的 icon_id')
+    icon_path: str | None = AssetPathField(
+        template=asset_routes.SOULMARK_ICON.template(id='{icon_id}'),
+        description='魂印图标相对路径，使用源配置的 icon_id',
+    )
+    swf_icon_path: str | None = AssetPathField(
+        template='resource/effectIcon/{icon_id}.swf',
+        platform='flash',
+        description='魂印swf图标相对路径，使用源配置的 icon_id',
+    )
+
     desc: str = Field(description='魂印描述')
     desc_formatting_adjustment: str | None = Field(
         default=None,
@@ -56,8 +69,7 @@ class SoulmarkBase(BaseResModel):
         return 'soulmark'
 
 
-@api_resource(summary='魂印')
-class Soulmark(SoulmarkBase):
+class Soulmark(SoulmarkBase, BaseAPIResource, summary='魂印'):
     __name_fields__: ClassVar[list[str]] = ['effect_alias']
 
     pet: list[ResourceRef['Pet']] = Field(description='可持有该魂印的精灵ID')

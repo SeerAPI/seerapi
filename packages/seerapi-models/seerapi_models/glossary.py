@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -40,8 +40,7 @@ class GlossaryEntryBase(BaseResModel):
         return 'glossary_entry'
 
 
-@api_resource(summary='描述术语')
-class GlossaryEntry(GlossaryEntryBase):
+class GlossaryEntry(GlossaryEntryBase, BaseAPIResource, summary='描述术语'):
     link: list[ResourceRef['GlossaryEntry']] | None = Field(
         default_factory=list,
         description='术语链接，用于指示显示该术语时应同时显示的其他术语',

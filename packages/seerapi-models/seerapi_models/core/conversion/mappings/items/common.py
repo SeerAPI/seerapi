@@ -13,6 +13,8 @@ from ...state import convert_model
 )
 def convert_item(source: ItemORM) -> 'Item':
     return Item(
+        category_id=source.category_id,
+        icon_path=source.icon_path,
         id=source.id,
         name=source.name,
         desc=source.desc,

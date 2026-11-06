@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
-from seerapi_models.core.api import api_resource
+from seerapi_models.core.api import BaseAPIResource
 
 from .build_model import BaseResModel
 from .common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
@@ -104,8 +104,7 @@ class SkillEffectTypeBase(BaseResModel):
         return 'skill_effect_type'
 
 
-@api_resource(summary='技能效果类型')
-class SkillEffectType(SkillEffectTypeBase):
+class SkillEffectType(SkillEffectTypeBase, BaseAPIResource, summary='技能效果类型'):
     param: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
     )
@@ -193,8 +192,7 @@ class SkillBase(BaseResModel):
         return 'skill'
 
 
-@api_resource(summary='技能')
-class Skill(SkillBase):
+class Skill(SkillBase, BaseAPIResource, summary='技能'):
     hide_effect: SkillHideEffect | None = Field(
         default=None,
         description='技能隐藏效果，每个技能最多一个，null表示没有隐藏效果',
