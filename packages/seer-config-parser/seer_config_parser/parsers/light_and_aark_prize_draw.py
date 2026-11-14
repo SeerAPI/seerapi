@@ -20,10 +20,6 @@ class LightAndAarkPrizeDrawParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'LightAndAarkPrizeDraw.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'lightAndAarkPrizeDraw.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

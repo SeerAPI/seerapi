@@ -20,10 +20,6 @@ class RebateParser(BaseParser[_RebateData]):
     def source_config_filename(cls) -> str:
         return 'rebate.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'rebate.json'
-
     def parse(self, data: bytes) -> _RebateData:
         reader = BytesReader(data)
         result: _RebateData = {'item': []}

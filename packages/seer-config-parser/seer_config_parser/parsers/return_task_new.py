@@ -19,10 +19,6 @@ class ReturnTaskNewParser(BaseParser[_ReturnTaskNewData]):
     def source_config_filename(cls) -> str:
         return 'return_task_new.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'return_task_new.json'
-
     def parse(self, data: bytes) -> _ReturnTaskNewData:
         reader = BytesReader(data)
         result: _ReturnTaskNewData = {'item': []}

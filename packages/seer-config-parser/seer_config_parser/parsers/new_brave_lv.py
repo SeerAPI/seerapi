@@ -20,10 +20,6 @@ class NewBraveLvParser(BaseParser[_NewBraveLvData]):
     def source_config_filename(cls) -> str:
         return 'newBraveLv.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'newBraveLv.json'
-
     def parse(self, data: bytes) -> _NewBraveLvData:
         reader = BytesReader(data)
         result: _NewBraveLvData = {'item': []}

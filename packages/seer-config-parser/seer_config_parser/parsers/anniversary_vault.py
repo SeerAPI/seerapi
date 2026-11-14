@@ -29,10 +29,6 @@ class AnniversaryVaultParser(BaseParser[_AnniversaryVaultData]):
     def source_config_filename(cls) -> str:
         return 'AnniversaryVault.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AnniversaryVault.json'
-
     def parse(self, data: bytes) -> _AnniversaryVaultData:
         reader = BytesReader(data)
         result: _AnniversaryVaultData = {'item': []}

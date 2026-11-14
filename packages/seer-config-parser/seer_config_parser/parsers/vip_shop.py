@@ -84,10 +84,6 @@ class VipItemShopParser(BaseParser[VipItemShopConfig]):
     def source_config_filename(cls) -> str:
         return 'vip_item_shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'vipItemShop.json'
-
     def parse(self, data: bytes) -> VipItemShopConfig:
         reader = BytesReader(data)
         result: VipItemShopConfig = {'root': {'item': []}}
@@ -140,10 +136,6 @@ class VipPetShopParser(BaseParser[VipPetShopConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'vip_pet_shop.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'vipPetShop.json'
 
     def parse(self, data: bytes) -> VipPetShopConfig:
         reader = BytesReader(data)

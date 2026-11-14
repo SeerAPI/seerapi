@@ -24,10 +24,6 @@ class FortressBOSSParser(BaseParser[_FortressBOSSData]):
     def source_config_filename(cls) -> str:
         return 'fortressBOSS.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fortressBOSS.json'
-
     def parse(self, data: bytes) -> _FortressBOSSData:
         reader = BytesReader(data)
         result: _FortressBOSSData = {'item': []}
@@ -79,10 +75,6 @@ class FortressRewardParser(BaseParser[_FortressRewardData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'fortressReward.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fortressReward.json'
 
     def parse(self, data: bytes) -> _FortressRewardData:
         reader = BytesReader(data)

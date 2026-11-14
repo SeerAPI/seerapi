@@ -27,10 +27,6 @@ class AutocardConditionParser(BaseParser[AutocardConditionConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardCondition.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardCondition.json'
-
     def parse(self, data: bytes) -> AutocardConditionConfig:
         reader = BytesReader(data)
         result = AutocardConditionConfig(data=[])

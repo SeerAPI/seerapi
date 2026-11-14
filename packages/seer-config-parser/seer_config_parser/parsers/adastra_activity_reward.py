@@ -20,10 +20,6 @@ class AdastraActivityRewardParser(BaseParser[_AdastraActivityRewardData]):
     def source_config_filename(cls) -> str:
         return 'AdastraActivityReward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdastraActivityReward.json'
-
     def parse(self, data: bytes) -> _AdastraActivityRewardData:
         reader = BytesReader(data)
         result: _AdastraActivityRewardData = {'item': []}

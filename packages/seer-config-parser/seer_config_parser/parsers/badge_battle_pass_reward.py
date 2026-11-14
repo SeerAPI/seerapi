@@ -21,10 +21,6 @@ class BadgeBattlePassRewardParser(BaseParser[_BadgeBattlePassRewardData]):
     def source_config_filename(cls) -> str:
         return 'badgeBattlePass_reward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'badgeBattlePass_reward.json'
-
     def parse(self, data: bytes) -> _BadgeBattlePassRewardData:
         reader = BytesReader(data)
         result: _BadgeBattlePassRewardData = {'item': []}

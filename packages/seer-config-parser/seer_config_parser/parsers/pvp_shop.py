@@ -30,10 +30,6 @@ class PvpShopParser(BaseParser[_PvpShopData]):
     def source_config_filename(cls) -> str:
         return 'pvp_shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpShop.json'
-
     def parse(self, data: bytes) -> _PvpShopData:
         reader = BytesReader(data)
         result: _PvpShopData = {'item': []}
@@ -90,10 +86,6 @@ class PvpShopBisaifuParser(BaseParser[_PvpShopBisaifuData]):
     def source_config_filename(cls) -> str:
         return 'pvp_shop_bisaifu.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpShopBisaifu.json'
-
     def parse(self, data: bytes) -> _PvpShopBisaifuData:
         reader = BytesReader(data)
         result: _PvpShopBisaifuData = {'item': []}
@@ -144,10 +136,6 @@ class PvpQuizshopParser(BaseParser[_PvpQuizshopData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'pvp_quizshop.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpQuizshop.json'
 
     def parse(self, data: bytes) -> _PvpQuizshopData:
         reader = BytesReader(data)

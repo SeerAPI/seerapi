@@ -27,10 +27,6 @@ class RoleInformationParser(BaseParser[RoleInformationConfig]):
     def source_config_filename(cls) -> str:
         return 'roleInformation.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'roleInformation.json'
-
     def parse(self, data: bytes) -> RoleInformationConfig:
         reader = BytesReader(data)
         result: RoleInformationConfig = {'data': []}

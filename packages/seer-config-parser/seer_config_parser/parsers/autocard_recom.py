@@ -30,10 +30,6 @@ class AutoCardRecomParser(BaseParser[AutoCardRecomConfig]):
     def source_config_filename(cls) -> str:
         return 'autoCardRecom.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autoCardRecom.json'
-
     def parse(self, data: bytes) -> AutoCardRecomConfig:
         reader = BytesReader(data)
         result = AutoCardRecomConfig(data=[])

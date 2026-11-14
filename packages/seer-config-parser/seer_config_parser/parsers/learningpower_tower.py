@@ -24,10 +24,6 @@ class LearningpowerTowerParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'learningpower_tower.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'learningpowerTower.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

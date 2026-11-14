@@ -42,10 +42,6 @@ class SuitParser(BaseParser[SuitConfig]):
     def source_config_filename(cls) -> str:
         return 'suit.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'suit.json'
-
     def parse(self, data: bytes) -> SuitConfig:
         reader = BytesReader(data)
         result: SuitConfig = {'root': {'item': []}}

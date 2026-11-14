@@ -29,10 +29,6 @@ class ActivityTimeUpdateConfigParser(BaseParser[ActivityTimeUpdateConfig]):
     def source_config_filename(cls) -> str:
         return 'Activity_TimeUpdateConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'activityTimeUpdateConfig.json'
-
     def parse(self, data: bytes) -> ActivityTimeUpdateConfig:
         reader = BytesReader(data)
         result: ActivityTimeUpdateConfig = {'root': {'item': []}}

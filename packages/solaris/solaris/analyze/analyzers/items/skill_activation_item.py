@@ -12,13 +12,13 @@ if TYPE_CHECKING:
 class SkillActivationItemAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return DataImportConfig(unity_paths=('spHideMoves.json',))
+        return DataImportConfig(unity_paths=('sp_hide_moves.json',))
 
     def analyze(self, session: Session) -> None:
         # 同一道具可激活多个精灵的技能。这里只建立一份道具定义，
         # 完整的精灵—技能配对由 PetAnalyzer 写入 SkillInPetORM。
         sp_hide_moves_config: 'SpHideMovesConfig' = self._get_data(
-            'unity', 'spHideMoves.json'
+            'unity', 'sp_hide_moves.json'
         )
         items = {
             item['item']: item for item in sp_hide_moves_config['config']['sp_moves']

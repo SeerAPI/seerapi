@@ -35,10 +35,6 @@ class PvpTaskParser(BaseParser[PvpTaskConfig]):
     def source_config_filename(cls) -> str:
         return 'pvp_task.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpTask.json'
-
     def parse(self, data: bytes) -> PvpTaskConfig:
         reader = BytesReader(data)
         result: PvpTaskConfig = {'data': []}

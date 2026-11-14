@@ -18,10 +18,6 @@ class AdAstraConditionParser(BaseParser[_AdAstraConditionData]):
     def source_config_filename(cls) -> str:
         return 'AdAstraCondition.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdAstraCondition.json'
-
     def parse(self, data: bytes) -> _AdAstraConditionData:
         reader = BytesReader(data)
         result: _AdAstraConditionData = {'item': []}

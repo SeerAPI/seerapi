@@ -22,10 +22,6 @@ class AchievementbonusParser(BaseParser[_AchievementbonusData]):
     def source_config_filename(cls) -> str:
         return 'achievementbonus.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'achievementbonus.json'
-
     def parse(self, data: bytes) -> _AchievementbonusData:
         reader = BytesReader(data)
         result: _AchievementbonusData = {'item': []}

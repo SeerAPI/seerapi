@@ -24,10 +24,6 @@ class PuchuStageInfoConfigParser(BaseParser[PuchuStageInfoConfigConfig]):
     def source_config_filename(cls) -> str:
         return 'puchuStageInfoConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'puchuStageInfoConfig.json'
-
     def parse(self, data: bytes) -> PuchuStageInfoConfigConfig:
         reader = BytesReader(data)
         result: PuchuStageInfoConfigConfig = {'data': []}

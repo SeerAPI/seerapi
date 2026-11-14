@@ -35,10 +35,6 @@ class TitleBgParser(BaseParser[TitleBgConfig]):
     def source_config_filename(cls) -> str:
         return 'TitleBg.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'titleBg.json'
-
     def parse(self, data: bytes) -> TitleBgConfig:
         reader = BytesReader(data)
         result: TitleBgConfig = {'root': {'item': []}}

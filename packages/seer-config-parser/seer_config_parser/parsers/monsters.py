@@ -95,10 +95,6 @@ class MonstersParser(BaseParser[MonstersConfig]):
     def source_config_filename(cls) -> str:
         return 'monsters.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'monsters.json'
-
     def _parse_learnable_moves(self, reader: BytesReader) -> LearnableMoves:
         """解析可学技能结构"""
         adv_move: list[SpMoveItem] = []

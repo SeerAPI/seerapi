@@ -47,10 +47,6 @@ class EffectIconParser(BaseParser[EffectIconConfig]):
     def source_config_filename(cls) -> str:
         return 'effectIcon.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'effectIcon.json'
-
     def parse(self, data: bytes) -> EffectIconConfig:
         reader = BytesReader(data)
         result: EffectIconConfig = {'root': {'effect': []}}

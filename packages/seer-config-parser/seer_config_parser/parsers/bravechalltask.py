@@ -27,10 +27,6 @@ class BravechalltaskParser(BaseParser[_BravechalltaskData]):
     def source_config_filename(cls) -> str:
         return 'Bravechalltask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Bravechalltask.json'
-
     def parse(self, data: bytes) -> _BravechalltaskData:
         reader = BytesReader(data)
         result: _BravechalltaskData = {'item': []}

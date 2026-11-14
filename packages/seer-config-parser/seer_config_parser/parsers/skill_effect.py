@@ -37,10 +37,6 @@ class SkillEffectParser(BaseParser[SkillEffectConfig]):
     def source_config_filename(cls) -> str:
         return 'skill_effect.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'skillEffect.json'
-
     def parse(self, data: bytes) -> SkillEffectConfig:
         reader = BytesReader(data)
         result = SkillEffectConfig(data=[])

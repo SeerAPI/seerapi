@@ -24,10 +24,6 @@ class HideMovesParser(BaseParser[HideMovesConfig]):
     def source_config_filename(cls) -> str:
         return 'hide_moves.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'hideMoves.json'
-
     def parse(self, data: bytes) -> HideMovesConfig:
         reader = BytesReader(data)
         result: HideMovesConfig = {'root': {'item': []}}

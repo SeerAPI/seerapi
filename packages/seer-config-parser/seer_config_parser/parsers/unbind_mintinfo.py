@@ -30,10 +30,6 @@ class UnbindMintinfoParser(BaseParser[UnbindMintinfoConfig]):
     def source_config_filename(cls) -> str:
         return 'Unbindmintinfo.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'unbindMintinfo.json'
-
     def parse(self, data: bytes) -> UnbindMintinfoConfig:
         reader = BytesReader(data)
         result: UnbindMintinfoConfig = {'unbind_activity': None}

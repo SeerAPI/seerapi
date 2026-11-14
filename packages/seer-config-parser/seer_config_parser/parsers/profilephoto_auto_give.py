@@ -12,9 +12,5 @@ class ProfilephotoAutoGiveParser(BaseParser[ProfilephotoAutoGiveConfig]):
     def source_config_filename(cls) -> str:
         return 'profilephotoAutoGive.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'profilephotoAutoGive.json'
-
     def parse(self, _data: bytes) -> ProfilephotoAutoGiveConfig:
         return {}

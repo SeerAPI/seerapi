@@ -33,10 +33,6 @@ class PassTaskParser(BaseParser[_PassTaskData]):
     def source_config_filename(cls) -> str:
         return 'pass_task.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pass_task.json'
-
     def parse(self, data: bytes) -> _PassTaskData:
         reader = BytesReader(data)
         result: _PassTaskData = {'root': {'item': []}}

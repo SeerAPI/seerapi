@@ -31,10 +31,6 @@ class ActivityTimeControlParser(BaseParser[ActivityTimeControlConfig]):
     def source_config_filename(cls) -> str:
         return 'activityTimeControl.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'activityTimeControl.json'
-
     def parse(self, data: bytes) -> ActivityTimeControlConfig:
         reader = BytesReader(data)
         result: ActivityTimeControlConfig = {'config': {'item': []}}

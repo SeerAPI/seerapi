@@ -22,10 +22,6 @@ class LightBookTempParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'light_book_temp.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'lightBookTemp.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

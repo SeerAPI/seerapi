@@ -37,10 +37,6 @@ class TypesRelationParser(BaseParser[TypesRelationConfig]):
     def source_config_filename(cls) -> str:
         return 'typesRelation.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'typesRelation.json'
-
     def parse(self, data: bytes) -> TypesRelationConfig:
         reader = BytesReader(data)
         result: TypesRelationConfig = {'root': {'relation': []}}

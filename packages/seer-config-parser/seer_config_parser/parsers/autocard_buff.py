@@ -34,10 +34,6 @@ class AutocardBuffParser(BaseParser[AutocardBuffConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardBuff.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardBuff.json'
-
     def parse(self, data: bytes) -> AutocardBuffConfig:
         reader = BytesReader(data)
         result = AutocardBuffConfig(data=[])

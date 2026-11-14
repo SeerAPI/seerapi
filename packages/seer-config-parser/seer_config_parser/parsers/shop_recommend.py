@@ -23,10 +23,6 @@ class ShopRecommendParser(BaseParser[_ShopRecommendData]):
     def source_config_filename(cls) -> str:
         return 'shop_recommend.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopRecommend.json'
-
     def parse(self, data: bytes) -> _ShopRecommendData:
         reader = BytesReader(data)
         result: _ShopRecommendData = {'item': []}

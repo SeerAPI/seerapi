@@ -26,10 +26,6 @@ class BadgeBattlePassTaskParser(BaseParser[_BadgeBattlePassTaskData]):
     def source_config_filename(cls) -> str:
         return 'badgeBattlePass_task.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'badgeBattlePass_task.json'
-
     def parse(self, data: bytes) -> _BadgeBattlePassTaskData:
         reader = BytesReader(data)
         result: _BadgeBattlePassTaskData = {'item': []}

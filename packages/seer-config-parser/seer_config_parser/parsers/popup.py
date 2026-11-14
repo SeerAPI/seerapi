@@ -23,10 +23,6 @@ class PopupParser(BaseParser[PopupConfig]):
     def source_config_filename(cls) -> str:
         return 'Popup.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Popup.json'
-
     def parse(self, data: bytes) -> PopupConfig:
         reader = BytesReader(data)
         result: PopupConfig = {'data': []}

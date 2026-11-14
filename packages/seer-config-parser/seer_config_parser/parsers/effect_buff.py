@@ -32,10 +32,6 @@ class EffectBuffParser(BaseParser[EffectBuffConfig]):
     def source_config_filename(cls) -> str:
         return 'effectbuff.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'effectBuff.json'
-
     def parse(self, data: bytes) -> EffectBuffConfig:
         reader = BytesReader(data)
         result: EffectBuffConfig = {'root': {'buff': []}}

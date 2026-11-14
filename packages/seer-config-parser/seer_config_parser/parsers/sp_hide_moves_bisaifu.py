@@ -37,10 +37,6 @@ class SpHideMovesBisaifuParser(BaseParser[SpHideMovesBisaifuConfig]):
     def source_config_filename(cls) -> str:
         return 'sp_hide_moves_bisaifu.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'spHideMovesBisaifu.json'
-
     def parse(self, data: bytes) -> SpHideMovesBisaifuConfig:
         reader = BytesReader(data)
         result: SpHideMovesBisaifuConfig = {

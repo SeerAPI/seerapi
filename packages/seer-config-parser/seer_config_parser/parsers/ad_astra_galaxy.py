@@ -28,10 +28,6 @@ class AdAstraGalaxyParser(BaseParser[_AdAstraGalaxyData]):
     def source_config_filename(cls) -> str:
         return 'AdAstraGalaxy.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdAstraGalaxy.json'
-
     def parse(self, data: bytes) -> _AdAstraGalaxyData:
         reader = BytesReader(data)
         result: _AdAstraGalaxyData = {'item': []}

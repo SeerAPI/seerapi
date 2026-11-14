@@ -68,10 +68,6 @@ class NinjaroomParser(BaseParser[NinjaroomConfig]):
     def source_config_filename(cls) -> str:
         return 'ninjaroom.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'ninjaroom.json'
-
     def parse(self, data: bytes) -> NinjaroomConfig:
         reader = BytesReader(data)
         result: NinjaroomConfig = {'root': {'ninbous': None, 'ninjas': None}}

@@ -22,10 +22,6 @@ class RedbuttonParser(BaseParser[RedbuttonConfig]):
     def source_config_filename(cls) -> str:
         return 'redbutton.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'redbutton.json'
-
     def parse(self, data: bytes) -> RedbuttonConfig:
         reader = BytesReader(data)
         result: RedbuttonConfig = {'root': {'red': []}}

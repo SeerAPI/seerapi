@@ -103,14 +103,14 @@ class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('effectInfo.json', 'skillEffect.json', 'skillType.json'),
+            unity_paths=('effectInfo.json', 'skill_effect.json', 'skillTypes.json'),
             patch_paths=('skill_effect.json', 'effect_info.json'),
         )
 
     @cached_property
     def other_effect_map(self) -> dict[int, 'SkillEffectItem']:
         skill_effect_config: 'SkillEffectConfig' = self._get_data(
-            'unity', 'skillEffect.json'
+            'unity', 'skill_effect.json'
         )
         other_effect_data: list['SkillEffectItem'] = skill_effect_config['data']
         return {item['id']: item for item in other_effect_data}
@@ -216,7 +216,9 @@ class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
 
     @cached_property
     def type_combination_name_map(self) -> dict[int, str]:
-        skill_type_config: 'SkillTypeConfig' = self._get_data('unity', 'skillType.json')
+        skill_type_config: 'SkillTypeConfig' = self._get_data(
+            'unity', 'skillTypes.json'
+        )
         return {item['id']: item['cn'] for item in skill_type_config['root']['item']}
 
     def create_skill_effect(
@@ -275,7 +277,7 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
     def get_data_import_config(cls) -> DataImportConfig:
         super_config = super().get_data_import_config()
         config = DataImportConfig(
-            unity_paths=('moves.json', 'awakenDetail.json'),
+            unity_paths=('moves.json', 'awakendetail.json'),
             flash_paths=('config.xml.SkillXMLInfo.xml',),
             patch_paths=(
                 'skill_hide_effect.json',
@@ -359,7 +361,7 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
     def advances_by_skill(self) -> dict[int, int]:
         advances = {}
         awaken_detail_config: 'AwakenDetailConfig' = self._get_data(
-            'unity', 'awakenDetail.json'
+            'unity', 'awakendetail.json'
         )
         for task in awaken_detail_config['root']['task']:
             advance = task['advances']

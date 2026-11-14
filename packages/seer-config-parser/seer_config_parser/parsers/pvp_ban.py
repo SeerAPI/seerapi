@@ -29,10 +29,6 @@ class PvpBanParser(BaseParser[PvpBanConfig]):
     def source_config_filename(cls) -> str:
         return 'pvp_ban.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpBan.json'
-
     def parse(self, data: bytes) -> PvpBanConfig:
         reader = BytesReader(data)
         result = PvpBanConfig(data=[])

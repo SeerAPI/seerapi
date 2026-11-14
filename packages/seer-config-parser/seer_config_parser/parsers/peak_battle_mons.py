@@ -36,10 +36,6 @@ class PeakBattleMonsParser(BaseParser[PeakBattleMonsConfig]):
     def source_config_filename(cls) -> str:
         return 'peak_battle_mons.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'peakBattleMons.json'
-
     def parse(self, data: bytes) -> PeakBattleMonsConfig:
         reader = BytesReader(data)
         result: PeakBattleMonsConfig = {'virtual_battle': {'peak_bt_global_rule': None}}

@@ -39,10 +39,6 @@ class AutocardSkinParser(BaseParser[AutocardSkinConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardSkin.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardSkin.json'
-
     def parse(self, data: bytes) -> AutocardSkinConfig:
         reader = BytesReader(data)
         result = AutocardSkinConfig(data=[])

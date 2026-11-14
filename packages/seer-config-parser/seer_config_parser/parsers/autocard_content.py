@@ -46,10 +46,6 @@ class AutocardContentParser(BaseParser[AutocardContentConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardContent.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardContent.json'
-
     def parse(self, data: bytes) -> AutocardContentConfig:
         reader = BytesReader(data)
         result = AutocardContentConfig(data=[])

@@ -26,10 +26,6 @@ class ToolbarParser(BaseParser[ToolbarConfig]):
     def source_config_filename(cls) -> str:
         return 'toolbar.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'toolbar.json'
-
     def parse(self, data: bytes) -> ToolbarConfig:
         reader = BytesReader(data)
         result: ToolbarConfig = {'data': []}

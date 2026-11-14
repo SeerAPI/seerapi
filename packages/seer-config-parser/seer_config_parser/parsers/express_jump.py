@@ -30,10 +30,6 @@ class ExpressJumpParser(BaseParser[ExpressJumpConfig]):
     def source_config_filename(cls) -> str:
         return 'express_jump.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'expressJump.json'
-
     def parse(self, data: bytes) -> ExpressJumpConfig:
         reader = BytesReader(data)
         result: ExpressJumpConfig = {'root': {'item': []}}

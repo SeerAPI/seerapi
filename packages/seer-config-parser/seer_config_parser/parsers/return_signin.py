@@ -23,10 +23,6 @@ class ReturnSigninParser(BaseParser[_ReturnSigninData]):
     def source_config_filename(cls) -> str:
         return 'return_signin.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'return_signin.json'
-
     def parse(self, data: bytes) -> _ReturnSigninData:
         reader = BytesReader(data)
         result: _ReturnSigninData = {'item': []}

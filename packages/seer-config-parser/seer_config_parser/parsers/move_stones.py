@@ -39,10 +39,6 @@ class MoveStonesParser(BaseParser[MoveStonesConfig]):
     def source_config_filename(cls) -> str:
         return 'move_stones.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'moveStones.json'
-
     def parse(self, data: bytes) -> MoveStonesConfig:
         reader = BytesReader(data)
         result: MoveStonesConfig = {'root': None}

@@ -22,10 +22,6 @@ class SPTstarParser(BaseParser[_SPTstarData]):
     def source_config_filename(cls) -> str:
         return 'SPTstar.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'SPTstar.json'
-
     def parse(self, data: bytes) -> _SPTstarData:
         reader = BytesReader(data)
         result: _SPTstarData = {'item': []}

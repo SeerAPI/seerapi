@@ -26,10 +26,6 @@ class SkillTypeParser(BaseParser[SkillTypeConfig]):
     def source_config_filename(cls) -> str:
         return 'skillTypes.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'skillType.json'
-
     def parse(self, data: bytes) -> SkillTypeConfig:
         reader = BytesReader(data)
         result: SkillTypeConfig = {'root': {'item': []}}

@@ -32,10 +32,6 @@ class ErrorCodeAnalysisParser(BaseParser[ErrorCodeAnalysisConfig]):
     def source_config_filename(cls) -> str:
         return 'error_code_analysis.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'error_code_analysis.json'
-
     def parse(self, data: bytes) -> ErrorCodeAnalysisConfig:
         reader = BytesReader(data)
         result: ErrorCodeAnalysisConfig = {'root': {'errorpost': []}}

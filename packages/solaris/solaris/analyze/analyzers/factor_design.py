@@ -35,12 +35,12 @@ class DesignAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('newSuperDesign.json', 'achievements.json')
+            unity_paths=('new_super_design.json', 'achievements.json')
         )
 
     def analyze(self, session: Session) -> None:
         new_super_design_config: 'NewSuperDesignConfig' = self._get_data(
-            'unity', 'newSuperDesign.json'
+            'unity', 'new_super_design.json'
         )
         designs: list['DesignItem'] = new_super_design_config['root']['design']
         for item in designs:

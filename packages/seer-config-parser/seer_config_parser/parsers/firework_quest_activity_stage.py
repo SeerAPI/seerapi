@@ -24,10 +24,6 @@ class FireworkQuestActivityStageParser(BaseParser[_FireworkQuestActivityStageDat
     def source_config_filename(cls) -> str:
         return 'fireworkQuestActivityStage.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fireworkQuestActivityStage.json'
-
     def parse(self, data: bytes) -> _FireworkQuestActivityStageData:
         reader = BytesReader(data)
         result: _FireworkQuestActivityStageData = {'item': []}

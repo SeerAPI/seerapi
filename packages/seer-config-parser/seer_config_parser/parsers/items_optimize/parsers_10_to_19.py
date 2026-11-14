@@ -23,10 +23,6 @@ class ItemsOptimizeCatItems10Parser(BaseItemParser[Item10]):
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems10.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems10.json'
-
     def parse_item_fields(self, reader: BytesReader):
         return Item10(
             bean=reader.ReadSignedInt(),
@@ -66,10 +62,6 @@ class ItemsOptimizeCatItems11Parser(BaseItemParser[Item11]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems11.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems11.json'
 
     def parse_item_fields(self, reader: BytesReader):
         return Item11(
@@ -112,10 +104,6 @@ class ItemsOptimizeCatItems12Parser(BaseItemParser[Item12]):
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems12.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems12.json'
-
     def parse_item_fields(self, reader: BytesReader):
         return Item12(
             exchange_id=reader.ReadSignedInt(),
@@ -152,10 +140,6 @@ class ItemsOptimizeCatItems13Parser(BaseItemParser[Item13]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems13.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems13.json'
 
     def parse_item_fields(self, reader: BytesReader):
         return Item13(
@@ -199,10 +183,6 @@ class ItemsOptimizeCatItems14Parser(BaseItemParser[Item14]):
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems14.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems14.json'
-
     def parse_item_fields(self, reader: BytesReader):
         return Item14(
             bean=reader.ReadSignedInt(),
@@ -234,10 +214,6 @@ class ItemsOptimizeCatItems15Parser(BaseItemParser[Item15]):
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems15.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems15.json'
-
     def parse_item_fields(self, reader: BytesReader):
         return Item15(
             bean=reader.ReadSignedInt(),
@@ -268,10 +244,6 @@ class ItemsOptimizeCatItems16Parser(BaseItemParser[Item16]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems16.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems16.json'
 
     def parse_item_fields(self, reader: BytesReader):
         return Item16(
@@ -315,10 +287,6 @@ class ItemsOptimizeCatItems17Parser(BaseItemParser[Item17]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems17.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems17.json'
 
     def parse_item_fields(self, reader: BytesReader):
         return Item17(
@@ -369,10 +337,6 @@ class ItemsOptimizeCatItems18Parser(BaseItemParser[Item18]):
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems18.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems18.json'
-
     def parse_item_fields(self, reader: BytesReader):
         return Item18(
             bean=reader.ReadSignedInt(),
@@ -403,10 +367,6 @@ class ItemsOptimizeCatItems19Parser(BaseItemParser[Item19]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCatItems19.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCatItems19.json'
 
     def parse_item_fields(self, reader: BytesReader):
         return Item19(

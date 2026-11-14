@@ -19,10 +19,6 @@ class SPTrewardParser(BaseParser[_SPTrewardData]):
     def source_config_filename(cls) -> str:
         return 'SPTreward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'SPTreward.json'
-
     def parse(self, data: bytes) -> _SPTrewardData:
         reader = BytesReader(data)
         result: _SPTrewardData = {'item': []}

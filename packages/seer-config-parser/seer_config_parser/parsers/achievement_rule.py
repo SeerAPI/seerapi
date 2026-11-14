@@ -30,10 +30,6 @@ class AchievementRuleParser(BaseParser[AchievementRuleConfig]):
     def source_config_filename(cls) -> str:
         return 'achievement_rule.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'achievementRule.json'
-
     def parse(self, data: bytes) -> AchievementRuleConfig:
         reader = BytesReader(data)
         result: AchievementRuleConfig = {'achievement_rules': {'branch': []}}

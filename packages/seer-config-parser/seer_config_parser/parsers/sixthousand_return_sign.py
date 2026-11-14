@@ -21,10 +21,6 @@ class SixthousandReturnSignParser(BaseParser[_SixthousandReturnSignData]):
     def source_config_filename(cls) -> str:
         return 'sixthousandReturnSign.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'sixthousandReturnSign.json'
-
     def parse(self, data: bytes) -> _SixthousandReturnSignData:
         reader = BytesReader(data)
         result: _SixthousandReturnSignData = {'item': []}

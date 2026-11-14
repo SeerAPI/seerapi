@@ -65,10 +65,6 @@ class AchievementsParser(BaseParser[AchievementsConfig]):
     def source_config_filename(cls) -> str:
         return 'achievements.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'achievements.json'
-
     def _parse_rule_item(self, reader: BytesReader) -> AchievementRuleItem:
         """解析成就规则项"""
         # 按照IRuleItem.Parse的顺序读取字段

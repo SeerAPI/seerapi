@@ -24,10 +24,6 @@ class LanguageParser(BaseParser[LanguageConfig]):
     def source_config_filename(cls) -> str:
         return 'language.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'language.json'
-
     def parse(self, data: bytes) -> LanguageConfig:
         reader = BytesReader(data)
         result: LanguageConfig = {'root': {'item': []}}

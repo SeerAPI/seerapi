@@ -32,10 +32,6 @@ class ShopGiftParser(BaseParser[_ShopGiftData]):
     def source_config_filename(cls) -> str:
         return 'shop_gift.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopGift.json'
-
     def parse(self, data: bytes) -> _ShopGiftData:
         reader = BytesReader(data)
         result: _ShopGiftData = {'item': []}

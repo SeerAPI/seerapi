@@ -65,10 +65,6 @@ class MintmarkParser(BaseParser[MintmarkConfig]):
     def source_config_filename(cls) -> str:
         return 'mintmark.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'mintmark.json'
-
     def parse(self, data: bytes) -> MintmarkConfig:
         reader = BytesReader(data)
         result: MintmarkConfig = {'mint_marks': {'mint_mark': [], 'mintmark_class': []}}

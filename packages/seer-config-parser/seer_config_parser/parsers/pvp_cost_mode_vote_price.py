@@ -19,10 +19,6 @@ class PvpCostModeVotePriceParser(BaseParser[PvpCostModeVotePriceConfig]):
     def source_config_filename(cls) -> str:
         return 'pvpCostMode_votePrice.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpCostMode_votePrice.json'
-
     def parse(self, data: bytes) -> PvpCostModeVotePriceConfig:
         reader = BytesReader(data)
         result: PvpCostModeVotePriceConfig = {'item': []}

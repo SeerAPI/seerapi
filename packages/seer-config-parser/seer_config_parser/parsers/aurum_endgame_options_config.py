@@ -33,10 +33,6 @@ class AurumEndgameOptionsConfigParser(BaseParser[AurumEndgameOptionsConfigConfig
     def source_config_filename(cls) -> str:
         return 'aurumEndgameOptionsConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'aurumEndgameOptionsConfig.json'
-
     def parse(self, data: bytes) -> AurumEndgameOptionsConfigConfig:
         reader = BytesReader(data)
         result: AurumEndgameOptionsConfigConfig = {'root': {'item': []}}

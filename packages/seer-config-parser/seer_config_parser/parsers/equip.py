@@ -50,10 +50,6 @@ class EquipParser(BaseParser[EquipConfig]):
     def source_config_filename(cls) -> str:
         return 'equip.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'equip.json'
-
     def parse(self, data: bytes) -> EquipConfig:
         """解析装备配置二进制数据
 

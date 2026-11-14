@@ -38,10 +38,6 @@ class GemsParser(BaseParser[GemsConfig]):
     def source_config_filename(cls) -> str:
         return 'gems.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'gems.json'
-
     def parse(self, data: bytes) -> GemsConfig:
         reader = BytesReader(data)
         result: GemsConfig = {'gems': {'gem': []}}

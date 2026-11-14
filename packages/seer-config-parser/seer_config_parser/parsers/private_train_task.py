@@ -22,10 +22,6 @@ class PrivateTrainTaskParser(BaseParser[PrivateTrainTaskConfig]):
     def source_config_filename(cls) -> str:
         return 'privateTrainTask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'privateTrainTask.json'
-
     def parse(self, data: bytes) -> PrivateTrainTaskConfig:
         reader = BytesReader(data)
         result: PrivateTrainTaskConfig = {'data': []}

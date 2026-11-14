@@ -39,10 +39,6 @@ class PetFightSkinSkillReplaceParser(BaseParser[PetFightSkinSkillReplaceConfig])
     def source_config_filename(cls) -> str:
         return 'PetFightSkinSkillReplace.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'petFightSkinSkillReplace.json'
-
     def parse(self, data: bytes) -> PetFightSkinSkillReplaceConfig:
         reader = BytesReader(data)
         result: PetFightSkinSkillReplaceConfig = {'root': {'item': []}}

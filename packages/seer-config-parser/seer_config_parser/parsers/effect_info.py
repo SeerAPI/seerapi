@@ -44,10 +44,6 @@ class EffectInfoParser(BaseParser[EffectInfoConfig]):
     def source_config_filename(cls) -> str:
         return 'effectInfo.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'effectInfo.json'
-
     def parse(self, data: bytes) -> EffectInfoConfig:
         reader = BytesReader(data)
         result: EffectInfoConfig = {'root': {'effect': [], 'param_type': []}}

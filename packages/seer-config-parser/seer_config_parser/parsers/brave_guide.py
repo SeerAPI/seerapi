@@ -19,10 +19,6 @@ class BraveGuideParser(BaseParser[_BraveGuideData]):
     def source_config_filename(cls) -> str:
         return 'brave_guide.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'brave_guide.json'
-
     def parse(self, data: bytes) -> _BraveGuideData:
         reader = BytesReader(data)
         result: _BraveGuideData = {'item': []}

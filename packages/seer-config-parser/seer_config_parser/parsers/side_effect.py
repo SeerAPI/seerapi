@@ -23,10 +23,6 @@ class SideEffectParser(BaseParser[SideEffectConfig]):
     def source_config_filename(cls) -> str:
         return 'side_effect.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'side_effect.json'
-
     def parse(self, data: bytes) -> SideEffectConfig:
         reader = BytesReader(data)
         result: SideEffectConfig = {'side_effects': {'side_effect': []}}

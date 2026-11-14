@@ -30,10 +30,6 @@ class ShopAttireParser(BaseParser[_ShopAttireData]):
     def source_config_filename(cls) -> str:
         return 'shop_attire.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopAttire.json'
-
     def parse(self, data: bytes) -> _ShopAttireData:
         reader = BytesReader(data)
         result: _ShopAttireData = {'item': []}

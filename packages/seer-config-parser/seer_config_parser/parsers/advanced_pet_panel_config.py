@@ -52,10 +52,6 @@ class AdvancedPetPanelConfigParser(BaseParser[AdvancedPetPanelConfig]):
     def source_config_filename(cls) -> str:
         return 'advancedPetPanelConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'advancedPetPanelConfig.json'
-
     def parse(self, data: bytes) -> AdvancedPetPanelConfig:
         reader = BytesReader(data)
         result: AdvancedPetPanelConfig = {'root': {'task': []}}

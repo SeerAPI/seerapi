@@ -22,10 +22,6 @@ class ReturnMainParser(BaseParser[_ReturnMainData]):
     def source_config_filename(cls) -> str:
         return 'return_main.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'return_main.json'
-
     def parse(self, data: bytes) -> _ReturnMainData:
         reader = BytesReader(data)
         result: _ReturnMainData = {'item': []}

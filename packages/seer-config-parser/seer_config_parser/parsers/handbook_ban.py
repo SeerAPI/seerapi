@@ -19,10 +19,6 @@ class HandbookBanParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'handbook_ban.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'handbookBan.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

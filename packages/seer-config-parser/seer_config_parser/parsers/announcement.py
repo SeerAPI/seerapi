@@ -29,10 +29,6 @@ class AnnouncementParser(BaseParser[AnnouncementConfig]):
     def source_config_filename(cls) -> str:
         return 'announcement.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'announcement.json'
-
     def parse(self, data: bytes) -> AnnouncementConfig:
         reader = BytesReader(data)
         result: AnnouncementConfig = {'root': {'item': []}}

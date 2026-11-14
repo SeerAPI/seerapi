@@ -22,10 +22,6 @@ class MedaltaskParser(BaseParser[_MedaltaskData]):
     def source_config_filename(cls) -> str:
         return 'medaltask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'medaltask.json'
-
     def parse(self, data: bytes) -> _MedaltaskData:
         reader = BytesReader(data)
         result: _MedaltaskData = {'item': []}

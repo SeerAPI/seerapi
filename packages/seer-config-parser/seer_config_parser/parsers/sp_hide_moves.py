@@ -45,10 +45,6 @@ class SpHideMovesParser(BaseParser[SpHideMovesConfig]):
     def source_config_filename(cls) -> str:
         return 'sp_hide_moves.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'spHideMoves.json'
-
     def parse(self, data: bytes) -> SpHideMovesConfig:
         reader = BytesReader(data)
         result: SpHideMovesConfig = {'config': {'show_moves': [], 'sp_moves': []}}

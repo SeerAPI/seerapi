@@ -27,10 +27,6 @@ class AutocardNatureParser(BaseParser[AutocardNatureConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardNature.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardNature.json'
-
     def parse(self, data: bytes) -> AutocardNatureConfig:
         reader = BytesReader(data)
         result = AutocardNatureConfig(data=[])

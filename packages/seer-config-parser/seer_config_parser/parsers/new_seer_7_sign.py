@@ -23,10 +23,6 @@ class NewSeer7SignParser(BaseParser[_NewSeer7SignData]):
     def source_config_filename(cls) -> str:
         return 'newSeer7Sign.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'newSeer7Sign.json'
-
     def parse(self, data: bytes) -> _NewSeer7SignData:
         reader = BytesReader(data)
         result: _NewSeer7SignData = {'item': []}

@@ -19,10 +19,6 @@ class VenueInformationParser(BaseParser[VenueInformationConfig]):
     def source_config_filename(cls) -> str:
         return 'venueInformation.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'venueInformation.json'
-
     def parse(self, data: bytes) -> VenueInformationConfig:
         reader = BytesReader(data)
         result: VenueInformationConfig = {'data': []}

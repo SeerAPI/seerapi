@@ -24,10 +24,6 @@ class PreferentialBestParser(BaseParser[_PreferentialBestData]):
     def source_config_filename(cls) -> str:
         return 'PreferentialBest.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'preferentialBest.json'
-
     def parse(self, data: bytes) -> _PreferentialBestData:
         reader = BytesReader(data)
         result: _PreferentialBestData = {'item': []}

@@ -35,10 +35,6 @@ class PetSkinRewardParser(BaseParser[PetSkinRewardConfig]):
     def source_config_filename(cls) -> str:
         return 'pet_skin_reward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'petSkinReward.json'
-
     def parse(self, data: bytes) -> PetSkinRewardConfig:
         reader = BytesReader(data)
         result = PetSkinRewardConfig(data=[])

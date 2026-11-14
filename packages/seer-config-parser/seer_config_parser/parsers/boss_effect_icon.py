@@ -34,10 +34,6 @@ class BossEffectIconParser(BaseParser[BossEffectIconConfig]):
     def source_config_filename(cls) -> str:
         return 'bossEffectIcon.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'bossEffectIcon.json'
-
     def parse(self, data: bytes) -> BossEffectIconConfig:
         reader = BytesReader(data)
         result: BossEffectIconConfig = {'root': {'boss_effect': []}}

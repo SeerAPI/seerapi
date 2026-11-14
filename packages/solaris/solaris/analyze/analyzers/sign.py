@@ -59,12 +59,12 @@ class SignAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('signIconFight.json',),
+            unity_paths=('signIcon_fight.json',),
         )
 
     def analyze(self, session: Session) -> None:
         sign_icon_fight_config: '_SignIconFightConfig' = self._get_data(
-            'unity', 'signIconFight.json'
+            'unity', 'signIcon_fight.json'
         )
         sign_data: list['ItemItem'] = sign_icon_fight_config['config']['item']
 

@@ -41,10 +41,6 @@ class MintmarkElevareParser(BaseParser[MintmarkElevareConfig]):
     def source_config_filename(cls) -> str:
         return 'mintmarkElevare.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'mintmarkElevare.json'
-
     def parse(self, data: bytes) -> MintmarkElevareConfig:
         reader = BytesReader(data)
         result: MintmarkElevareConfig = {'mintmark_elevare': {'mintmark_elevare': []}}

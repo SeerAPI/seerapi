@@ -33,10 +33,6 @@ class SkinStorePoolParser(BaseParser[SkinStorePoolConfig]):
     def source_config_filename(cls) -> str:
         return 'skinStorePool.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'skinStorePool.json'
-
     def parse(self, data: bytes) -> SkinStorePoolConfig:
         reader = BytesReader(data)
         result: SkinStorePoolConfig = {'item': []}
@@ -87,10 +83,6 @@ class SkinStoreTicketParser(BaseParser[_SkinStoreTicketData]):
     def source_config_filename(cls) -> str:
         return 'skinStoreTicket.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'skinStoreTicket.json'
-
     def parse(self, data: bytes) -> _SkinStoreTicketData:
         reader = BytesReader(data)
         result: _SkinStoreTicketData = {'item': []}
@@ -136,10 +128,6 @@ class SkinStoreGachaParser(BaseParser[SkinStoreGachaConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'skinStoregacha.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'skinStoregacha.json'
 
     def parse(self, data: bytes) -> SkinStoreGachaConfig:
         reader = BytesReader(data)

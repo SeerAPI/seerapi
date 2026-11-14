@@ -23,10 +23,6 @@ class GlobalNumberParser(BaseParser[GlobalNumberConfig]):
     def source_config_filename(cls) -> str:
         return 'globalNumber.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'globalNumber.json'
-
     def parse(self, data: bytes) -> GlobalNumberConfig:
         reader = BytesReader(data)
         result: GlobalNumberConfig = {'root': {'item': []}}

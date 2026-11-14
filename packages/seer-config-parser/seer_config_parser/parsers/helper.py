@@ -33,10 +33,6 @@ class HelperParser(BaseParser[HelperConfig]):
     def source_config_filename(cls) -> str:
         return 'helper.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'helper.json'
-
     def parse(self, data: bytes) -> HelperConfig:
         reader = BytesReader(data)
         result = HelperConfig(data=[])

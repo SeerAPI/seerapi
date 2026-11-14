@@ -23,10 +23,6 @@ class ShopParser(BaseParser[_ShopData]):
     def source_config_filename(cls) -> str:
         return 'shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shop.json'
-
     def parse(self, data: bytes) -> _ShopData:
         reader = BytesReader(data)
         result: _ShopData = {'item': []}
@@ -68,10 +64,6 @@ class BaseShopParser(BaseParser[_BaseShopData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'baseShop.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'baseShop.json'
 
     def parse(self, data: bytes) -> _BaseShopData:
         reader = BytesReader(data)

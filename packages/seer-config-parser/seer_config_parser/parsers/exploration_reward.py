@@ -27,10 +27,6 @@ class ExplorationRewardParser(BaseParser[_ExplorationRewardData]):
     def source_config_filename(cls) -> str:
         return 'ExplorationReward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'ExplorationReward.json'
-
     def parse(self, data: bytes) -> _ExplorationRewardData:
         reader = BytesReader(data)
         result: _ExplorationRewardData = {'item': []}

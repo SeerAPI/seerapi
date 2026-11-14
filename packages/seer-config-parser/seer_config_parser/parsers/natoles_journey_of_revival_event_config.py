@@ -24,10 +24,6 @@ class NatolesJourneyOfRevivalEventConfigParser(
     def source_config_filename(cls) -> str:
         return 'natolesJourneyOfRevivalEventConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'natolesJourneyOfRevivalEventConfig.json'
-
     def parse(self, data: bytes) -> _NatolesJourneyOfRevivalEventConfigData:
         reader = BytesReader(data)
         result: _NatolesJourneyOfRevivalEventConfigData = {'item': []}

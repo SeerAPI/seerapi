@@ -22,10 +22,6 @@ class ArchivesBookParser(BaseParser[ArchivesBookConfig]):
     def source_config_filename(cls) -> str:
         return 'archivesBook.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'archivesBook.json'
-
     def parse(self, data: bytes) -> ArchivesBookConfig:
         reader = BytesReader(data)
         if not reader.read_bool():
@@ -82,10 +78,6 @@ class ArchivesStoryParser(BaseParser[ArchivesStoryConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'archivesStory.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'archivesStory.json'
 
     def parse(self, data: bytes) -> ArchivesStoryConfig:
         result = ArchivesStoryConfig(data=[])
@@ -200,10 +192,6 @@ class PetBookParser(BaseParser[PetBookConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'petbook.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'petbook.json'
 
     def parse(self, data: bytes) -> PetBookConfig:
         reader = BytesReader(data)
@@ -426,10 +414,6 @@ class PetAdvanceParser(BaseParser[PetAdvanceConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'pet_advance.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'petAdvance.json'
 
     def parse(self, data: bytes) -> PetAdvanceConfig:
         reader = BytesReader(data)

@@ -47,10 +47,6 @@ class SignIconFightParser(BaseParser[_SignIconFightConfig]):
     def source_config_filename(cls) -> str:
         return 'signIcon_fight.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'signIconFight.json'
-
     def parse(self, data: bytes) -> _SignIconFightConfig:
         reader = BytesReader(data)
         result: _SignIconFightConfig = {'config': {'item': []}}

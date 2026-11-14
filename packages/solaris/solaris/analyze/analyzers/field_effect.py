@@ -12,11 +12,11 @@ if TYPE_CHECKING:
 class FieldEffectAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return DataImportConfig(unity_paths=('effectBuff.json',))
+        return DataImportConfig(unity_paths=('effectbuff.json',))
 
     def analyze(self, session: Session) -> None:
         effect_buff_config: 'EffectBuffConfig' = self._get_data(
-            'unity', 'effectBuff.json'
+            'unity', 'effectbuff.json'
         )
         for item in effect_buff_config['root']['buff']:
             session.add(

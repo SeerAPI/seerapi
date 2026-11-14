@@ -30,10 +30,6 @@ class DungeonEnterParser(BaseParser[_DungeonEnterData]):
     def source_config_filename(cls) -> str:
         return 'dungeon_enter.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'dungeonEnter.json'
-
     def parse(self, data: bytes) -> _DungeonEnterData:
         reader = BytesReader(data)
         result: _DungeonEnterData = {'item': []}

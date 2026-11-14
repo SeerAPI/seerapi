@@ -22,10 +22,6 @@ class PvpAchieveParser(BaseParser[PvpAchieveConfig]):
     def source_config_filename(cls) -> str:
         return 'pvp_achieve.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpAchieve.json'
-
     def parse(self, data: bytes) -> PvpAchieveConfig:
         reader = BytesReader(data)
         result: PvpAchieveConfig = {'data': []}

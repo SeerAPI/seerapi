@@ -36,10 +36,6 @@ class FightTestLevelConfigParser(BaseParser[FightTestLevelConfigData]):
     def source_config_filename(cls) -> str:
         return 'fightTestLevelConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fightTestLevelConfig.json'
-
     def parse(self, data: bytes) -> FightTestLevelConfigData:
         reader = BytesReader(data)
         result: FightTestLevelConfigData = {'root': {'item': []}}

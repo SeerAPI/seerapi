@@ -19,10 +19,6 @@ class LevelConditionParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'LevelCondition.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'levelCondition.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

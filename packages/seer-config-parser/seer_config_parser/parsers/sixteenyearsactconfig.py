@@ -26,10 +26,6 @@ class SixteenyearsactconfigParser(BaseParser[_SixteenyearsactconfigData]):
     def source_config_filename(cls) -> str:
         return 'sixteenyearsactconfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'sixteenyearsactconfig.json'
-
     def parse(self, data: bytes) -> _SixteenyearsactconfigData:
         reader = BytesReader(data)
         result: _SixteenyearsactconfigData = {'item': []}

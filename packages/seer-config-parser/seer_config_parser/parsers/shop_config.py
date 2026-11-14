@@ -66,10 +66,6 @@ class ShopConfigParser(BaseParser[ShopConfig]):
     def source_config_filename(cls) -> str:
         return 'shop_config.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopConfig.json'
-
     def _parse_shop_item(self, reader: BytesReader) -> ShopItem:
         """解析商店物品项"""
         # 按照 IItemItem.Parse 的顺序读取字段

@@ -26,10 +26,6 @@ class BattlepassShopParser(BaseParser[_BattlepassShopData]):
     def source_config_filename(cls) -> str:
         return 'battlepass_shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'battlepassShop.json'
-
     def parse(self, data: bytes) -> _BattlepassShopData:
         reader = BytesReader(data)
         result: _BattlepassShopData = {'item': []}
@@ -76,10 +72,6 @@ class PassShopParser(BaseParser[_PassShopData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'pass_shop.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'passShop.json'
 
     def parse(self, data: bytes) -> _PassShopData:
         reader = BytesReader(data)

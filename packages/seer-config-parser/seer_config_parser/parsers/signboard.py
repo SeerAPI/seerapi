@@ -25,10 +25,6 @@ class SignboardParser(BaseParser[SignboardConfig]):
     def source_config_filename(cls) -> str:
         return 'Signboard.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Signboard.json'
-
     def parse(self, data: bytes) -> SignboardConfig:
         reader = BytesReader(data)
         result: SignboardConfig = {'data': []}

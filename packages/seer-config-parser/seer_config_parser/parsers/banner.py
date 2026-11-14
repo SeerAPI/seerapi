@@ -23,10 +23,6 @@ class BannerParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'banner.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'banner.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}
@@ -54,10 +50,6 @@ class BannerBisaifuParser(BaseParser[_Data]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'banner_bisaifu.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'bannerBisaifu.json'
 
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)

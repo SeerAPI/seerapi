@@ -24,10 +24,6 @@ class ExpTowerParser(BaseParser[_ExpTowerData]):
     def source_config_filename(cls) -> str:
         return 'exp_tower.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'expTower.json'
-
     def parse(self, data: bytes) -> _ExpTowerData:
         reader = BytesReader(data)
         result: _ExpTowerData = {'item': []}

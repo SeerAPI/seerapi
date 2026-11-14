@@ -49,7 +49,7 @@ class PetAnalyzer(BasePetAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return super().get_data_import_config() + DataImportConfig(
-            unity_paths=('pvpCostMode_cost.json', 'pvpVote.json'),
+            unity_paths=('pvpCostMode_cost.json', 'pvp_vote.json'),
         )
 
     def analyze(self, session: Session) -> None:
@@ -148,7 +148,7 @@ class PetAnalyzer(BasePetAnalyzer):
 
     def _collect_peak_memberships(self) -> dict[int, dict[str, int]]:
         memberships: dict[int, dict[str, int]] = defaultdict(dict)
-        pvp_ban_config: 'PvpBanConfig' = self._get_data('unity', 'pvpBan.json')
+        pvp_ban_config: 'PvpBanConfig' = self._get_data('unity', 'pvp_ban.json')
         pools = pvp_ban_config['data']
         # 源配置用内部编号关联投票表，数据库的分池 ID 则使用 quantity。
         counts = {item['id']: item['quantity'] for item in pools}
@@ -156,14 +156,14 @@ class PetAnalyzer(BasePetAnalyzer):
             for pet_id in pool['name']:
                 memberships[pet_id]['peak_pool_id'] = pool['quantity']
         pvp_ban_expert_config: 'PvpBanExpertConfig' = self._get_data(
-            'unity', 'pvpBanExpert.json'
+            'unity', 'pvp_ban_expert.json'
         )
         for pool in pvp_ban_expert_config['data']:
             for pet_id in split_string_arg(
                 pool['name'], split_char=';', handle_float=False
             ):
                 memberships[pet_id]['peak_expert_pool_id'] = pool['quantity']
-        pvp_vote_config: 'PvpVoteConfig' = self._get_data('unity', 'pvpVote.json')
+        pvp_vote_config: 'PvpVoteConfig' = self._get_data('unity', 'pvp_vote.json')
         for pool in pvp_vote_config['data']:
             if pool['id'] not in counts:
                 continue

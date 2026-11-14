@@ -24,10 +24,6 @@ class RedbadgeParser(BaseParser[_RedbadgeData]):
     def source_config_filename(cls) -> str:
         return 'redbadge.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'redbadge.json'
-
     def parse(self, data: bytes) -> _RedbadgeData:
         reader = BytesReader(data)
         result: _RedbadgeData = {'item': []}
@@ -76,10 +72,6 @@ class RedbadgeBisaifuParser(BaseParser[_RedbadgeBisaifuData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'redbadge_bisaifu.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'redbadgeBisaifu.json'
 
     def parse(self, data: bytes) -> _RedbadgeBisaifuData:
         reader = BytesReader(data)

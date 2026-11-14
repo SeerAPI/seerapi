@@ -30,10 +30,6 @@ class ServernameParser(BaseParser[ServernameConfig]):
     def source_config_filename(cls) -> str:
         return 'servername.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'servername.json'
-
     def parse(self, data: bytes) -> ServernameConfig:
         reader = BytesReader(data)
         result: ServernameConfig = {'root': {'list': []}}

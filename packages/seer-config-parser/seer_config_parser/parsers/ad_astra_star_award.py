@@ -20,10 +20,6 @@ class AdAstraStarAwardParser(BaseParser[_AdAstraStarAwardData]):
     def source_config_filename(cls) -> str:
         return 'AdAstraStarAward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdAstraStarAward.json'
-
     def parse(self, data: bytes) -> _AdAstraStarAwardData:
         reader = BytesReader(data)
         result: _AdAstraStarAwardData = {'item': []}

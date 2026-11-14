@@ -20,10 +20,6 @@ class MidleItemsParser(BaseParser[_MidleItemsData]):
     def source_config_filename(cls) -> str:
         return 'midleItems.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'midleItems.json'
-
     def parse(self, data: bytes) -> _MidleItemsData:
         reader = BytesReader(data)
         result: _MidleItemsData = {'items': []}

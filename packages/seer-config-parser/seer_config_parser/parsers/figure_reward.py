@@ -68,10 +68,6 @@ class FigureRewardParser(BaseParser[FigureRewardConfig]):
     def source_config_filename(cls) -> str:
         return 'figure_reward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'figureReward.json'
-
     def parse(self, data: bytes) -> FigureRewardConfig:
         reader = BytesReader(data)
         result: FigureRewardConfig = {'root': {'level': [], 'reward': []}}

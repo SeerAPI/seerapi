@@ -54,10 +54,6 @@ class GainWayParser(BaseParser[GainWayConfig]):
     def source_config_filename(cls) -> str:
         return 'gainWay.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'gainWay.json'
-
     def parse(self, data: bytes) -> GainWayConfig:
         reader = BytesReader(data)
         result: GainWayConfig = {'root': {'item': []}}

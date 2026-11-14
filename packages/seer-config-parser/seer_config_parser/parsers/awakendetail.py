@@ -69,10 +69,6 @@ class AwakenDetailParser(BaseParser[AwakenDetailConfig]):
     def source_config_filename(cls) -> str:
         return 'awakendetail.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'awakenDetail.json'
-
     def parse(self, data: bytes) -> AwakenDetailConfig:
         reader = BytesReader(data)
         result: AwakenDetailConfig = {'root': {'task': []}}

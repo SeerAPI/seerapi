@@ -39,15 +39,13 @@ parsers = import_parser_classes()
 run_all_parser(parsers, Path('bytes'), Path('source/unity'))
 ```
 
-自定义解析器继承 `seer_config_parser.base.BaseParser`，实现源文件名、输出文件名
+自定义解析器继承 `seer_config_parser.base.BaseParser`，实现源文件名
 和 `parse()` 方法。二进制读取工具位于 `seer_config_parser.bytes_reader`。
 旧的 `solaris.parse.*` 导入路径统一替换为 `seer_config_parser.*`。
 
 仅引用结果类型时：
 
 ```python
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -75,8 +73,6 @@ uv sync
 uv run pytest packages/seer-config-parser/tests
 uv run ruff check packages/seer-config-parser
 ```
-
-本包包含 `py.typed`，安装后可供类型检查器读取类型定义。
 
 ## 许可证
 

@@ -27,10 +27,6 @@ class BorucaStrategyParser(BaseParser[BorucaStrategyConfig]):
     def source_config_filename(cls) -> str:
         return 'boruca_strategy.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'borucaStrategy.json'
-
     def parse(self, data: bytes) -> BorucaStrategyConfig:
         reader = BytesReader(data)
         result: BorucaStrategyConfig = {'root': {'item': []}}

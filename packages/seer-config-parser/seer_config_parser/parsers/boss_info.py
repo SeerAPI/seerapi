@@ -21,10 +21,6 @@ class BossInfoParser(BaseParser[_BossInfoData]):
     def source_config_filename(cls) -> str:
         return 'bossInfo.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'bossInfo.json'
-
     def parse(self, data: bytes) -> _BossInfoData:
         reader = BytesReader(data)
         result: _BossInfoData = {'item': []}

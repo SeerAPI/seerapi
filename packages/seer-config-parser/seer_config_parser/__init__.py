@@ -4,7 +4,7 @@ from pathlib import Path
 import warnings
 
 from seer_config_parser._utils import change_workdir, import_all_classes
-from seer_config_parser.base import BaseParser
+from seer_config_parser.base import BaseParser, parsed_config_filename
 
 __package_name__ = 'seer-config-parser'
 try:
@@ -79,12 +79,13 @@ def import_parser_classes(
     )
     parsed_files = {}
     for parser in parsers:
-        filename = parser.parsed_config_filename()
+        filename = parsed_config_filename(parser.source_config_filename())
         if filename in parsed_files:
             warnings.warn(
                 f'解析器的输出文件名重复: "{filename}"，'
                 f'冲突的解析器: {parsed_files[filename].__name__} 和 {parser.__name__}，'
-                f'请修改解析器的输出文件名，或者删除重复的解析器',
+                f'输出文件名由 source_config_filename 推导，'
+                f'请检查这些解析器的源文件名',
                 UserWarning,
             )
         parsed_files[filename] = parser

@@ -29,10 +29,6 @@ class EventScheduleParser(BaseParser[EventScheduleConfig]):
     def source_config_filename(cls) -> str:
         return 'eventSchedule.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'eventSchedule.json'
-
     def parse(self, data: bytes) -> EventScheduleConfig:
         reader = BytesReader(data)
         result: EventScheduleConfig = {'root': {'item': []}}

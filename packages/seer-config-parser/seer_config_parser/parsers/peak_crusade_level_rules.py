@@ -33,10 +33,6 @@ class PeakCrusadeLevelRulesParser(BaseParser[PeakCrusadeLevelRulesConfig]):
     def source_config_filename(cls) -> str:
         return 'peakCrusade_levelRules.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'peakCrusadeLevelRules.json'
-
     def parse(self, data: bytes) -> PeakCrusadeLevelRulesConfig:
         reader = BytesReader(data)
         result: PeakCrusadeLevelRulesConfig = {'root': {'item': []}}

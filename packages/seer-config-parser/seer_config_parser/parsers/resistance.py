@@ -32,10 +32,6 @@ class ResistanceParser(BaseParser[ResistanceConfig]):
     def source_config_filename(cls) -> str:
         return 'resistance.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'resistance.json'
-
     def parse(self, data: bytes) -> ResistanceConfig:
         reader = BytesReader(data)
         result: ResistanceConfig = {'root': {'hurt': [], 'resistance': []}}

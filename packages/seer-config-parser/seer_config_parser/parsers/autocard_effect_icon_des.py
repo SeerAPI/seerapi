@@ -28,10 +28,6 @@ class AutocardEffectIconDesParser(BaseParser[AutocardEffectIconDesConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardEffectIconDes.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardEffectIconDes.json'
-
     def parse(self, data: bytes) -> AutocardEffectIconDesConfig:
         reader = BytesReader(data)
         result = AutocardEffectIconDesConfig(data=[])

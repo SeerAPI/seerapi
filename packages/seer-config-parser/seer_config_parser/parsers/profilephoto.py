@@ -35,10 +35,6 @@ class ProfilephotoParser(BaseParser[ProfilephotoConfig]):
     def source_config_filename(cls) -> str:
         return 'profilephoto.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'profilephoto.json'
-
     def parse(self, data: bytes) -> ProfilephotoConfig:
         reader = BytesReader(data)
         result: ProfilephotoConfig = {'root': {'item': []}}

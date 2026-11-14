@@ -39,10 +39,6 @@ class JackPotShopParser(BaseParser[JackPotShopConfig]):
     def source_config_filename(cls) -> str:
         return 'JackPotShop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'jackPotShop.json'
-
     def parse(self, data: bytes) -> JackPotShopConfig:
         reader = BytesReader(data)
         shops: _JackPotShopBlueChipShops = {
@@ -131,10 +127,6 @@ class JackPotShopTempParser(BaseParser[JackPotShopTempConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'JackPotShop_temp.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'jackPotShopTemp.json'
 
     def parse(self, data: bytes) -> JackPotShopTempConfig:
         reader = BytesReader(data)

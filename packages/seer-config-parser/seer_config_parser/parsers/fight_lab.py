@@ -23,10 +23,6 @@ class FightLabBossConfigParser(BaseParser[_FightLabBossConfigData]):
     def source_config_filename(cls) -> str:
         return 'fightLabBossConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fightLabBossConfig.json'
-
     def parse(self, data: bytes) -> _FightLabBossConfigData:
         reader = BytesReader(data)
         result: _FightLabBossConfigData = {'item': []}
@@ -70,10 +66,6 @@ class FightLabLevelConfigParser(BaseParser[_FightLabLevelConfigData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'fightLabLevelConfig.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fightLabLevelConfig.json'
 
     def parse(self, data: bytes) -> _FightLabLevelConfigData:
         reader = BytesReader(data)
@@ -131,10 +123,6 @@ class FightLabMonsterConfigParser(BaseParser[_FightLabMonsterConfigData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'fightLabMonsterConfig.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fightLabMonsterConfig.json'
 
     def parse(self, data: bytes) -> _FightLabMonsterConfigData:
         reader = BytesReader(data)

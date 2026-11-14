@@ -37,10 +37,6 @@ class ResistanceSpecifiedItemParser(BaseParser[ResistanceSpecifiedItemConfig]):
     def source_config_filename(cls) -> str:
         return 'ResistanceSpecifiedItem.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'resistanceSpecifiedItem.json'
-
     def parse(self, data: bytes) -> ResistanceSpecifiedItemConfig:
         reader = BytesReader(data)
         result: ResistanceSpecifiedItemConfig = {'root': {'item': []}}

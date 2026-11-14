@@ -42,10 +42,6 @@ class OpenBonusParser(BaseParser[OpenBonusConfig]):
     def source_config_filename(cls) -> str:
         return 'open_bonus.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'openBonus.json'
-
     def parse(self, data: bytes) -> OpenBonusConfig:
         reader = BytesReader(data)
         result: OpenBonusConfig = {'root': {'bonus': []}}

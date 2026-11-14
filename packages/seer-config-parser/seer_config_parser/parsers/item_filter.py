@@ -90,10 +90,6 @@ class ItemFilterParser(BaseParser[ItemFilterConfig]):
     def source_config_filename(cls) -> str:
         return 'itemFilter.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemFilter.json'
-
     def _parse_item_item(self, reader: BytesReader) -> ItemItem:
         """解析物品项"""
         # 严格按照 C# Parse 方法的顺序读取

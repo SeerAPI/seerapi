@@ -28,10 +28,6 @@ class StarDiamondShopParser(BaseParser[_StarDiamondShopData]):
     def source_config_filename(cls) -> str:
         return 'StarDiamondShop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'starDiamondShop.json'
-
     def parse(self, data: bytes) -> _StarDiamondShopData:
         reader = BytesReader(data)
         result: _StarDiamondShopData = {'item': []}

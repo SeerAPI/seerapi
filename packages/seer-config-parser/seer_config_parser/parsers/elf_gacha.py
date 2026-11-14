@@ -24,10 +24,6 @@ class ElGachaParser(BaseParser[_ElGachaData]):
     def source_config_filename(cls) -> str:
         return 'elGacha.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elGacha.json'
-
     def parse(self, data: bytes) -> _ElGachaData:
         reader = BytesReader(data)
         result: _ElGachaData = {'item': []}
@@ -82,10 +78,6 @@ class ElfGachaParser(BaseParser[_ElfGachaData]):
     def source_config_filename(cls) -> str:
         return 'elfGacha.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elfGacha.json'
-
     def parse(self, data: bytes) -> _ElfGachaData:
         reader = BytesReader(data)
         result: _ElfGachaData = {'item': []}
@@ -138,10 +130,6 @@ class ElfGachaDetailsParser(BaseParser[_ElfGachaDetailsData]):
     def source_config_filename(cls) -> str:
         return 'elfGachaDetails.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elfGachaDetails.json'
-
     def parse(self, data: bytes) -> _ElfGachaDetailsData:
         reader = BytesReader(data)
         result: _ElfGachaDetailsData = {'item': []}
@@ -191,10 +179,6 @@ class ElfGachaRewardParser(BaseParser[_ElfGachaRewardData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'elfGachaReward.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elfGachaReward.json'
 
     def parse(self, data: bytes) -> _ElfGachaRewardData:
         reader = BytesReader(data)
@@ -249,10 +233,6 @@ class ElfGachaStoreParser(BaseParser[_ElfGachaStoreData]):
     def source_config_filename(cls) -> str:
         return 'elfGachaStore.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elfGachaStore.json'
-
     def parse(self, data: bytes) -> _ElfGachaStoreData:
         reader = BytesReader(data)
         result: _ElfGachaStoreData = {'item': []}
@@ -297,10 +277,6 @@ class ElfGachaTaskParser(BaseParser[_ElfGachaTaskData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'elfGachaTask.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elfGachaTask.json'
 
     def parse(self, data: bytes) -> _ElfGachaTaskData:
         reader = BytesReader(data)

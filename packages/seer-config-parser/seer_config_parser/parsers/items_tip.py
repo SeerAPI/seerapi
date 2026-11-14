@@ -38,10 +38,6 @@ class ItemsTipParser(BaseParser[ItemsTipConfig]):
     def source_config_filename(cls) -> str:
         return 'itemsTip.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsTip.json'
-
     def parse(self, data: bytes) -> ItemsTipConfig:
         reader = BytesReader(data)
         result: ItemsTipConfig = {'root': {'item': []}}

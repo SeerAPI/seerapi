@@ -28,10 +28,6 @@ class PrivateShopParser(BaseParser[_PrivateShopData]):
     def source_config_filename(cls) -> str:
         return 'privateShop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'privateShop.json'
-
     def parse(self, data: bytes) -> _PrivateShopData:
         reader = BytesReader(data)
         result: _PrivateShopData = {'item': []}
@@ -79,10 +75,6 @@ class PrivateSignParser(BaseParser[_PrivateSignData]):
     def source_config_filename(cls) -> str:
         return 'privateSign.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'privateSign.json'
-
     def parse(self, data: bytes) -> _PrivateSignData:
         reader = BytesReader(data)
         result: _PrivateSignData = {'item': []}
@@ -126,10 +118,6 @@ class PrivateCostDiamondRewardParser(BaseParser[_PrivateCostDiamondRewardData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'privateCostDiamondReward.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'privateCostDiamondReward.json'
 
     def parse(self, data: bytes) -> _PrivateCostDiamondRewardData:
         reader = BytesReader(data)

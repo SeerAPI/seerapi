@@ -18,10 +18,6 @@ class ExchangeRestrictParser(BaseParser[_ExchangeRestrictData]):
     def source_config_filename(cls) -> str:
         return 'exchangeRestrict.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'exchangeRestrict.json'
-
     def parse(self, data: bytes) -> _ExchangeRestrictData:
         reader = BytesReader(data)
         result: _ExchangeRestrictData = {'item': []}

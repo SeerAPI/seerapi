@@ -45,10 +45,6 @@ class ItemTypeParser(BaseParser[ItemTypeConfig]):
     def source_config_filename(cls) -> str:
         return 'itemType.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemType.json'
-
     def parse(self, data: bytes) -> ItemTypeConfig:
         reader = BytesReader(data)
         result: ItemTypeConfig = {'root': {'list': []}}

@@ -18,10 +18,6 @@ class EffectTagParser(BaseParser[EffectTagConfig]):
     def source_config_filename(cls) -> str:
         return 'effectag.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'effectag.json'
-
     def parse(self, data: bytes) -> EffectTagConfig:
         result = EffectTagConfig(data=[])
         reader = BytesReader(data)

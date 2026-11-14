@@ -20,10 +20,6 @@ class GodWeaponKenzhateBossParser(BaseParser[_GodWeaponKenzhateBossData]):
     def source_config_filename(cls) -> str:
         return 'GodWeaponKenzhateBoss.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'godWeaponKenzhateBoss.json'
-
     def parse(self, data: bytes) -> _GodWeaponKenzhateBossData:
         reader = BytesReader(data)
         result: _GodWeaponKenzhateBossData = {'item': []}

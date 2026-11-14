@@ -19,10 +19,6 @@ class MallrefreshParser(BaseParser[_MallrefreshData]):
     def source_config_filename(cls) -> str:
         return 'mallrefresh.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'mallrefresh.json'
-
     def parse(self, data: bytes) -> _MallrefreshData:
         reader = BytesReader(data)
         result: _MallrefreshData = {'item': []}

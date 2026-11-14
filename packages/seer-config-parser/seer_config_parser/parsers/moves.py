@@ -66,10 +66,6 @@ class MovesParser(BaseParser[MovesConfig]):
     def source_config_filename(cls) -> str:
         return 'moves.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'moves.json'
-
     def parse(self, data: bytes) -> MovesConfig:
         reader = BytesReader(data)
         result: MovesConfig = {'root': None}
@@ -170,10 +166,6 @@ class MoveFgtvDesParser(BaseParser[MoveFgtvDesConfig]):
     def source_config_filename(cls) -> str:
         return 'MoveFgtvDes.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'moveFgtvDes.json'
-
     def parse(self, data: bytes) -> MoveFgtvDesConfig:
         reader = BytesReader(data)
         result: MoveFgtvDesConfig = {'root': None}
@@ -224,10 +216,6 @@ class MoveChangeParser(BaseParser[MoveChangeConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'move_change.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'moveChange.json'
 
     def parse(self, data: bytes) -> MoveChangeConfig:
         reader = BytesReader(data)

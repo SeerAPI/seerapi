@@ -27,10 +27,6 @@ class StartrekbossconfigParser(BaseParser[_StartrekbossconfigData]):
     def source_config_filename(cls) -> str:
         return 'Startrekbossconfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'startrekbossconfig.json'
-
     def parse(self, data: bytes) -> _StartrekbossconfigData:
         reader = BytesReader(data)
         result: _StartrekbossconfigData = {'item': []}
@@ -75,10 +71,6 @@ class StartrekbossfightParser(BaseParser[_StartrekbossfightData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'Startrekbossfight.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'startrekbossfight.json'
 
     def parse(self, data: bytes) -> _StartrekbossfightData:
         reader = BytesReader(data)
@@ -131,10 +123,6 @@ class StartrekbuffinfoParser(BaseParser[_StartrekbuffinfoData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'Startrekbuffinfo.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'startrekbuffinfo.json'
 
     def parse(self, data: bytes) -> _StartrekbuffinfoData:
         reader = BytesReader(data)

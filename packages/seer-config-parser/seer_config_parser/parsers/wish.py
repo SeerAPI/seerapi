@@ -104,10 +104,6 @@ class WishsuitParser(BaseParser[WishsuitConfig]):
     def source_config_filename(cls) -> str:
         return 'Wishsuit.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'wishsuit.json'
-
     def parse(self, data: bytes) -> WishsuitConfig:
         reader = BytesReader(data)
         result: WishsuitConfig = {'wishsuits': None}
@@ -147,10 +143,6 @@ class WishskinParser(BaseParser[WishskinConfig]):
     def source_config_filename(cls) -> str:
         return 'Wishskin.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'wishskin.json'
-
     def parse(self, data: bytes) -> WishskinConfig:
         reader = BytesReader(data)
         result: WishskinConfig = {'wishskins': None}
@@ -183,10 +175,6 @@ class WishpetParser(BaseParser[WishpetConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'Wishpet.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'wishpet.json'
 
     def parse(self, data: bytes) -> WishpetConfig:
         reader = BytesReader(data)
@@ -221,10 +209,6 @@ class WishpartParser(BaseParser[WishpartConfig]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'Wishpart.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'wishpart.json'
 
     def parse(self, data: bytes) -> WishpartConfig:
         reader = BytesReader(data)

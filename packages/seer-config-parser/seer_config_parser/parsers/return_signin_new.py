@@ -29,10 +29,6 @@ class ReturnSigninNewParser(BaseParser[_ReturnSigninNewData]):
     def source_config_filename(cls) -> str:
         return 'return_signin_new.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'return_signin_new.json'
-
     def parse(self, data: bytes) -> _ReturnSigninNewData:
         reader = BytesReader(data)
         result: _ReturnSigninNewData = {'item': []}

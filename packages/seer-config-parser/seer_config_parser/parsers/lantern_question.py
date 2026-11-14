@@ -33,10 +33,6 @@ class LanternQuestionParser(BaseParser[LanternQuestionConfig]):
     def source_config_filename(cls) -> str:
         return 'lanternQuestion.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'lanternQuestion.json'
-
     def parse(self, data: bytes) -> LanternQuestionConfig:
         reader = BytesReader(data)
         result: LanternQuestionConfig = {'root': {'lantern_question': []}}

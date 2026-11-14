@@ -30,10 +30,6 @@ class PetEffectIconParser(BaseParser[PetEffectIconConfig]):
     def source_config_filename(cls) -> str:
         return 'petEffectIcon.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'petEffectIcon.json'
-
     def parse(self, data: bytes) -> PetEffectIconConfig:
         reader = BytesReader(data)
         result = PetEffectIconConfig(data=[])

@@ -25,10 +25,6 @@ class TeamTaskInfoParser(BaseParser[_TeamTaskInfoData]):
     def source_config_filename(cls) -> str:
         return 'TeamTaskInfo.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'TeamTaskInfo.json'
-
     def parse(self, data: bytes) -> _TeamTaskInfoData:
         reader = BytesReader(data)
         result: _TeamTaskInfoData = {'item': []}

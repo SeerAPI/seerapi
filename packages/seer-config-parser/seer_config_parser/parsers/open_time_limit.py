@@ -28,10 +28,6 @@ class OpenTimeLimitParser(BaseParser[_OpenTimeLimitData]):
     def source_config_filename(cls) -> str:
         return 'open_time_limit.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'open_time_limit.json'
-
     def parse(self, data: bytes) -> _OpenTimeLimitData:
         reader = BytesReader(data)
         result: _OpenTimeLimitData = {'ActivityConfigPool': None}

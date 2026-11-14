@@ -21,10 +21,6 @@ class PassRewardParser(BaseParser[_PassRewardData]):
     def source_config_filename(cls) -> str:
         return 'pass_reward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pass_reward.json'
-
     def parse(self, data: bytes) -> _PassRewardData:
         reader = BytesReader(data)
         result: _PassRewardData = {'item': []}

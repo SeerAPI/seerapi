@@ -42,10 +42,6 @@ class FragmentParser(BaseParser[FragmentConfig]):
     def source_config_filename(cls) -> str:
         return 'Fragment.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'fragment.json'
-
     def parse(self, data: bytes) -> FragmentConfig:
         reader = BytesReader(data)
         result: FragmentConfig = {'root': None}

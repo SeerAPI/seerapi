@@ -26,10 +26,6 @@ class H512thTaskParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'h5_12th_task.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'h512thTask.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

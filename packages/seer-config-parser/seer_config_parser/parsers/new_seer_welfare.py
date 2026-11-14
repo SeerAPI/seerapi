@@ -25,10 +25,6 @@ class NewSeerWelfareParser(BaseParser[_NewSeerWelfareData]):
     def source_config_filename(cls) -> str:
         return 'NewSeerWelfare.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'NewSeerWelfare.json'
-
     def parse(self, data: bytes) -> _NewSeerWelfareData:
         reader = BytesReader(data)
         result: _NewSeerWelfareData = {'item': []}

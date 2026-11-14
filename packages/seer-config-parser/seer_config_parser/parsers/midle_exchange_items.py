@@ -26,10 +26,6 @@ class MidleExchangeItemsParser(BaseParser[_MidleExchangeItemsData]):
     def source_config_filename(cls) -> str:
         return 'midleExchangeItems.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'midleExchangeItems.json'
-
     def parse(self, data: bytes) -> _MidleExchangeItemsData:
         reader = BytesReader(data)
         result: _MidleExchangeItemsData = {'items': []}

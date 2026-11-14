@@ -32,10 +32,6 @@ class ActiveSortParser(BaseParser[_ActiveSortData]):
     def source_config_filename(cls) -> str:
         return 'active_sort.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'activeSort.json'
-
     def parse(self, data: bytes) -> _ActiveSortData:
         reader = BytesReader(data)
         result: _ActiveSortData = {'item': []}
@@ -114,10 +110,6 @@ class ActiveSortBisaifuParser(BaseParser[_ActiveSortBisaifuData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'active_sort_bisaifu.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'activeSortBisaifu.json'
 
     def parse(self, data: bytes) -> _ActiveSortBisaifuData:
         reader = BytesReader(data)

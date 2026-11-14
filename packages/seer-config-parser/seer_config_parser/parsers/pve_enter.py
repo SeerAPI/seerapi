@@ -30,10 +30,6 @@ class PveEnterParser(BaseParser[_PveEnterData]):
     def source_config_filename(cls) -> str:
         return 'pveEnter.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pveEnter.json'
-
     def parse(self, data: bytes) -> _PveEnterData:
         reader = BytesReader(data)
         result: _PveEnterData = {'item': []}

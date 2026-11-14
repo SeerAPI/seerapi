@@ -33,10 +33,6 @@ class ItemsOptimizeCatParser(BaseParser[ItemsOptimizeCatConfig]):
     def source_config_filename(cls) -> str:
         return 'itemsOptimizeCat.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemsOptimizeCat.json'
-
     def parse(self, data: bytes) -> ItemsOptimizeCatConfig:
         reader = BytesReader(data)
         result: ItemsOptimizeCatConfig = {'root': {'cats': []}}

@@ -23,10 +23,6 @@ class DiamonBoxParser(BaseParser[_DiamonBoxData]):
     def source_config_filename(cls) -> str:
         return 'diamon_box.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'diamonBox.json'
-
     def parse(self, data: bytes) -> _DiamonBoxData:
         reader = BytesReader(data)
         result: _DiamonBoxData = {'item': []}

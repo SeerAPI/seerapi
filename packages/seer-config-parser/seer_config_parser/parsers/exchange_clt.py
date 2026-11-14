@@ -36,10 +36,6 @@ class ExchangeCltParser(BaseParser[_ExchangeCltData]):
     def source_config_filename(cls) -> str:
         return 'exchange_clt.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'exchangeClt.json'
-
     def parse(self, data: bytes) -> _ExchangeCltData:
         reader = BytesReader(data)
         result: _ExchangeCltData = {'item': []}

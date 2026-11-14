@@ -25,10 +25,6 @@ class ConstFieldsParser(BaseParser[ConstFieldsConfig]):
     def source_config_filename(cls) -> str:
         return 'const_fields.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'constFields.json'
-
     def parse(self, data: bytes) -> ConstFieldsConfig:
         reader = BytesReader(data)
         result: ConstFieldsConfig = {'root': {'item': []}}

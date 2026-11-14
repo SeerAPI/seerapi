@@ -24,10 +24,6 @@ class FrameInfoParser(BaseParser[FrameInfoConfig]):
     def source_config_filename(cls) -> str:
         return 'FrameInfo.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'frameInfo.json'
-
     def parse(self, data: bytes) -> FrameInfoConfig:
         reader = BytesReader(data)
         result: FrameInfoConfig = {'root': {'item': []}}

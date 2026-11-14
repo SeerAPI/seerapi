@@ -49,10 +49,6 @@ class BattleEffectsParser(BaseParser[BattleEffectsConfig]):
     def source_config_filename(cls) -> str:
         return 'battle_effects.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'battleEffects.json'
-
     def parse(self, data: bytes) -> BattleEffectsConfig:
         """解析战斗效果二进制数据
 

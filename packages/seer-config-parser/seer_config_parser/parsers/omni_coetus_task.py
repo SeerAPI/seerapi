@@ -26,10 +26,6 @@ class OmniCoetusTaskParser(BaseParser[_OmniCoetusTaskData]):
     def source_config_filename(cls) -> str:
         return 'omniCoetus_task.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'omniCoetus_task.json'
-
     def parse(self, data: bytes) -> _OmniCoetusTaskData:
         reader = BytesReader(data)
         result: _OmniCoetusTaskData = {'item': []}

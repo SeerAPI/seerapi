@@ -23,10 +23,6 @@ class BorucashopParser(BaseParser[_BorucashopData]):
     def source_config_filename(cls) -> str:
         return 'borucashop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'borucashop.json'
-
     def parse(self, data: bytes) -> _BorucashopData:
         reader = BytesReader(data)
         result: _BorucashopData = {'item': []}

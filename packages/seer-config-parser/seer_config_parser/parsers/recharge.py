@@ -24,10 +24,6 @@ class RechargeParser(BaseParser[_RechargeData]):
     def source_config_filename(cls) -> str:
         return 'recharge.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'recharge.json'
-
     def parse(self, data: bytes) -> _RechargeData:
         reader = BytesReader(data)
         result: _RechargeData = {'item': []}

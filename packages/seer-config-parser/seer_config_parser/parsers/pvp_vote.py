@@ -35,10 +35,6 @@ class PvpVoteParser(BaseParser[PvpVoteConfig]):
     def source_config_filename(cls) -> str:
         return 'pvp_vote.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpVote.json'
-
     def parse(self, data: bytes) -> PvpVoteConfig:
         reader = BytesReader(data)
         result: PvpVoteConfig = {'data': []}

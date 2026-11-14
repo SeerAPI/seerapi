@@ -23,10 +23,6 @@ class PveBossBraveTowerParser(BaseParser[_PveBossBraveTowerData]):
     def source_config_filename(cls) -> str:
         return 'PveBossBraveTower.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pveBossBraveTower.json'
-
     def parse(self, data: bytes) -> _PveBossBraveTowerData:
         reader = BytesReader(data)
         result: _PveBossBraveTowerData = {'item': []}
@@ -84,10 +80,6 @@ class PveBossExperienceTrainingParser(BaseParser[_PveBossExperienceTrainingData]
     def source_config_filename(cls) -> str:
         return 'PveBossExperienceTraining.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pveBossExperienceTraining.json'
-
     def parse(self, data: bytes) -> _PveBossExperienceTrainingData:
         reader = BytesReader(data)
         result: _PveBossExperienceTrainingData = {'item': []}
@@ -142,10 +134,6 @@ class PveBossLearningTrainingParser(BaseParser[_PveBossLearningTrainingData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'PveBossLearningTraining.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pveBossLearningTraining.json'
 
     def parse(self, data: bytes) -> _PveBossLearningTrainingData:
         reader = BytesReader(data)

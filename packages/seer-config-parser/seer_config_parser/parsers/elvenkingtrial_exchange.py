@@ -71,10 +71,6 @@ class ElvenKingTrialExchangeParser(BaseParser[ElvenKingTrialExchangeConfig]):
     def source_config_filename(cls) -> str:
         return 'elvenkingtrial_exchange.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'elvenKingTrialExchange.json'
-
     def parse(self, data: bytes) -> ElvenKingTrialExchangeConfig:
         reader = BytesReader(data)
         result: ElvenKingTrialExchangeConfig = {'root': None}

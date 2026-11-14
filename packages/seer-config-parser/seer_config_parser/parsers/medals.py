@@ -33,10 +33,6 @@ class MedalsParser(BaseParser[MedalsConfig]):
     def source_config_filename(cls) -> str:
         return 'medals.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'medals.json'
-
     def parse(self, data: bytes) -> MedalsConfig:
         reader = BytesReader(data)
         result: MedalsConfig = {'medals': {'medal': []}}

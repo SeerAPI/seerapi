@@ -31,10 +31,6 @@ class NewSeParser(BaseParser[NewSeConfig]):
     def source_config_filename(cls) -> str:
         return 'new_se.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'new_se.json'
-
     def parse(self, data: bytes) -> NewSeConfig:
         result: NewSeConfig = {'NewSe': {'NewSeIdx': []}}
         reader = BytesReader(data)

@@ -27,10 +27,6 @@ class AimatParser(BaseParser[AimatConfig]):
     def source_config_filename(cls) -> str:
         return 'aimat.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'aimat.json'
-
     def parse(self, data: bytes) -> AimatConfig:
         reader = BytesReader(data)
         result: AimatConfig = {'root': {'item': []}}

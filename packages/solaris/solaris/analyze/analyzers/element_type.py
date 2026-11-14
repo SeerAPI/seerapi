@@ -18,10 +18,10 @@ if TYPE_CHECKING:
 class ElementTypeAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return DataImportConfig(unity_paths=('skillType.json', 'typesRelation.json'))
+        return DataImportConfig(unity_paths=('skillTypes.json', 'typesRelation.json'))
 
     def analyze(self, session: Session) -> None:
-        skill_type_config: 'SkillTypeConfig' = self._get_data('unity', 'skillType.json')
+        skill_type_config: 'SkillTypeConfig' = self._get_data('unity', 'skillTypes.json')
         items = skill_type_config['root']['item']
         name_to_id = {item['en'][0]: item['id'] for item in items if not item['is_dou']}
         for item in items:

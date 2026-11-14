@@ -31,10 +31,6 @@ class ActivityCenterParser(BaseParser[_ActivityCenterData]):
     def source_config_filename(cls) -> str:
         return 'ActivityCenter.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'ActivityCenter.json'
-
     def parse(self, data: bytes) -> _ActivityCenterData:
         reader = BytesReader(data)
         result: _ActivityCenterData = {'item': []}
@@ -89,10 +85,6 @@ class ActivityCenterBisaifuParser(BaseParser[_ActivityCenterBisaifuData]):
     @classmethod
     def source_config_filename(cls) -> str:
         return 'ActivityCenter_bisaifu.bytes'
-
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'ActivityCenter_bisaifu.json'
 
     def parse(self, data: bytes) -> _ActivityCenterBisaifuData:
         reader = BytesReader(data)

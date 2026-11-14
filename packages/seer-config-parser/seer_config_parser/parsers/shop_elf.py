@@ -30,10 +30,6 @@ class ShopElfParser(BaseParser[_ShopElfData]):
     def source_config_filename(cls) -> str:
         return 'shop_elf.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopElf.json'
-
     def parse(self, data: bytes) -> _ShopElfData:
         reader = BytesReader(data)
         result: _ShopElfData = {'item': []}

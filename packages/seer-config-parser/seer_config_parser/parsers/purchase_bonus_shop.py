@@ -25,10 +25,6 @@ class PurchaseBonusShopParser(BaseParser[_PurchaseBonusShopData]):
     def source_config_filename(cls) -> str:
         return 'purchaseBonus_shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'purchaseBonusShop.json'
-
     def parse(self, data: bytes) -> _PurchaseBonusShopData:
         reader = BytesReader(data)
         result: _PurchaseBonusShopData = {'item': []}

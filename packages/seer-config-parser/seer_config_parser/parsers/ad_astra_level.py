@@ -23,10 +23,6 @@ class AdAstraLevelParser(BaseParser[_AdAstraLevelData]):
     def source_config_filename(cls) -> str:
         return 'AdAstraLevel.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdAstraLevel.json'
-
     def parse(self, data: bytes) -> _AdAstraLevelData:
         reader = BytesReader(data)
         result: _AdAstraLevelData = {'item': []}

@@ -32,10 +32,6 @@ class AttirerecycleParser(BaseParser[AttirerecycleConfig]):
     def source_config_filename(cls) -> str:
         return 'Attirerecycle.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Attirerecycle.json'
-
     def parse(self, data: bytes) -> AttirerecycleConfig:
         reader = BytesReader(data)
         result: AttirerecycleConfig = {'attirerecycles': {'attirerecycle': []}}

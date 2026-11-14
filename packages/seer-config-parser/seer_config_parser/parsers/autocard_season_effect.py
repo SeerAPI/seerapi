@@ -37,10 +37,6 @@ class AutocardSeasonEffectParser(BaseParser[AutocardSeasonEffectConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardSeasonEffect.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardSeasonEffect.json'
-
     def parse(self, data: bytes) -> AutocardSeasonEffectConfig:
         reader = BytesReader(data)
         result = AutocardSeasonEffectConfig(data=[])

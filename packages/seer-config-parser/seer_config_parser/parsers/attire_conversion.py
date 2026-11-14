@@ -35,10 +35,6 @@ class AttireconversionParser(BaseParser[AttireconversionConfig]):
     def source_config_filename(cls) -> str:
         return 'Attireconversion.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Attireconversion.json'
-
     def parse(self, data: bytes) -> AttireconversionConfig:
         reader = BytesReader(data)
         result: AttireconversionConfig = {'attireconversions': {'attireconversion': []}}

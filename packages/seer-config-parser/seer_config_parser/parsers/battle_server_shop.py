@@ -26,10 +26,6 @@ class BattleServerShopParser(BaseParser[_BattleServerShopData]):
     def source_config_filename(cls) -> str:
         return 'BattleServerShop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'battleServerShop.json'
-
     def parse(self, data: bytes) -> _BattleServerShopData:
         reader = BytesReader(data)
         result: _BattleServerShopData = {'item': []}

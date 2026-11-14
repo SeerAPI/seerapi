@@ -24,10 +24,6 @@ class AdAstraShopParser(BaseParser[_AdAstraShopData]):
     def source_config_filename(cls) -> str:
         return 'AdAstraShop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdAstraShop.json'
-
     def parse(self, data: bytes) -> _AdAstraShopData:
         reader = BytesReader(data)
         result: _AdAstraShopData = {'item': []}

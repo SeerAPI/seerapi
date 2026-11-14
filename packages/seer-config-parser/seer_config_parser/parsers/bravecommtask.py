@@ -27,10 +27,6 @@ class BravecommtaskParser(BaseParser[_BravecommtaskData]):
     def source_config_filename(cls) -> str:
         return 'Bravecommtask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Bravecommtask.json'
-
     def parse(self, data: bytes) -> _BravecommtaskData:
         reader = BytesReader(data)
         result: _BravecommtaskData = {'item': []}

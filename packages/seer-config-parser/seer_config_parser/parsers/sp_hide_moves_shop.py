@@ -26,10 +26,6 @@ class SpHideMovesShopParser(BaseParser[_SpHideMovesShopData]):
     def source_config_filename(cls) -> str:
         return 'sp_hide_moves_shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'spHideMovesShop.json'
-
     def parse(self, data: bytes) -> _SpHideMovesShopData:
         reader = BytesReader(data)
         result: _SpHideMovesShopData = {'item': []}

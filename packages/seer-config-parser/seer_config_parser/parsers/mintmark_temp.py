@@ -56,10 +56,6 @@ class MintmarkTempParser(BaseParser[MintmarkTempConfig]):
     def source_config_filename(cls) -> str:
         return 'mintmark_temp.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'mintmarkTemp.json'
-
     def parse(self, data: bytes) -> MintmarkTempConfig:
         reader = BytesReader(data)
         result: MintmarkTempConfig = {

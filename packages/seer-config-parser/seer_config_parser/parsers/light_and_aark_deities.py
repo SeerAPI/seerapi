@@ -26,10 +26,6 @@ class LightAndAarkDeitiesParser(BaseParser[_Data]):
     def source_config_filename(cls) -> str:
         return 'LightAndAarkDeities.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'lightAndAarkDeities.json'
-
     def parse(self, data: bytes) -> _Data:
         reader = BytesReader(data)
         result: _Data = {'data': []}

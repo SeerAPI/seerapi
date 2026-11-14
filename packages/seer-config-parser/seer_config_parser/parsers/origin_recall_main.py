@@ -29,10 +29,6 @@ class OriginRecallMainParser(BaseParser[_OriginRecallMainData]):
     def source_config_filename(cls) -> str:
         return 'OriginRecall_Main.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'OriginRecall_Main.json'
-
     def parse(self, data: bytes) -> _OriginRecallMainData:
         reader = BytesReader(data)
         result: _OriginRecallMainData = {'item': []}

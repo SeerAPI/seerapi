@@ -23,10 +23,6 @@ class GlobalStrParser(BaseParser[GlobalStrConfig]):
     def source_config_filename(cls) -> str:
         return 'globalStr.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'globalStr.json'
-
     def parse(self, data: bytes) -> GlobalStrConfig:
         reader = BytesReader(data)
         result: GlobalStrConfig = {'root': {'item': []}}

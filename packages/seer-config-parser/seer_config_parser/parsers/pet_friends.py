@@ -27,10 +27,6 @@ class PetFriendsParser(BaseParser[PetFriendsConfig]):
     def source_config_filename(cls) -> str:
         return 'pet_friends.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'petFriends.json'
-
     def parse(self, data: bytes) -> PetFriendsConfig:
         reader = BytesReader(data)
         result: PetFriendsConfig = {'pet_friends': {'friendship': []}}

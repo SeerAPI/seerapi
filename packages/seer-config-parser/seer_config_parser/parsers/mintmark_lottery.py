@@ -51,10 +51,6 @@ class MintmarkLotteryParser(BaseParser[MintmarkLotteryConfig]):
     def source_config_filename(cls) -> str:
         return 'mintmark_lottery.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'mintmarkLottery.json'
-
     def parse(self, data: bytes) -> MintmarkLotteryConfig:
         reader = BytesReader(data)
         result: MintmarkLotteryConfig = {'mintmarks': {'menu': [], 'shop': None}}

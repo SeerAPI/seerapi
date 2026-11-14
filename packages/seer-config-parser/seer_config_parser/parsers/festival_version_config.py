@@ -21,10 +21,6 @@ class FestivalVersionConfigParser(BaseParser[_FestivalVersionConfigData]):
     def source_config_filename(cls) -> str:
         return 'festival_version_config.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'festival_version_config.json'
-
     def parse(self, data: bytes) -> _FestivalVersionConfigData:
         reader = BytesReader(data)
         result: _FestivalVersionConfigData = {'item': []}

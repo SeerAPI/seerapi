@@ -25,10 +25,6 @@ class DiamonTaskParser(BaseParser[_DiamonTaskData]):
     def source_config_filename(cls) -> str:
         return 'diamon_task.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'diamon_task.json'
-
     def parse(self, data: bytes) -> _DiamonTaskData:
         reader = BytesReader(data)
         result: _DiamonTaskData = {'item': []}

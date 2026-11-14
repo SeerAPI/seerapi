@@ -36,10 +36,6 @@ class NatureParser(BaseParser[NatureConfig]):
     def source_config_filename(cls) -> str:
         return 'nature.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'nature.json'
-
     def parse(self, data: bytes) -> NatureConfig:
         reader = BytesReader(data)
         result: NatureConfig = {'root': {'nature': []}}

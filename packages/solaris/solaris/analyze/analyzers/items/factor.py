@@ -17,11 +17,11 @@ class FactorAnalyzer(BaseItemAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return super().get_data_import_config() + DataImportConfig(
-            unity_paths=('fragment.json',)
+            unity_paths=('Fragment.json',)
         )
 
     def analyze(self, session: Session) -> None:
-        fragment_config: 'FragmentConfig' = self._get_data('unity', 'fragment.json')
+        fragment_config: 'FragmentConfig' = self._get_data('unity', 'Fragment.json')
         root = fragment_config['root']
         if root is None:
             return

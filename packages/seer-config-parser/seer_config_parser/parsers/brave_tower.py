@@ -27,10 +27,6 @@ class BraveTowerParser(BaseParser[_BraveTowerData]):
     def source_config_filename(cls) -> str:
         return 'brave_tower.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'brave_tower.json'
-
     def parse(self, data: bytes) -> _BraveTowerData:
         reader = BytesReader(data)
         result: _BraveTowerData = {'item': []}

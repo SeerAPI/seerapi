@@ -19,10 +19,6 @@ class PrivateTrainExtraRewardParser(BaseParser[PrivateTrainExtraRewardConfig]):
     def source_config_filename(cls) -> str:
         return 'privateTrainExtraReward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'privateTrainExtraReward.json'
-
     def parse(self, data: bytes) -> PrivateTrainExtraRewardConfig:
         reader = BytesReader(data)
         result: PrivateTrainExtraRewardConfig = {'data': []}

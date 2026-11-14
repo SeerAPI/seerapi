@@ -30,10 +30,6 @@ class BuffParser(BaseParser[BuffConfig]):
     def source_config_filename(cls) -> str:
         return 'buff.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'buff.json'
-
     def parse(self, data: bytes) -> BuffConfig:
         reader = BytesReader(data)
         result = BuffConfig(data=[])

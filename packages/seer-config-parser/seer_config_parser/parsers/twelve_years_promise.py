@@ -34,10 +34,6 @@ class TwelveYearsPromiseParser(BaseParser[_TwelveYearsPromiseData]):
     def source_config_filename(cls) -> str:
         return 'twelveYearsPromise.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'twelveYearsPromise.json'
-
     def parse(self, data: bytes) -> _TwelveYearsPromiseData:
         reader = BytesReader(data)
         result: _TwelveYearsPromiseData = {'item': []}

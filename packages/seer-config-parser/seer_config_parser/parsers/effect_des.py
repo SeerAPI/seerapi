@@ -36,10 +36,6 @@ class EffectDesParser(BaseParser[EffectDesConfig]):
     def source_config_filename(cls) -> str:
         return 'effectDes.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'effectDes.json'
-
     def parse(self, data: bytes) -> EffectDesConfig:
         reader = BytesReader(data)
         result: EffectDesConfig = {'root': {'item': []}}

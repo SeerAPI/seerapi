@@ -24,10 +24,6 @@ class BottlebonusParser(BaseParser[_BottlebonusData]):
     def source_config_filename(cls) -> str:
         return 'bottlebonus.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'bottlebonus.json'
-
     def parse(self, data: bytes) -> _BottlebonusData:
         reader = BytesReader(data)
         result: _BottlebonusData = {'item': []}

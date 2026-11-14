@@ -44,10 +44,6 @@ class AutocardSeasonParser(BaseParser[AutocardSeasonConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardSeason.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardSeason.json'
-
     def parse(self, data: bytes) -> AutocardSeasonConfig:
         reader = BytesReader(data)
         result = AutocardSeasonConfig(data=[])

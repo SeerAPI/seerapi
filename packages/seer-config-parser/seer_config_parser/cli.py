@@ -9,7 +9,7 @@ from seer_config_parser import (
     import_parser_classes,
     run_all_parser,
 )
-from seer_config_parser.base import BaseParser
+from seer_config_parser.base import BaseParser, parsed_config_filename
 
 
 def format_parsers(parser_classes: Sequence[type[BaseParser]]) -> str:
@@ -20,16 +20,16 @@ def format_parsers(parser_classes: Sequence[type[BaseParser]]) -> str:
 
     for parser_class in parser_classes:
         source_filenames.append(parser_class.source_config_filename())
-        parsed_filenames.append(parser_class.parsed_config_filename())
+        parsed_filenames.append(
+            parsed_config_filename(parser_class.source_config_filename())
+        )
         module_names.append(parser_class.__module__)
 
     string = f'找到 {len(parser_classes)} 个 parser:\n'
     max_source_len = max(
         map(len, source_filenames), default=0
     )  # 对齐source_config_filename
-    max_parsed_len = max(
-        map(len, parsed_filenames), default=0
-    )  # 对齐parsed_config_filename
+    max_parsed_len = max(map(len, parsed_filenames), default=0)  # 对齐输出文件名
     for source_filename, parsed_filename, module_name in zip(
         source_filenames,
         parsed_filenames,

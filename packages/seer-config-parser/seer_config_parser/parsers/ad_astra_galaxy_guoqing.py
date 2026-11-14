@@ -28,10 +28,6 @@ class AdAstraGalaxyGuoqingParser(BaseParser[_AdAstraGalaxyGuoqingData]):
     def source_config_filename(cls) -> str:
         return 'AdAstraGalaxy_guoqing.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'AdAstraGalaxy_guoqing.json'
-
     def parse(self, data: bytes) -> _AdAstraGalaxyGuoqingData:
         reader = BytesReader(data)
         result: _AdAstraGalaxyGuoqingData = {'item': []}

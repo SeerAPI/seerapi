@@ -18,10 +18,6 @@ class LoginGiftParser(BaseParser[_LoginGiftData]):
     def source_config_filename(cls) -> str:
         return 'LoginGift.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'LoginGift.json'
-
     def parse(self, data: bytes) -> _LoginGiftData:
         reader = BytesReader(data)
         result: _LoginGiftData = {'item': []}

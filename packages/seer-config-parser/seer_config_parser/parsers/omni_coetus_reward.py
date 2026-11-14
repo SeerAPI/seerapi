@@ -20,10 +20,6 @@ class OmniCoetusRewardParser(BaseParser[_OmniCoetusRewardData]):
     def source_config_filename(cls) -> str:
         return 'omniCoetus_reward.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'omniCoetus_reward.json'
-
     def parse(self, data: bytes) -> _OmniCoetusRewardData:
         reader = BytesReader(data)
         result: _OmniCoetusRewardData = {'item': []}

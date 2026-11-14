@@ -43,10 +43,6 @@ class JourneyContentParser(BaseParser[JourneyContentConfig]):
     def source_config_filename(cls) -> str:
         return 'journey_content.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'journeyContent.json'
-
     def parse(self, data: bytes) -> JourneyContentConfig:
         reader = BytesReader(data)
         result: JourneyContentConfig = {'root': {'item': []}}

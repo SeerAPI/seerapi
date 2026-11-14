@@ -22,10 +22,6 @@ class BitBufferParser(BaseParser[BitBufferConfig]):
     def source_config_filename(cls) -> str:
         return 'bitBuffer.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'bitBuffer.json'
-
     def parse(self, data: bytes) -> BitBufferConfig:
         reader = BytesReader(data)
         result: BitBufferConfig = {'root': {'item': []}}

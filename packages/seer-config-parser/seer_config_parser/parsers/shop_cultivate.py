@@ -27,10 +27,6 @@ class ShopCultivateParser(BaseParser[_ShopCultivateData]):
     def source_config_filename(cls) -> str:
         return 'shop_cultivate.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopCultivate.json'
-
     def parse(self, data: bytes) -> _ShopCultivateData:
         reader = BytesReader(data)
         result: _ShopCultivateData = {'item': []}

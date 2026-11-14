@@ -21,7 +21,7 @@ class BattleEffectAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('battleEffects.json', 'effectDes.json'),
+            unity_paths=('battle_effects.json', 'effectDes.json'),
             patch_paths=(
                 'battle_effect_type.json',
                 'battle_effects_custom.json',
@@ -40,7 +40,7 @@ class BattleEffectAnalyzer(BaseDataSourceAnalyzer):
         for item in self._get_data('patch', 'resistance_category.json').values():
             session.add(ResistanceCategoryORM(id=item['id'], name=item['name']))
         battle_effects_config: 'BattleEffectsConfig' = self._get_data(
-            'unity', 'battleEffects.json'
+            'unity', 'battle_effects.json'
         )
         effects = battle_effects_config['battle_effects']['battle_effect'][0][
             'sub_effect'

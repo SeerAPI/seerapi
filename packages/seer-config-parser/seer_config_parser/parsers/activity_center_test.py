@@ -32,10 +32,6 @@ class ActivityCenterTestParser(BaseParser[_ActivityCenterTestData]):
     def source_config_filename(cls) -> str:
         return 'ActivityCenter_test.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'ActivityCenter_test.json'
-
     def parse(self, data: bytes) -> _ActivityCenterTestData:
         reader = BytesReader(data)
         result: _ActivityCenterTestData = {'item': []}

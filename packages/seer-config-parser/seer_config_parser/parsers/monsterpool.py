@@ -47,10 +47,6 @@ class MonsterpoolParser(BaseParser[MonsterpoolConfig]):
     def source_config_filename(cls) -> str:
         return 'Monsterpool.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'monsterpool.json'
-
     def parse(self, data: bytes) -> MonsterpoolConfig:
         reader = BytesReader(data)
         result: MonsterpoolConfig = {'root': {'pool': []}}

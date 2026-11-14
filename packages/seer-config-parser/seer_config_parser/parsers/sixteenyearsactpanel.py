@@ -24,10 +24,6 @@ class SixteenyearsactpanelParser(BaseParser[_SixteenyearsactpanelData]):
     def source_config_filename(cls) -> str:
         return 'sixteenyearsactpanel.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'sixteenyearsactpanel.json'
-
     def parse(self, data: bytes) -> _SixteenyearsactpanelData:
         reader = BytesReader(data)
         result: _SixteenyearsactpanelData = {'item': []}

@@ -37,10 +37,6 @@ class EmailParser(BaseParser[EmailConfig]):
     def source_config_filename(cls) -> str:
         return 'email.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'email.json'
-
     def parse(self, data: bytes) -> EmailConfig:
         reader = BytesReader(data)
         result: EmailConfig = {'root': {'elements': {'element': []}}}

@@ -21,10 +21,6 @@ class SuitsaleParser(BaseParser[_SuitsaleData]):
     def source_config_filename(cls) -> str:
         return 'suitsale.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'suitsale.json'
-
     def parse(self, data: bytes) -> _SuitsaleData:
         reader = BytesReader(data)
         result: _SuitsaleData = {'item': []}

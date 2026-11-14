@@ -29,10 +29,6 @@ class AddMovesParser(BaseParser[AddMovesConfig]):
     def source_config_filename(cls) -> str:
         return 'addmoves.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'addMoves.json'
-
     def parse(self, data: bytes) -> AddMovesConfig:
         reader = BytesReader(data)
         result: AddMovesConfig = {'moves': {'move': []}}

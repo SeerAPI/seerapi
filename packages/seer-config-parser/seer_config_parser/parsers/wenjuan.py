@@ -56,10 +56,6 @@ class WenjuanParser(BaseParser[WenjuanConfig]):
     def source_config_filename(cls) -> str:
         return 'wenjuan.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'wenjuan.json'
-
     def parse(self, data: bytes) -> WenjuanConfig:
         reader = BytesReader(data)
         result: WenjuanConfig = {'root': {'detail': None, 'wjmain': None}}

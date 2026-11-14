@@ -33,10 +33,6 @@ class ProductDiamondParser(BaseParser[ProductDiamondConfig]):
     def source_config_filename(cls) -> str:
         return 'product_diamond.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'productDiamond.json'
-
     def parse(self, data: bytes) -> ProductDiamondConfig:
         reader = BytesReader(data)
         result: ProductDiamondConfig = {'root': {'item': []}}

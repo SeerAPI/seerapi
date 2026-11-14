@@ -24,10 +24,6 @@ class LatestActivityTempParser(BaseParser[_LatestActivityTempData]):
     def source_config_filename(cls) -> str:
         return 'latestActivity_temp.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'latestActivity_temp.json'
-
     def parse(self, data: bytes) -> _LatestActivityTempData:
         reader = BytesReader(data)
         result: _LatestActivityTempData = {'item': []}

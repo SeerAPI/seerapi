@@ -30,10 +30,6 @@ class ActivityShopConfigParser(BaseParser[_ActivityShopConfigData]):
     def source_config_filename(cls) -> str:
         return 'Activity_ShopConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Activity_ShopConfig.json'
-
     def parse(self, data: bytes) -> _ActivityShopConfigData:
         reader = BytesReader(data)
         result: _ActivityShopConfigData = {'item': []}

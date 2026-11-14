@@ -19,10 +19,6 @@ class BoxordinaryParser(BaseParser[_BoxordinaryData]):
     def source_config_filename(cls) -> str:
         return 'boxordinary.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'boxordinary.json'
-
     def parse(self, data: bytes) -> _BoxordinaryData:
         reader = BytesReader(data)
         result: _BoxordinaryData = {'item': []}

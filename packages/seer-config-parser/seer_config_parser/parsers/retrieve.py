@@ -20,10 +20,6 @@ class RetrieveParser(BaseParser[RetrieveConfig]):
     def source_config_filename(cls) -> str:
         return 'retrieve.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'retrieve.json'
-
     def parse(self, data: bytes) -> RetrieveConfig:
         reader = BytesReader(data)
         result: RetrieveConfig = {'data': []}

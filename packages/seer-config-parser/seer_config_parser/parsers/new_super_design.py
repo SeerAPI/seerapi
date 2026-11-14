@@ -135,10 +135,6 @@ class NewSuperDesignParser(BaseParser[NewSuperDesignConfig]):
     def source_config_filename(cls) -> str:
         return 'new_super_design.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'newSuperDesign.json'
-
     def _parse_achievement(self, reader: BytesReader) -> Achievement:
         """解析成就"""
         return {'branch_id': reader.ReadSignedInt(), 'rule_id': reader.ReadSignedInt()}

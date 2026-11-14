@@ -42,10 +42,6 @@ class AutocardRoleParser(BaseParser[AutocardRoleConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardRole.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardRole.json'
-
     def parse(self, data: bytes) -> AutocardRoleConfig:
         reader = BytesReader(data)
         result = AutocardRoleConfig(data=[])

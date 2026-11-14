@@ -29,10 +29,6 @@ class ArchivesStoryTempParser(BaseParser[ArchivesStoryTempConfig]):
     def source_config_filename(cls) -> str:
         return 'archivesStory_temp.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'archivesStoryTemp.json'
-
     def parse(self, data: bytes) -> ArchivesStoryTempConfig:
         reader = BytesReader(data)
         result: ArchivesStoryTempConfig = {'root': {'item': []}}

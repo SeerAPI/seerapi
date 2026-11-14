@@ -24,10 +24,6 @@ class BtlConditionParser(BaseParser[BtlConditionConfig]):
     def source_config_filename(cls) -> str:
         return 'btl_condition.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'btlCondition.json'
-
     def parse(self, data: bytes) -> BtlConditionConfig:
         reader = BytesReader(data)
         result: BtlConditionConfig = {'root': {'item': []}}

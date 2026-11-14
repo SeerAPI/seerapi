@@ -23,10 +23,6 @@ class YearPetTrain2025Parser(BaseParser[_YearPetTrain2025Data]):
     def source_config_filename(cls) -> str:
         return 'YearPetTrain2025.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'YearPetTrain2025.json'
-
     def parse(self, data: bytes) -> _YearPetTrain2025Data:
         reader = BytesReader(data)
         result: _YearPetTrain2025Data = {'item': []}

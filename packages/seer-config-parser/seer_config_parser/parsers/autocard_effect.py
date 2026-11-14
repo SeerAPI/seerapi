@@ -27,10 +27,6 @@ class AutocardEffectParser(BaseParser[AutocardEffectConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardEffect.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardEffect.json'
-
     def parse(self, data: bytes) -> AutocardEffectConfig:
         reader = BytesReader(data)
         result = AutocardEffectConfig(data=[])

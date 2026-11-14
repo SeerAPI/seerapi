@@ -28,10 +28,6 @@ class SPTtaskParser(BaseParser[_SPTtaskData]):
     def source_config_filename(cls) -> str:
         return 'SPTtask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'SPTtask.json'
-
     def parse(self, data: bytes) -> _SPTtaskData:
         reader = BytesReader(data)
         result: _SPTtaskData = {'item': []}

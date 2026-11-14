@@ -39,10 +39,6 @@ class SkinShopParser(BaseParser[SkinShopConfig]):
     def source_config_filename(cls) -> str:
         return 'skin_shop.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'skinShop.json'
-
     def parse(self, data: bytes) -> SkinShopConfig:
         reader = BytesReader(data)
         result: SkinShopConfig = {'skins': None}

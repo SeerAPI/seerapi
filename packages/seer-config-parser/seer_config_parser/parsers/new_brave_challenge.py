@@ -20,10 +20,6 @@ class NewBraveChallengeParser(BaseParser[_NewBraveChallengeData]):
     def source_config_filename(cls) -> str:
         return 'newBraveChallenge.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'newBraveChallenge.json'
-
     def parse(self, data: bytes) -> _NewBraveChallengeData:
         reader = BytesReader(data)
         result: _NewBraveChallengeData = {'item': []}

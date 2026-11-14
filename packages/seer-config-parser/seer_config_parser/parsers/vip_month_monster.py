@@ -35,10 +35,6 @@ class VipMonthMonsterParser(BaseParser[VipMonthMonsterConfig]):
     def source_config_filename(cls) -> str:
         return 'vip_month_monster.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'vipMonthMonster.json'
-
     def parse(self, data: bytes) -> VipMonthMonsterConfig:
         reader = BytesReader(data)
         result: VipMonthMonsterConfig = {'root': {'item': []}}

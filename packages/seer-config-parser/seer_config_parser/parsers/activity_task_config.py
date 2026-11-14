@@ -30,10 +30,6 @@ class ActivityTaskConfigParser(BaseParser[_ActivityTaskConfigData]):
     def source_config_filename(cls) -> str:
         return 'Activity_TaskConfig.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'Activity_TaskConfig.json'
-
     def parse(self, data: bytes) -> _ActivityTaskConfigData:
         reader = BytesReader(data)
         result: _ActivityTaskConfigData = {'item': []}

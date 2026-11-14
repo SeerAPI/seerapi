@@ -43,10 +43,6 @@ class AutocardPlayerParser(BaseParser[AutocardPlayerConfig]):
     def source_config_filename(cls) -> str:
         return 'autocardPlayer.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'autocardPlayer.json'
-
     def parse(self, data: bytes) -> AutocardPlayerConfig:
         reader = BytesReader(data)
         result = AutocardPlayerConfig(data=[])

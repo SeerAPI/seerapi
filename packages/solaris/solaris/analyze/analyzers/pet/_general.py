@@ -53,18 +53,18 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
         return DataImportConfig(
             unity_paths=(
                 'monsters.json',
-                'spHideMoves.json',
+                'sp_hide_moves.json',
                 'petbook.json',
                 'archivesStory.json',
-                'petSkin.json',
+                'pet_skin.json',
                 'effectag.json',
                 'petEffectIcon.json',
                 'effectIcon.json',
-                'pvpBan.json',
-                'pvpBanExpert.json',
-                'awakenDetail.json',
-                'petSkinRewardtype.json',
-                'skinShop.json',
+                'pvp_ban.json',
+                'pvp_ban_expert.json',
+                'awakendetail.json',
+                'pet_skin_rewardtype.json',
+                'skin_shop.json',
                 'skinStorePool.json',
                 'skinStoregacha.json',
             ),
@@ -122,22 +122,22 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
 
     @cached_property
     def pet_skin_data(self) -> dict[int, '_SkinItem']:
-        data: PetSkinConfig = self._get_data('unity', 'petSkin.json')
+        data: PetSkinConfig = self._get_data('unity', 'pet_skin.json')
         return {skin['id']: skin for skin in data['pet_skins']['skin']}
 
     @cached_property
     def pet_skin_reward_data(self) -> dict[int, 'PetSkinRewardtypeInfo']:
         data: 'PetSkinRewardtypeConfig' = self._get_data(
-            'unity', 'petSkinRewardtype.json'
+            'unity', 'pet_skin_rewardtype.json'
         )
         return {reward['id']: reward for reward in data['data']}
 
     @cached_property
     def skin_shop_data(self) -> dict[int, 'SkinShopItem']:
-        skin_shop_config: 'SkinShopConfig' = self._get_data('unity', 'skinShop.json')
+        skin_shop_config: 'SkinShopConfig' = self._get_data('unity', 'skin_shop.json')
         skins = skin_shop_config['skins']
         if skins is None:
-            raise ValueError('skinShop.json 缺少 skins 配置')
+            raise ValueError('skin_shop.json 缺少 skins 配置')
         return {skin['id']: skin for skin in skins['skin']}
 
     @cached_property
@@ -152,7 +152,7 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
 
     @cached_property
     def skill_activation_data(self) -> dict[int, 'SpMovesItem']:
-        data: SpHideMovesConfig = self._get_data('unity', 'spHideMoves.json')
+        data: SpHideMovesConfig = self._get_data('unity', 'sp_hide_moves.json')
         return {data['moves']: data for data in data['config']['sp_moves']}
 
     @cached_property
@@ -189,7 +189,7 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
     @cached_property
     def pet_advance_data(self) -> dict[int, 'AwakenDetailTaskItem']:
         awaken_detail_config: 'AwakenDetailConfig' = self._get_data(
-            'unity', 'awakenDetail.json'
+            'unity', 'awakendetail.json'
         )
         data: list['AwakenDetailTaskItem'] = awaken_detail_config['root']['task']
 

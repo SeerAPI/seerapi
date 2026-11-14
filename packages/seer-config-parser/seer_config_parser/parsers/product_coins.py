@@ -30,10 +30,6 @@ class ProductCoinsParser(BaseParser[ProductCoinsConfig]):
     def source_config_filename(cls) -> str:
         return 'product_coins.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'productCoins.json'
-
     def parse(self, data: bytes) -> ProductCoinsConfig:
         reader = BytesReader(data)
         result: ProductCoinsConfig = {'root': {'item': []}}

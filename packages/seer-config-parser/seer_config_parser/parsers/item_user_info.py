@@ -39,10 +39,6 @@ class ItemUserInfoParser(BaseParser[ItemUserInfoConfig]):
     def source_config_filename(cls) -> str:
         return 'item_user_info.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'itemUserInfo.json'
-
     def parse(self, data: bytes) -> ItemUserInfoConfig:
         reader = BytesReader(data)
         result: ItemUserInfoConfig = {'root': {'item': []}}

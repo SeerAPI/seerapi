@@ -28,10 +28,6 @@ class PeakAssemblySaleParser(BaseParser[_PeakAssemblySaleData]):
     def source_config_filename(cls) -> str:
         return 'PeakAssemblySale.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'peakAssemblySale.json'
-
     def parse(self, data: bytes) -> _PeakAssemblySaleData:
         reader = BytesReader(data)
         result: _PeakAssemblySaleData = {'item': []}

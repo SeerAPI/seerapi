@@ -21,10 +21,6 @@ class SeerFactoryParser(BaseParser[SeerFactoryConfig]):
     def source_config_filename(cls) -> str:
         return 'seerFactory.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'seerFactory.json'
-
     def parse(self, data: bytes) -> SeerFactoryConfig:
         reader = BytesReader(data)
         result: SeerFactoryConfig = {'data': []}

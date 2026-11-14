@@ -30,10 +30,6 @@ class BackFlowTaskParser(BaseParser[_BackFlowTaskData]):
     def source_config_filename(cls) -> str:
         return 'BackFlowTask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'BackFlowTask.json'
-
     def parse(self, data: bytes) -> _BackFlowTaskData:
         reader = BytesReader(data)
         result: _BackFlowTaskData = {'item': []}

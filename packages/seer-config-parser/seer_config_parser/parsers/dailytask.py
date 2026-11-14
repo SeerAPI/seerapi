@@ -23,10 +23,6 @@ class DailytaskParser(BaseParser[_DailytaskData]):
     def source_config_filename(cls) -> str:
         return 'dailytask.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'dailytask.json'
-
     def parse(self, data: bytes) -> _DailytaskData:
         reader = BytesReader(data)
         result: _DailytaskData = {'item': []}

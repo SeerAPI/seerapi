@@ -17,11 +17,11 @@ if TYPE_CHECKING:
 class PeakSeasonAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
-        return DataImportConfig(unity_paths=('activityTimeUpdateConfig.json',))
+        return DataImportConfig(unity_paths=('Activity_TimeUpdateConfig.json',))
 
     def analyze(self, session: Session) -> None:
         activity_time_config: 'ActivityTimeUpdateConfig' = self._get_data(
-            'unity', 'activityTimeUpdateConfig.json'
+            'unity', 'Activity_TimeUpdateConfig.json'
         )
         activity_times: list[ActivityTimeUpdateInfo] = activity_time_config['root'][
             'item'

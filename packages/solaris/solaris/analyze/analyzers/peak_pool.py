@@ -31,7 +31,7 @@ class PeakPoolAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            unity_paths=('pvpBan.json', 'pvpBanExpert.json', 'pvpVote.json')
+            unity_paths=('pvp_ban.json', 'pvp_ban_expert.json', 'pvp_vote.json')
         )
 
     def analyze(self, session: Session) -> None:
@@ -44,8 +44,8 @@ class PeakPoolAnalyzer(BaseDataSourceAnalyzer):
     def _create_standard_pools(
         self,
     ) -> tuple[dict[int, PeakPoolORM], dict[int, PeakPoolVoteORM]]:
-        pvp_ban_data: PvpBanConfig = self._get_data('unity', 'pvpBan.json')
-        pvp_vote_data: PvpVoteConfig = self._get_data('unity', 'pvpVote.json')
+        pvp_ban_data: PvpBanConfig = self._get_data('unity', 'pvp_ban.json')
+        pvp_vote_data: PvpVoteConfig = self._get_data('unity', 'pvp_vote.json')
 
         peak_pool_map: dict[int, PeakPoolORM] = {}
         peak_vote_pool_map: dict[int, PeakPoolVoteORM] = {}
@@ -78,7 +78,7 @@ class PeakPoolAnalyzer(BaseDataSourceAnalyzer):
 
     def _create_expert_pools(self) -> dict[int, PeakExpertPoolORM]:
         pvp_ban_expert_data: PvpBanExpertConfig = self._get_data(
-            'unity', 'pvpBanExpert.json'
+            'unity', 'pvp_ban_expert.json'
         )
         peak_expert_pool_map: dict[int, PeakExpertPoolORM] = {}
         for item in pvp_ban_expert_data['data']:

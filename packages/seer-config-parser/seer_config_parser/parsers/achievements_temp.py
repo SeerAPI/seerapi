@@ -65,10 +65,6 @@ class AchievementsTempParser(BaseParser[AchievementsTempConfig]):
     def source_config_filename(cls) -> str:
         return 'achievements_temp.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'achievementsTemp.json'
-
     def parse(self, data: bytes) -> AchievementsTempConfig:
         reader = BytesReader(data)
         result: AchievementsTempConfig = {'achievement_rules': {'type': []}}

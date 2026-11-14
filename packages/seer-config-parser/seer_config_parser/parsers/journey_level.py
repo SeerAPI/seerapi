@@ -34,10 +34,6 @@ class JourneyLevelParser(BaseParser[JourneyLevelConfig]):
     def source_config_filename(cls) -> str:
         return 'journey_level.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'journeyLevel.json'
-
     def parse(self, data: bytes) -> JourneyLevelConfig:
         reader = BytesReader(data)
         result: JourneyLevelConfig = {'root': {'item': []}}

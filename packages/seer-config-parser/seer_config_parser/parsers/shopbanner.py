@@ -23,10 +23,6 @@ class ShopbannerParser(BaseParser[_ShopbannerData]):
     def source_config_filename(cls) -> str:
         return 'shopbanner.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'shopbanner.json'
-
     def parse(self, data: bytes) -> _ShopbannerData:
         reader = BytesReader(data)
         result: _ShopbannerData = {'item': []}

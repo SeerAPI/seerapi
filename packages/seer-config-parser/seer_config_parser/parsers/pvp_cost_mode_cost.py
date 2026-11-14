@@ -23,10 +23,6 @@ class PvpCostModeCostParser(BaseParser[PvpCostModeCostConfig]):
     def source_config_filename(cls) -> str:
         return 'pvpCostMode_cost.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'pvpCostMode_cost.json'
-
     def parse(self, data: bytes) -> PvpCostModeCostConfig:
         reader = BytesReader(data)
         result: PvpCostModeCostConfig = {'item': []}

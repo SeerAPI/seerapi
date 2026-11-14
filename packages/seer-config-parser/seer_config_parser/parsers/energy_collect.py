@@ -34,10 +34,6 @@ class EnergyCollectParser(BaseParser[EnergyCollectConfig]):
     def source_config_filename(cls) -> str:
         return 'energyCollect.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'energyCollect.json'
-
     def parse(self, data: bytes) -> EnergyCollectConfig:
         reader = BytesReader(data)
         result: EnergyCollectConfig = {'root': {'energy': []}}

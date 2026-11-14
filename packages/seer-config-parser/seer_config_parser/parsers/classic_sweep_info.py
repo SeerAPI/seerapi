@@ -29,10 +29,6 @@ class ClassicSweepInfoParser(BaseParser[ClassicSweepInfoConfig]):
     def source_config_filename(cls) -> str:
         return 'classicSweepInfo.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'classicSweepInfo.json'
-
     def parse(self, data: bytes) -> ClassicSweepInfoConfig:
         reader = BytesReader(data)
         result: ClassicSweepInfoConfig = {'root': {'item': []}}

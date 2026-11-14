@@ -22,10 +22,6 @@ class EmojiParser(BaseParser[EmojiConfig]):
     def source_config_filename(cls) -> str:
         return 'emoji.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'emoji.json'
-
     def parse(self, data: bytes) -> EmojiConfig:
         reader = BytesReader(data)
         result: EmojiConfig = {'root': {'item': []}}

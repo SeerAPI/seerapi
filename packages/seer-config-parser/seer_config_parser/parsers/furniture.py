@@ -27,10 +27,6 @@ class FurnitureParser(BaseParser[FurnitureConfig]):
     def source_config_filename(cls) -> str:
         return 'furniture.bytes'
 
-    @classmethod
-    def parsed_config_filename(cls) -> str:
-        return 'furniture.json'
-
     def parse(self, data: bytes) -> FurnitureConfig:
         reader = BytesReader(data)
         result: FurnitureConfig = {'root': {'item': []}}
