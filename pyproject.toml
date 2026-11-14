@@ -6,6 +6,8 @@ requires-python = ">=3.10"
 
 [tool.uv.workspace]
 members = [
+    "packages/seer-config-parser",
+    "packages/seerapi-assets",
     "packages/seerapi-models",
     "packages/seerapi-python",
     "packages/solaris",
@@ -25,10 +27,18 @@ dev = [
     { include-group = "docs" },
     "albi0>=0.5.3",
     "ruff>=0.13.0",
+    "seer-config-parser",
+    "seerapi",
+    "seerapi-assets",
+    "seerapi-models",
     "seerapi-solaris",
 ]
 
 [tool.uv.sources]
+seer-config-parser = { workspace = true }
+seerapi = { workspace = true }
+seerapi-assets = { workspace = true }
+seerapi-models = { workspace = true }
 seerapi-solaris = { workspace = true }
 
 [tool.pyright]

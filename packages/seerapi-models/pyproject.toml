@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.8.14,<0.9.0"]
+requires = ["uv_build>=0.13.8,<0.14"]
 build-backend = "uv_build"
 
 [project]
@@ -23,6 +23,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "pydantic>=2.12.5",
+  "seerapi-assets>=106.11.0,<107.0.0",
   "sqlalchemy[asyncio]>=2.0.49",
   "sqlmodel>=0.0.45",
 ]
@@ -34,6 +35,9 @@ Repository = "https://github.com/SeerAPI/seerapi"
 [tool.uv.build-backend]
 module-root = ""
 module-name = "seerapi_models"
+
+[tool.uv.sources]
+seerapi-assets = { workspace = true }
 
 [dependency-groups]
 dev = ["aiosqlite>=0.20.0", "pytest>=9.0.1", "pytest-asyncio>=1.0.0"]
