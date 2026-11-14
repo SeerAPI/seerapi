@@ -145,8 +145,8 @@ def convert_skill_in_pet(source: SkillInPetORM) -> 'SkillInPet':
         ),
         relations=(
             Relation('skill_links'),
-            Relation('soulmark', REFERENCE),
-            Relation('factor', REFERENCE),
+            Relation('soulmarks', REFERENCE),
+            Relation('factors', REFERENCE),
             Relation('encyclopedia', REFERENCE),
             Relation('archive_story', REFERENCE),
             Relation('advance', REFERENCE),
@@ -195,11 +195,11 @@ def convert_pet(source: PetORM) -> 'Pet':
         if source.diy_stats_id is not None
         else None,
         skill=convert_many(source.skill_links, source, 'skill'),
-        soulmark=[
+        soulmarks=[
             ResourceRef.from_model(
-                Soulmark, id=loaded_id(item, source, 'soulmark', 'id')
+                Soulmark, id=loaded_id(item, source, 'soulmarks', 'id')
             )
-            for item in source.soulmark
+            for item in source.soulmarks
         ]
         or None,
         gender=convert_model(source.gender, source, 'gender'),
@@ -209,9 +209,9 @@ def convert_pet(source: PetORM) -> 'Pet':
         mount_type=convert_model(source.mount_type, source, 'mount_type')
         if source.mount_type_id not in (None, 0)
         else None,
-        factor=[
-            ResourceRef.from_model(Factor, id=loaded_id(item, source, 'factor', 'id'))
-            for item in source.factor
+        factors=[
+            ResourceRef.from_model(Factor, id=loaded_id(item, source, 'factors', 'id'))
+            for item in source.factors
         ],
         encyclopedia_entry=ResourceRef.from_model(
             PetEncyclopediaEntry,

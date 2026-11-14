@@ -68,9 +68,9 @@ class AutocardORM(AutocardBase, table=True):
         description='该卡牌是否是觉醒后的卡牌，仅当该卡牌为精灵卡时有效'
     )
     type_id: int = Field(foreign_key='autocard_cardtype.id', index=True)
-    type: 'AutocardCardTypeORM' = Relationship(back_populates='autocard')
+    type: 'AutocardCardTypeORM' = Relationship(back_populates='autocards')
     element_type_id: int = Field(foreign_key='autocard_element_type.id', index=True)
-    element_type: 'AutocardElementTypeORM' = Relationship(back_populates='autocard')
+    element_type: 'AutocardElementTypeORM' = Relationship(back_populates='autocards')
     awaken_card_id: int | None = Field(default=None, foreign_key='autocard.id')
     awaken_card: Optional['AutocardORM'] = Relationship(
         back_populates='non_awaken_card',
@@ -98,4 +98,4 @@ class AutocardCardType(BaseResModel):
 
 
 class AutocardCardTypeORM(AutocardCardType, table=True):
-    autocard: list['AutocardORM'] = Relationship(back_populates='type')
+    autocards: list['AutocardORM'] = Relationship(back_populates='type')

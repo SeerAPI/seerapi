@@ -41,7 +41,7 @@ class SkillStoneEffectORM(SkillStoneEffectBase, table=True):
 
     id: int | None = Field(default=None, primary_key=True, exclude=True)
     effect: list['SkillEffectInUseORM'] = Relationship(
-        back_populates='skill_stone_effect',
+        back_populates='skill_stone_effects',
         link_model=SkillStoneEffectLink,
     )
     skill_stone_id: int = Field(foreign_key='skill_stone.id')
@@ -83,7 +83,7 @@ class SkillStoneORM(SkillStoneBase, table=True):
         description='技能石分类ID', foreign_key='skill_stone_category.id', index=True
     )
     category: 'SkillStoneCategoryORM' = Relationship(
-        back_populates='skill_stone',
+        back_populates='skill_stones',
         sa_relationship_kwargs={'lazy': 'joined'},
     )
     item_id: int = Field(foreign_key='item.id')
@@ -114,8 +114,8 @@ class SkillStoneCategoryORM(SkillStoneCategoryBase, table=True):
         index=True,
     )
     type: 'TypeCombinationORM' = Relationship(
-        back_populates='skill_stone_category',
+        back_populates='skill_stone_categories',
     )
-    skill_stone: list['SkillStoneORM'] = Relationship(
+    skill_stones: list['SkillStoneORM'] = Relationship(
         back_populates='category',
     )

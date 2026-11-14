@@ -16,7 +16,7 @@ from ...state import convert_model, loaded_id, required
     ConversionPlan(
         fields=('pet_id', 'soulmark_id'),
         relations=(
-            Relation('skill', REFERENCE),
+            Relation('skills', REFERENCE),
             Relation('base_stats'),
         ),
     ),
@@ -26,9 +26,9 @@ def convert_pet_advance(source: PetAdvanceORM) -> 'PetAdvance':
     return PetAdvance(
         id=source.id,
         pet=ResourceRef.from_model(Pet, id=required(source.pet_id, source, 'pet_id')),
-        skill=[
-            ResourceRef.from_model(Skill, id=loaded_id(item, source, 'skill', 'id'))
-            for item in source.skill
+        skills=[
+            ResourceRef.from_model(Skill, id=loaded_id(item, source, 'skills', 'id'))
+            for item in source.skills
         ],
         soulmark=ResourceRef.from_model(
             Soulmark, id=required(source.soulmark_id, source, 'soulmark_id')

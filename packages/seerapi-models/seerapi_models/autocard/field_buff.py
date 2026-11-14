@@ -25,7 +25,7 @@ class BaseAutocardField(BaseResModel):
 
 
 class AutocardField(BaseAutocardField, BaseAPIResource, summary='群星牌圣域Buff'):
-    buff_stage: dict[int, list[Buff]] = Field(
+    buffs_by_stage: dict[int, list[Buff]] = Field(
         description='Buff阶段，包含每个阶段的所有可选项'
     )
 

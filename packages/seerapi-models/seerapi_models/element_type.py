@@ -83,14 +83,14 @@ class ElementTypeORM(ElementTypeBase, table=True):
         },
     )
 
-    primary_combination: list['TypeCombinationORM'] = Relationship(
+    primary_combinations: list['TypeCombinationORM'] = Relationship(
         back_populates='primary',
         sa_relationship_kwargs={
             'primaryjoin': 'ElementTypeORM.id == TypeCombinationORM.primary_id',
             'viewonly': True,
         },
     )
-    secondary_combination: list['TypeCombinationORM'] = Relationship(
+    secondary_combinations: list['TypeCombinationORM'] = Relationship(
         back_populates='secondary',
         sa_relationship_kwargs={
             'primaryjoin': 'ElementTypeORM.id == TypeCombinationORM.secondary_id',
@@ -128,14 +128,14 @@ class TypeCombination(TypeCombinationBase, BaseAPIResource, summary='属性组�
 class TypeCombinationORM(TypeCombinationBase, table=True):
     primary_id: int = Field(foreign_key='element_type.id')
     primary: 'ElementTypeORM' = Relationship(
-        back_populates='primary_combination',
+        back_populates='primary_combinations',
         sa_relationship_kwargs={
             'primaryjoin': 'TypeCombinationORM.primary_id == ElementTypeORM.id',
         },
     )
     secondary_id: int | None = Field(default=None, foreign_key='element_type.id')
     secondary: ElementTypeORM | None = Relationship(
-        back_populates='secondary_combination',
+        back_populates='secondary_combinations',
         sa_relationship_kwargs={
             'primaryjoin': 'TypeCombinationORM.secondary_id == ElementTypeORM.id',
         },
@@ -149,12 +149,12 @@ class TypeCombinationORM(TypeCombinationBase, table=True):
             )
         )
 
-    skill: list['SkillORM'] = Relationship(
+    skills: list['SkillORM'] = Relationship(
         back_populates='type',
     )
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='type',
     )
-    skill_stone_category: list['SkillStoneCategoryORM'] = Relationship(
+    skill_stone_categories: list['SkillStoneCategoryORM'] = Relationship(
         back_populates='type',
     )

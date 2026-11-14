@@ -74,17 +74,17 @@ def test_pet_references_its_factor_not_a_prerequisite_factor():
     )
     results = make_pet_analyzer({factor.id: factor}).analyze()
     pets = next(result.data for result in results if result.model is Pet)
-    assert [ref.id for ref in pets[2].factor] == [factor.id]
-    assert pets[2].factor[0].url.endswith('/factor/2400001')
-    assert pets[1].factor == []
-    assert pets[3].factor == []
-    assert pets[2].model_dump(mode='json')['factor'][0]['id'] == factor.id
+    assert [ref.id for ref in pets[2].factors] == [factor.id]
+    assert pets[2].factors[0].url.endswith('/factor/2400001')
+    assert pets[1].factors == []
+    assert pets[3].factors == []
+    assert pets[2].model_dump(mode='json')['factors'][0]['id'] == factor.id
 
 
 def test_pets_without_factors_have_empty_lists():
     results = make_pet_analyzer({}).analyze()
     pets = next(result.data for result in results if result.model is Pet)
-    assert all(pet.factor == [] for pet in pets.values())
+    assert all(pet.factors == [] for pet in pets.values())
 
 
 def test_pet_references_all_its_factors():
@@ -101,8 +101,8 @@ def test_pet_references_all_its_factors():
     }
     results = make_pet_analyzer(factors).analyze()
     pets = next(result.data for result in results if result.model is Pet)
-    assert [ref.id for ref in pets[2].factor] == [2400001, 2400002]
-    assert [ref['id'] for ref in pets[2].model_dump(mode='json')['factor']] == [
+    assert [ref.id for ref in pets[2].factors] == [2400001, 2400002]
+    assert [ref['id'] for ref in pets[2].model_dump(mode='json')['factors']] == [
         2400001,
         2400002,
     ]

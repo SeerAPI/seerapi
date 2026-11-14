@@ -30,7 +30,7 @@ def convert_energy_bead(source: EnergyBeadORM) -> 'EnergyBead':
         name=source.name,
         desc=source.desc,
         idx=source.idx,
-        use_times=source.use_times,
+        use_count=source.use_count,
         item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
         effect=convert_model(source.effect_in_use, source, 'effect'),
         ability_buff=convert_optional(source.ability_buff, source, 'ability_buff'),

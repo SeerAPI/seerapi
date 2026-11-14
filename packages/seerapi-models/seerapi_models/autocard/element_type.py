@@ -18,5 +18,5 @@ class AutocardElementType(BaseResModel):
 
 
 class AutocardElementTypeORM(AutocardElementType, table=True):
-    autocard: list['AutocardORM'] = Relationship(back_populates='element_type')
-    role: list['AutocardRoleORM'] = Relationship(back_populates='element_type')
+    autocards: list['AutocardORM'] = Relationship(back_populates='element_type')
+    roles: list['AutocardRoleORM'] = Relationship(back_populates='element_type')

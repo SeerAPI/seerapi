@@ -217,7 +217,7 @@ class UniversalPartORM(SQLModel, table=True):
         default=None, foreign_key='mintmark_class.id', index=True
     )
     mintmark_class: Optional['MintmarkClassCategoryORM'] = Relationship(
-        back_populates='mintmark',
+        back_populates='mintmarks',
     )
     base_attr_value: 'MintmarkBaseAttrORM' = Relationship(
         back_populates='universal_mintmark',
@@ -315,11 +315,11 @@ class MintmarkORM(MintmarkBase, table=True):
         },
     )
     pet: list['PetORM'] = Relationship(
-        back_populates='exclusive_mintmark',
+        back_populates='exclusive_mintmarks',
         link_model=PetMintmarkLink,
     )
     skill: list['SkillORM'] = Relationship(
-        back_populates='mintmark',
+        back_populates='mintmarks',
         link_model=SkillMintmarkLink,
     )
 
@@ -343,6 +343,6 @@ class MintmarkClassCategory(
 
 
 class MintmarkClassCategoryORM(MintmarkClassCategoryBase, table=True):
-    mintmark: list['UniversalPartORM'] = Relationship(
+    mintmarks: list['UniversalPartORM'] = Relationship(
         back_populates='mintmark_class',
     )

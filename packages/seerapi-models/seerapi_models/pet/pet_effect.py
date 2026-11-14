@@ -64,7 +64,7 @@ class PetEffectORM(PetEffectBase, EffectSeDataORM, table=True):
         back_populates='pet_effect',
     )
     effect_group_id: int = Field(foreign_key='pet_effect_group.id', index=True)
-    effect_group: 'PetEffectGroupORM' = Relationship(back_populates='effect')
+    effect_group: 'PetEffectGroupORM' = Relationship(back_populates='effects')
 
 
 class PetEffectGroup(BaseResModel):
@@ -76,6 +76,6 @@ class PetEffectGroup(BaseResModel):
 
 
 class PetEffectGroupORM(PetEffectGroup, table=True):
-    effect: list['PetEffectORM'] = Relationship(
+    effects: list['PetEffectORM'] = Relationship(
         back_populates='effect_group',
     )

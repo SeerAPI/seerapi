@@ -235,7 +235,7 @@ class AchievementType(BaseAchievementType, BaseAPIResource, summary='成就类�
     achievement: list[ResourceRef['Achievement']] = Field(
         default_factory=list, description='该类型下的成就'
     )
-    branch: list[ResourceRef['AchievementBranch']] = Field(
+    branches: list[ResourceRef['AchievementBranch']] = Field(
         default_factory=list, description='该类型下的成就分支'
     )
 
@@ -244,7 +244,7 @@ class AchievementTypeORM(BaseAchievementType, table=True):
     achievement: list['AchievementORM'] = Relationship(
         back_populates='type',
     )
-    branch: list['AchievementBranchORM'] = Relationship(
+    branches: list['AchievementBranchORM'] = Relationship(
         back_populates='type',
     )
 
@@ -275,4 +275,4 @@ class AchievementBranchORM(BaseAchievementBranch, table=True):
         back_populates='branch',
     )
     type_id: int = Field(foreign_key='achievement_type.id')
-    type: 'AchievementTypeORM' = Relationship(back_populates='branch')
+    type: 'AchievementTypeORM' = Relationship(back_populates='branches')

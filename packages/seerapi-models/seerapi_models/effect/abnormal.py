@@ -53,7 +53,7 @@ class AbnormalEffectBase(BaseResModel):
 
 class AbnormalEffect(AbnormalEffectBase, BaseAPIResource, summary='异常状态'):
     resistance: ResistanceCategory = Field(description='抗性类型')
-    type: list['AbnormalEffectCategory'] = Field(
+    types: list['AbnormalEffectCategory'] = Field(
         default_factory=list,
         description='状态类型，可能同时属于多个类型，例如瘫痪同时属于控制类和限制类异常',
     )
@@ -69,8 +69,8 @@ class AbnormalEffectORM(AbnormalEffectBase, table=True):
         sa_relationship_kwargs={'lazy': 'joined'},
     )
 
-    type: list['AbnormalEffectCategoryORM'] = Relationship(
-        back_populates='effect', link_model=AbnormalEffectCategoryLink
+    types: list['AbnormalEffectCategoryORM'] = Relationship(
+        back_populates='effects', link_model=AbnormalEffectCategoryLink
     )
 
 
@@ -83,6 +83,6 @@ class AbnormalEffectCategory(BaseResModel):
 
 
 class AbnormalEffectCategoryORM(AbnormalEffectCategory, table=True):
-    effect: list['AbnormalEffectORM'] = Relationship(
-        back_populates='type', link_model=AbnormalEffectCategoryLink
+    effects: list['AbnormalEffectORM'] = Relationship(
+        back_populates='types', link_model=AbnormalEffectCategoryLink
     )

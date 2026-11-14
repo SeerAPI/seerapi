@@ -59,6 +59,6 @@ class GlossaryEntryORM(GlossaryEntryBase, table=True):
         },
     )
     pet: list['PetORM'] = Relationship(
-        back_populates='glossary_entry',
+        back_populates='glossary_entries',
         link_model=PetGlossaryEntryLink,
     )

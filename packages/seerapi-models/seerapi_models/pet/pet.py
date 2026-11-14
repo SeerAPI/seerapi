@@ -255,7 +255,7 @@ class Pet(PetBase, BaseAPIResource, summary='精灵'):
         default=None, description='精灵自定义种族值，仅在合体精灵王上使用'
     )
     skill: list['SkillInPet'] = Field(description='精灵可学习的技能')
-    soulmark: list[ResourceRef['Soulmark']] | None = Field(
+    soulmarks: list[ResourceRef['Soulmark']] | None = Field(
         default=None, description='精灵可持有的魂印'
     )
     gender: PetGender = Field(description='精灵性别')
@@ -266,7 +266,7 @@ class Pet(PetBase, BaseAPIResource, summary='精灵'):
         description='精灵骑乘类型，当精灵不能骑乘时为null'
     )
     # 其他数据
-    factor: list[ResourceRef['Factor']] = Field(
+    factors: list[ResourceRef['Factor']] = Field(
         default_factory=list, description='精灵对应的因子列表'
     )
     encyclopedia_entry: ResourceRef['PetEncyclopediaEntry'] | None = Field(
@@ -314,7 +314,7 @@ class PetORM(PetBase, table=True):
 
     type_id: int = Field(foreign_key='element_type_combination.id')
     type: 'TypeCombinationORM' = Relationship(
-        back_populates='pet',
+        back_populates='pets',
     )
     pet_class_id: int | None = Field(default=None, foreign_key='pet_class.id')
     pet_class: Optional['PetClassORM'] = Relationship(
@@ -338,20 +338,20 @@ class PetORM(PetBase, table=True):
     skill_links: list['SkillInPetORM'] = Relationship(
         back_populates='pet',
     )
-    soulmark: list['SoulmarkORM'] = Relationship(
+    soulmarks: list['SoulmarkORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
             'secondary': 'petsoulmarklink',
         },
     )
     # 因子相关
-    factor: list['FactorORM'] = Relationship(
+    factors: list['FactorORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
             'foreign_keys': '[FactorORM.pet_id]',
         },
     )
-    required_by_factor: list['FactorORM'] = Relationship(
+    required_by_factors: list['FactorORM'] = Relationship(
         back_populates='need_pet',
         sa_relationship_kwargs={
             'foreign_keys': '[FactorORM.need_pet_id]',
@@ -364,13 +364,13 @@ class PetORM(PetBase, table=True):
             'foreign_keys': '[PetORM.diy_stats_id]',
         },
     )
-    exclusive_mintmark: list['MintmarkORM'] = Relationship(
+    exclusive_mintmarks: list['MintmarkORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
             'secondary': 'petmintmarklink',
         },
     )
-    exclusive_suit_bonus: list['SuitBonusORM'] = Relationship(
+    exclusive_suit_bonuses: list['SuitBonusORM'] = Relationship(
         back_populates='effective_pets',
         sa_relationship_kwargs={
             'secondary': 'petsuitlink',
@@ -410,7 +410,7 @@ class PetORM(PetBase, table=True):
             'uselist': False,
         },
     )
-    glossary_entry: list['GlossaryEntryORM'] = Relationship(
+    glossary_entries: list['GlossaryEntryORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
             'secondary': 'petglossaryentrylink',

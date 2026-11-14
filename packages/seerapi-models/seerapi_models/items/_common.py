@@ -59,7 +59,7 @@ class ItemORM(ItemBase, table=True):
 
     category_id: int = Field(foreign_key='item_category.id', index=True)
     category: 'ItemCategoryORM' = Relationship(
-        back_populates='item',
+        back_populates='items',
     )
 
 
@@ -73,4 +73,4 @@ class ItemCategory(BaseResModel):
 
 
 class ItemCategoryORM(ItemCategory, table=True):
-    item: list['ItemORM'] = Relationship(back_populates='category')
+    items: list['ItemORM'] = Relationship(back_populates='category')

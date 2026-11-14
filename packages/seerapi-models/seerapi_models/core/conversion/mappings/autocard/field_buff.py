@@ -29,7 +29,7 @@ def convert_autocard_field(source: AutocardFieldORM) -> AutocardField:
         stages.setdefault(buff.stage, []).append(
             convert_model(buff, source, f'buffs[{index}]')
         )
-    return AutocardField(id=source.id, name=source.name, buff_stage=stages)
+    return AutocardField(id=source.id, name=source.name, buffs_by_stage=stages)
 
 
 @register(AutocardFieldBuffORM)

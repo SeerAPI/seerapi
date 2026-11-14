@@ -139,7 +139,7 @@ def make_analyzer(items, achievement_data):
     achievement_analyzer = AchievementAnalyzer.__new__(AchievementAnalyzer)
     achievement_analyzer.data = {'unity': {'achievements.json': achievement_data}}
     analyzer = DesignAnalyzer.__new__(DesignAnalyzer)
-    analyzer.data = {'unity': {'newSuperDesign.json': {'root': {'design': items}}}}
+    analyzer.data = {'unity': {'new_super_design.json': {'root': {'design': items}}}}
     analyzer._input_results = {
         AchievementAnalyzer: list(achievement_analyzer.analyze()),
     }
@@ -295,7 +295,7 @@ def test_runs_with_achievement_dependency(
     (unity_dir / 'achievements.json').write_text(
         json.dumps(achievement_data), encoding='utf-8'
     )
-    (unity_dir / 'newSuperDesign.json').write_text(
+    (unity_dir / 'new_super_design.json').write_text(
         json.dumps({'root': {'design': [design_item]}}),
         encoding='utf-8',
     )

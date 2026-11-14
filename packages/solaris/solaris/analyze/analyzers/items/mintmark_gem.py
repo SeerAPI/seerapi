@@ -107,7 +107,7 @@ class GemAnalyzer(BaseSkillEffectAnalyzer):
                 level=item['lv'],
                 category_id=category_id,
                 category=category,
-                skill_effect_in_use=self._create_gem_effect(item),
+                skill_effects_in_use=self._create_gem_effect(item),
             )
             if previous is not None:
                 previous.next_level_gem_id = gem_id

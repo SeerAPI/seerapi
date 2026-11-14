@@ -54,7 +54,7 @@ def fragments():
 def make_analyzer(fragments):
     analyzer = FactorAnalyzer.__new__(FactorAnalyzer)
     analyzer.data = {
-        'unity': {'fragment.json': {'root': {'fragment': fragments}}},
+        'unity': {'Fragment.json': {'root': {'fragment': fragments}}},
     }
     items = {
         item_id: Item(
@@ -132,7 +132,7 @@ def test_zero_exchange_cost_is_preserved_for_existing_targets(fragments):
 @pytest.mark.parametrize('root', [None, {'fragment': []}])
 def test_empty_fragment_config(root):
     analyzer = make_analyzer([])
-    analyzer.data['unity']['fragment.json'] = {'root': root}
+    analyzer.data['unity']['Fragment.json'] = {'root': root}
     (result,) = analyzer.analyze()
     assert result.data == {}
 

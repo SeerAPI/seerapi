@@ -66,19 +66,19 @@ class FactorORM(BaseFactor, table=True):
     )
     need_pet_id: int | None = Field(default=None, foreign_key='pet.id')
     need_pet: Optional['PetORM'] = Relationship(
-        back_populates='required_by_factor',
+        back_populates='required_by_factors',
         sa_relationship_kwargs={
             'foreign_keys': '[FactorORM.need_pet_id]',
         },
     )
     pet_id: int = Field(foreign_key='pet.id')
     pet: 'PetORM' = Relationship(
-        back_populates='factor',
+        back_populates='factors',
         sa_relationship_kwargs={
             'foreign_keys': '[FactorORM.pet_id]',
         },
     )
     skill_id: int | None = Field(default=None, foreign_key='skill.id')
-    skill: Optional['SkillORM'] = Relationship(back_populates='factor')
+    skill: Optional['SkillORM'] = Relationship(back_populates='factors')
     soulmark_id: int | None = Field(default=None, foreign_key='soulmark.id')
-    soulmark: Optional['SoulmarkORM'] = Relationship(back_populates='factor')
+    soulmark: Optional['SoulmarkORM'] = Relationship(back_populates='factors')

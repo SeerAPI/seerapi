@@ -153,7 +153,7 @@ class SuitBonusORM(SuitBonusBase, table=True):
     )
 
     effective_pets: list['PetORM'] = Relationship(
-        back_populates='exclusive_suit_bonus',
+        back_populates='exclusive_suit_bonuses',
         link_model=PetSuitLink,
     )
 
@@ -252,7 +252,7 @@ class Equip(EquipBase, BaseAPIResource, summary='装备部件'):
 class EquipORM(EquipBase, table=True):
     part_type_id: int = Field(foreign_key='equip_type.id', index=True)
     part_type: 'EquipTypeORM' = Relationship(
-        back_populates='equip',
+        back_populates='equips',
     )
     suit_id: int | None = Field(default=None, foreign_key='suit.id')
     suit: 'SuitORM' = Relationship(
@@ -266,7 +266,7 @@ class EquipORM(EquipBase, table=True):
         default=None, foreign_key='equip_effective_occasion.id', index=True
     )
     occasion: Optional['EquipEffectiveOccasionORM'] = Relationship(
-        back_populates='equip',
+        back_populates='equips',
     )
 
     pk_hp: int | None = Field(default=None)
@@ -285,7 +285,7 @@ class EquipType(BaseResModel):
 
 
 class EquipTypeORM(EquipType, table=True):
-    equip: list['EquipORM'] = Relationship(
+    equips: list['EquipORM'] = Relationship(
         back_populates='part_type',
     )
 
@@ -299,4 +299,4 @@ class EquipEffectiveOccasion(BaseResModel):
 
 
 class EquipEffectiveOccasionORM(EquipEffectiveOccasion, table=True):
-    equip: list['EquipORM'] = Relationship(back_populates='occasion')
+    equips: list['EquipORM'] = Relationship(back_populates='occasion')

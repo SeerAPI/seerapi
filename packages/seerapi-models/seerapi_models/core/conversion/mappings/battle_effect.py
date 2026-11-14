@@ -26,7 +26,7 @@ def convert_resistance_category(source: ResistanceCategoryORM) -> 'ResistanceCat
     AbnormalEffectORM,
     ConversionPlan(
         relations=(
-            Relation('type'),
+            Relation('types'),
             Relation('resistance'),
         ),
     ),
@@ -39,7 +39,7 @@ def convert_abnormal_effect(source: AbnormalEffectORM) -> 'AbnormalEffect':
         name=source.name,
         desc=source.desc,
         resistance=convert_model(source.resistance, source, 'resistance'),
-        type=convert_many(source.type, source, 'type'),
+        types=convert_many(source.types, source, 'types'),
     )
 
 

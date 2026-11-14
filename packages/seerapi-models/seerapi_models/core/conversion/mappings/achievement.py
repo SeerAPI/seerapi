@@ -158,7 +158,7 @@ def convert_title(source: TitlePartORM) -> Title:
     ConversionPlan(
         relations=(
             Relation('achievement', REFERENCE),
-            Relation('branch', REFERENCE),
+            Relation('branches', REFERENCE),
         ),
     ),
 )
@@ -173,11 +173,11 @@ def convert_achievement_type(source: AchievementTypeORM) -> 'AchievementType':
             )
             for item in source.achievement
         ],
-        branch=[
+        branches=[
             ResourceRef.from_model(
-                AchievementBranch, id=loaded_id(item, source, 'branch', 'id')
+                AchievementBranch, id=loaded_id(item, source, 'branches', 'id')
             )
-            for item in source.branch
+            for item in source.branches
         ],
     )
 

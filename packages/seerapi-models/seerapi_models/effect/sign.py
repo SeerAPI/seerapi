@@ -34,13 +34,13 @@ class BaseSign(BaseResModel):
 
 
 class Sign(BaseSign, BaseAPIResource, summary='特殊战斗印记'):
-    subitem: dict[int, 'SignSubitem'] = Field(
+    subitems: dict[int, 'SignSubitem'] = Field(
         default_factory=dict, description='子项，key为子项内部ID，value为子项对象'
     )
 
 
 class SignORM(BaseSign, table=True):
-    subitem: list['SignSubitemORM'] = Relationship(back_populates='sign')
+    subitems: list['SignSubitemORM'] = Relationship(back_populates='sign')
 
 
 class SignSubitem(SQLModel):
@@ -70,4 +70,4 @@ class SignSubitemORM(SignSubitem, table=True):
     __tablename__ = 'sign_subitem'  # type: ignore
     id: int = Field(primary_key=True, description='全局子项ID')
     sign_id: int = Field(foreign_key='sign.id')
-    sign: 'SignORM' = Relationship(back_populates='subitem')
+    sign: 'SignORM' = Relationship(back_populates='subitems')

@@ -176,7 +176,7 @@ class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
             param=self._create_effect_params(item),
             info=info,
             analyze_info=item.get('analyze', info),
-            tag=[],
+            tags=[],
             pve_effective=False,
         )
         description = self.other_effect_map.get(item['id'])
@@ -191,7 +191,7 @@ class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
             for field in ('tagA', 'tagB', 'tagC')
             if (tag := description[field])
         ]
-        effect_type.tag = list({tag.id: tag for tag in tags}.values())
+        effect_type.tags = list({tag.id: tag for tag in tags}.values())
         effect_type.pve_effective = not bool(description['Bosseffective'])
         return effect_type
 

@@ -105,7 +105,7 @@ class EnergyBeadAnalyzer(BaseItemAnalyzer):
                 desc=desc_data[item_id],
                 effect_in_use=effect_obj,
                 idx=effect['Idx'],
-                use_times=effect['Times'],
+                use_count=effect['Times'],
                 ability_buff=EnergyBeadBuffAttrORM(
                     **ability_buff.model_dump(exclude={'total'})
                 )

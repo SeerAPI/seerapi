@@ -27,7 +27,7 @@ GEM_PLAN = ConversionPlan(
     relations=(
         Relation('category', ConversionPlan(fields=('id', 'generation_id'))),
         Relation('prev_level_gem', REFERENCE),
-        Relation('skill_effect_in_use'),
+        Relation('skill_effects_in_use'),
     ),
     branches=(
         Branch(
@@ -87,7 +87,7 @@ def convert_gem(source: GemORM) -> Gem:
         if source.next_level_gem_id is not None
         else None
     )
-    effects = convert_many(source.skill_effect_in_use, source, 'skill_effect_in_use')
+    effects = convert_many(source.skill_effects_in_use, source, 'skill_effects_in_use')
     if generation_id == 1:
         part = required(source.gen1_part, source, 'gen1_part')
         return Gem(
@@ -102,7 +102,7 @@ def convert_gem(source: GemORM) -> Gem:
                 GemCategory, id=required(source.category_id, source, 'category_id')
             ),
             item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
-            effect=effects,
+            effects=effects,
             prev_level_gem=previous,
             next_level_gem=following,
             inlay_rate=part.inlay_rate,
@@ -126,7 +126,7 @@ def convert_gem(source: GemORM) -> Gem:
                 GemCategory, id=required(source.category_id, source, 'category_id')
             ),
             item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
-            effect=effects,
+            effects=effects,
             prev_level_gem=previous,
             next_level_gem=following,
             upgrade_cost=second.upgrade_cost,
@@ -180,8 +180,8 @@ def convert_gem_gen1(source: GemGen1PartORM) -> GemGen1:
         generation_id=parent.category.generation_id,
         category=ResourceRef.from_model(GemCategory, id=parent.category_id),
         item=ResourceRef.from_model(Item, id=parent.id),
-        effect=convert_many(
-            parent.skill_effect_in_use, source, 'gem.skill_effect_in_use'
+        effects=convert_many(
+            parent.skill_effects_in_use, source, 'gem.skill_effects_in_use'
         ),
         prev_level_gem=ResourceRef.from_model(Gem, id=parent.prev_level_gem.id)
         if parent.prev_level_gem is not None
@@ -214,8 +214,8 @@ def convert_gem_gen2(source: GemGen2PartORM) -> GemGen2:
         generation_id=parent.category.generation_id,
         category=ResourceRef.from_model(GemCategory, id=parent.category_id),
         item=ResourceRef.from_model(Item, id=parent.id),
-        effect=convert_many(
-            parent.skill_effect_in_use, source, 'gem.skill_effect_in_use'
+        effects=convert_many(
+            parent.skill_effects_in_use, source, 'gem.skill_effects_in_use'
         ),
         prev_level_gem=ResourceRef.from_model(Gem, id=parent.prev_level_gem.id)
         if parent.prev_level_gem is not None

@@ -139,7 +139,7 @@ class EidEffect(EidEffectBase, BaseAPIResource, summary='EID 资源'):
 
 
 class EidEffectORM(EidEffectBase, table=True):
-    in_use: list['EidEffectInUseORM'] = Relationship(back_populates='effect')
+    usages: list['EidEffectInUseORM'] = Relationship(back_populates='effect')
 
 
 class EidEffectInUseBase(BaseGeneralModel):
@@ -163,7 +163,7 @@ class EidEffectInUse(EidEffectInUseBase):
 class EidEffectInUseORM(EidEffectInUseBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
     eid: int = Field(foreign_key='eid_effect.id')
-    effect: 'EidEffectORM' = Relationship(back_populates='in_use')
+    effect: 'EidEffectORM' = Relationship(back_populates='usages')
     # 特性，魂印，装备效果，etc...
     energy_bead: 'EnergyBeadORM' = Relationship(back_populates='effect_in_use')
     soulmark: 'SoulmarkORM' = Relationship(back_populates='effect_in_use')
@@ -366,26 +366,26 @@ class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     effect_id: int = Field(foreign_key='skill_effect_type.id')
-    effect: 'SkillEffectTypeORM' = Relationship(back_populates='in_use')
-    skill: list['SkillORM'] = Relationship(
+    effect: 'SkillEffectTypeORM' = Relationship(back_populates='usages')
+    skills: list['SkillORM'] = Relationship(
         back_populates='skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skilleffectlink',
         },
     )
-    friend_skill: list['SkillORM'] = Relationship(
+    friend_skills: list['SkillORM'] = Relationship(
         back_populates='friend_skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skillfriendskilleffectlink',
         },
     )
-    gem: list['GemORM'] = Relationship(
-        back_populates='skill_effect_in_use',
+    gems: list['GemORM'] = Relationship(
+        back_populates='skill_effects_in_use',
         sa_relationship_kwargs={
             'secondary': 'gemeffectlink',
         },
     )
-    skill_stone_effect: list['SkillStoneEffectORM'] = Relationship(
+    skill_stone_effects: list['SkillStoneEffectORM'] = Relationship(
         back_populates='effect',
         sa_relationship_kwargs={
             'secondary': 'skillstoneeffectlink',

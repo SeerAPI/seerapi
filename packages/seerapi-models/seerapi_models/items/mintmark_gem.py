@@ -49,7 +49,7 @@ class GemResRefs(SQLModel):
         description='该宝石的下一等级的引用，当为None时表示该宝石为最高等级',
     )
     category: ResourceRef['GemCategory'] = Field(description='宝石类型引用')
-    effect: list[SkillEffectInUse] = Field(description='宝石效果')
+    effects: list[SkillEffectInUse] = Field(description='宝石效果')
     item: ResourceRef['Item'] = Field(description='宝石物品资源引用')
 
 
@@ -117,8 +117,8 @@ class GemORM(GemBase, table=True):
     skill_effect_in_use_id: int | None = Field(
         default=None, foreign_key='skill_effect_in_use.id'
     )
-    skill_effect_in_use: list['SkillEffectInUseORM'] = Relationship(
-        back_populates='gem',
+    skill_effects_in_use: list['SkillEffectInUseORM'] = Relationship(
+        back_populates='gems',
         link_model=GemEffectLink,
     )
 

@@ -94,7 +94,7 @@ ACTIVITY_CENTER_DATA = {
 }
 
 ACTIVITY_TIME_UPDATE_CONFIG_DATA = {
-    'activityTimeUpdateConfig.json': {
+    'Activity_TimeUpdateConfig.json': {
         'root': {
             'item': [
                 {

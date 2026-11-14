@@ -57,7 +57,7 @@ class SkillEffectParam(BaseResModel):
 
 
 class SkillEffectParamORM(SkillEffectParam, table=True):
-    in_type: list['SkillEffectParamInTypeORM'] = Relationship(
+    param_in_types: list['SkillEffectParamInTypeORM'] = Relationship(
         back_populates='param',
         sa_relationship_kwargs={'passive_deletes': 'all'},
     )
@@ -83,7 +83,7 @@ class SkillEffectParamInTypeORM(SkillEffectParamInTypeBase, table=True):
     param_id: int = Field(
         foreign_key='skill_effect_param.id', index=True, ondelete='RESTRICT'
     )
-    param: 'SkillEffectParamORM' = Relationship(back_populates='in_type')
+    param: 'SkillEffectParamORM' = Relationship(back_populates='param_in_types')
     effect: 'SkillEffectTypeORM' = Relationship(back_populates='param')
 
 
@@ -108,10 +108,10 @@ class SkillEffectType(SkillEffectTypeBase, BaseAPIResource, summary='技能效�
     param: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
     )
-    skill: list[ResourceRef['Skill']] = Field(
+    skills: list[ResourceRef['Skill']] = Field(
         default_factory=list, description='使用该效果的技能列表'
     )
-    tag: list['SkillEffectTypeTag'] = Field(
+    tags: list['SkillEffectTypeTag'] = Field(
         default_factory=list, description='标签列表'
     )
 
@@ -125,10 +125,10 @@ class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
             'passive_deletes': True,
         },
     )
-    tag: list['SkillEffectTypeTagORM'] = Relationship(
-        back_populates='effect', link_model=SkillEffectTypeTagLink
+    tags: list['SkillEffectTypeTagORM'] = Relationship(
+        back_populates='effects', link_model=SkillEffectTypeTagLink
     )
-    in_use: list['SkillEffectInUseORM'] = Relationship(back_populates='effect')
+    usages: list['SkillEffectInUseORM'] = Relationship(back_populates='effect')
 
 
 class SkillCategory(BaseResModel):
@@ -169,8 +169,8 @@ class SkillEffectTypeTag(BaseResModel):
 
 
 class SkillEffectTypeTagORM(SkillEffectTypeTag, table=True):
-    effect: list['SkillEffectTypeORM'] = Relationship(
-        back_populates='tag', link_model=SkillEffectTypeTagLink
+    effects: list['SkillEffectTypeORM'] = Relationship(
+        back_populates='tags', link_model=SkillEffectTypeTagLink
     )
 
 
@@ -199,7 +199,7 @@ class Skill(SkillBase, BaseAPIResource, summary='技能'):
     )
     category: SkillCategory = Field(description='技能分类')
     type: ResourceRef['TypeCombination'] = Field(description='技能属性')
-    learned_by_pet: list[ResourceRef['Pet']] = Field(
+    learned_by_pets: list[ResourceRef['Pet']] = Field(
         default_factory=list, description='可学习该技能的精灵列表'
     )
     skill_effect: list[SkillEffectInUse] = Field(
@@ -223,28 +223,28 @@ class SkillORM(SkillBase, table=True):
         sa_relationship_kwargs={'lazy': 'joined'},
     )
 
-    factor: list['FactorORM'] = Relationship(back_populates='skill')
+    factors: list['FactorORM'] = Relationship(back_populates='skill')
     category_id: int = Field(foreign_key='skill_category.id', index=True)
     category: SkillCategoryORM = Relationship(sa_relationship_kwargs={'lazy': 'joined'})
     type_id: int = Field(foreign_key='element_type_combination.id')
     type: 'TypeCombinationORM' = Relationship(
-        back_populates='skill',
+        back_populates='skills',
     )
-    mintmark: list['MintmarkORM'] = Relationship(
+    mintmarks: list['MintmarkORM'] = Relationship(
         back_populates='skill',
         sa_relationship_kwargs={
             'secondary': 'skillmintmarklink',
         },
     )
     skill_effect: list[SkillEffectInUseORM] = Relationship(
-        back_populates='skill', link_model=SkillEffectLink
+        back_populates='skills', link_model=SkillEffectLink
     )
     friend_skill_effect: list[SkillEffectInUseORM] = Relationship(
-        back_populates='friend_skill', link_model=SkillFriendSkillEffectLink
+        back_populates='friend_skills', link_model=SkillFriendSkillEffectLink
     )
     pet_links: list['SkillInPetORM'] = Relationship(
         back_populates='skill',
     )
 
     advance_id: int | None = Field(default=None, foreign_key='pet_advance.id')
-    advance: Optional['PetAdvanceORM'] = Relationship(back_populates='skill')
+    advance: Optional['PetAdvanceORM'] = Relationship(back_populates='skills')

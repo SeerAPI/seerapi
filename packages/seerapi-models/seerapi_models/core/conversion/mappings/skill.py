@@ -60,13 +60,13 @@ def convert_skill_effect_param_in_type(
     ConversionPlan(
         relations=(
             Relation('param'),
-            Relation('tag'),
+            Relation('tags'),
             Relation(
-                'in_use',
+                'usages',
                 ConversionPlan(
                     relations=(
-                        Relation('skill', REFERENCE),
-                        Relation('friend_skill', REFERENCE),
+                        Relation('skills', REFERENCE),
+                        Relation('friend_skills', REFERENCE),
                     )
                 ),
             ),
@@ -75,9 +75,9 @@ def convert_skill_effect_param_in_type(
 )
 def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
     skills: dict[int, ResourceRef[Skill]] = {}
-    for index, usage in enumerate(source.in_use):
-        for skill in [*usage.skill, *usage.friend_skill]:
-            skill_id = loaded_id(skill, source, f'in_use[{index}].skill')
+    for index, usage in enumerate(source.usages):
+        for skill in [*usage.skills, *usage.friend_skills]:
+            skill_id = loaded_id(skill, source, f'usages[{index}].skills')
             skills.setdefault(skill_id, ResourceRef.from_model(Skill, id=skill_id))
     return SkillEffectType(
         id=source.id,
@@ -90,8 +90,8 @@ def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
             ordered(source.param, 'position', source, 'param'), source, 'param'
         )
         or None,
-        tag=convert_many(source.tag, source, 'tag'),
-        skill=list(skills.values()),
+        tags=convert_many(source.tags, source, 'tags'),
+        skills=list(skills.values()),
     )
 
 
@@ -153,7 +153,7 @@ def convert_skill(source: SkillORM) -> 'Skill':
         type=ResourceRef.from_model(
             TypeCombination, id=required(source.type_id, source, 'type_id')
         ),
-        learned_by_pet=[
+        learned_by_pets=[
             ResourceRef.from_model(
                 Pet, id=loaded_id(link, source, 'pet_links', 'pet_id')
             )

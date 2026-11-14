@@ -1,8 +1,8 @@
 from typing import ClassVar, Optional
 
+from seerapi_assets import routes as asset_routes
 from sqlmodel import Field, Relationship
 
-from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
@@ -31,7 +31,7 @@ class EnergyBeadBase(BaseResModel):
     name: str = Field(description='能量珠名称')
     desc: str = Field(description='能量珠描述')
     idx: int = Field(description='能量珠效果ID')
-    use_times: int = Field(description='使用次数')
+    use_count: int = Field(description='使用次数')
 
     @classmethod
     def resource_name(cls) -> str:

@@ -54,5 +54,5 @@ class AutocardRole(BaseAutocardRole, BaseAPIResource, summary='群星牌角色')
 
 
 class AutocardRoleORM(BaseAutocardRole, table=True):
-    element_type: 'AutocardElementTypeORM' = Relationship(back_populates='role')
+    element_type: 'AutocardElementTypeORM' = Relationship(back_populates='roles')
     element_type_id: int = Field(foreign_key='autocard_element_type.id', index=True)

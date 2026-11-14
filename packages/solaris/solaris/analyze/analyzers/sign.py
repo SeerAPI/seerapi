@@ -80,7 +80,7 @@ class SignAnalyzer(BaseDataSourceAnalyzer):
                 sort=item['sort'],
                 is_show_num=is_show_num,
                 num_des=item['num_des'] or None,
-                subitem=_build_subitems(item),
+                subitems=_build_subitems(item),
             )
 
         session.add_all(sign_map.values())

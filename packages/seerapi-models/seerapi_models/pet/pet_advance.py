@@ -33,7 +33,7 @@ class PetAdvanceBase(BaseResModel):
 
 class PetAdvance(PetAdvanceBase, BaseAPIResource, summary='精灵觉醒条目'):
     pet: ResourceRef['Pet'] = Field(description='该项觉醒对应的精灵')
-    skill: list[ResourceRef['Skill']] = Field(description='完成觉醒可开启的技能')
+    skills: list[ResourceRef['Skill']] = Field(description='完成觉醒可开启的技能')
     soulmark: ResourceRef['Soulmark'] = Field(description='完成觉醒可开启的魂印')
     base_stats: SixAttributes = Field(description='觉醒后的种族值')
 
@@ -41,7 +41,7 @@ class PetAdvance(PetAdvanceBase, BaseAPIResource, summary='精灵觉醒条目'):
 class PetAdvanceORM(PetAdvanceBase, table=True):
     pet_id: int = Field(foreign_key='pet.id', unique=True)
     pet: 'PetORM' = Relationship(back_populates='advance')
-    skill: list['SkillORM'] = Relationship(back_populates='advance')
+    skills: list['SkillORM'] = Relationship(back_populates='advance')
     soulmark_id: int = Field(foreign_key='soulmark.id', unique=True)
     soulmark: 'SoulmarkORM' = Relationship(back_populates='advance')
     base_stats: 'AdvanceBaseStatORM' = Relationship(

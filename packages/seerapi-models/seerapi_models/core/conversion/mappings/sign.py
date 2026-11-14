@@ -10,7 +10,7 @@ from ..state import convert_many
 @register(
     SignORM,
     ConversionPlan(
-        relations=(Relation('subitem'),),
+        relations=(Relation('subitems'),),
     ),
 )
 def convert_sign(source: SignORM) -> 'Sign':
@@ -22,9 +22,9 @@ def convert_sign(source: SignORM) -> 'Sign':
         sort=source.sort,
         is_show_num=source.is_show_num,
         num_des=source.num_des,
-        subitem={
+        subitems={
             item.subitem_id: item
-            for item in convert_many(source.subitem, source, 'subitem')
+            for item in convert_many(source.subitems, source, 'subitems')
         },
     )
 
