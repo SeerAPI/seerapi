@@ -30,16 +30,6 @@ from ...state import (
 )
 
 
-@register(
-    EquipBonusORM,
-    ConversionPlan(
-        fields=('hit_rate', 'dodge_rate', 'crit_rate'),
-        relations=(
-            Relation('attribute'),
-            Relation('effect_in_use'),
-        ),
-    ),
-)
 def convert_equip_bonus(source: EquipBonusORM) -> 'EquipBonus':
     return EquipBonus(
         newse_id=source.newse_id,
@@ -50,6 +40,16 @@ def convert_equip_bonus(source: EquipBonusORM) -> 'EquipBonus':
         attribute=convert_optional(source.attribute, source, 'attribute'),
         other_attribute=convert_equip_bonus_other_attribute(source),
     )
+
+
+register(
+    EquipBonusORM,
+    plan=ConversionPlan(
+        fields=('hit_rate', 'dodge_rate', 'crit_rate'),
+        relations=(Relation('attribute'), Relation('effect_in_use')),
+    ),
+    build=convert_equip_bonus,
+)
 
 
 def convert_equip_bonus_other_attribute(source: EquipBonusORM) -> OtherAttribute | None:
@@ -65,16 +65,6 @@ def convert_equip_bonus_other_attribute(source: EquipBonusORM) -> OtherAttribute
     )
 
 
-@register(
-    SuitBonusORM,
-    ConversionPlan(
-        relations=(
-            Relation('effective_pets', REFERENCE),
-            Relation('attribute'),
-            Relation('effect_in_use'),
-        ),
-    ),
-)
 def convert_suit_bonus(source: SuitBonusORM) -> 'SuitBonus':
 
     return SuitBonus(
@@ -95,15 +85,19 @@ def convert_suit_bonus(source: SuitBonusORM) -> 'SuitBonus':
     )
 
 
-@register(
-    SuitORM,
-    ConversionPlan(
+register(
+    SuitBonusORM,
+    plan=ConversionPlan(
         relations=(
-            Relation('equips', REFERENCE),
-            Relation('bonus'),
-        ),
+            Relation('effective_pets', REFERENCE),
+            Relation('attribute'),
+            Relation('effect_in_use'),
+        )
     ),
+    build=convert_suit_bonus,
 )
+
+
 def convert_suit(source: SuitORM) -> 'Suit':
     return Suit(
         icon_path=source.icon_path,
@@ -121,18 +115,13 @@ def convert_suit(source: SuitORM) -> 'Suit':
     )
 
 
-@register(
-    EquipORM,
-    ConversionPlan(
-        fields=(
-            'suit_id',
-            'pk_hp',
-            'pk_atk',
-            'pk_fire_range',
-        ),
-        relations=(Relation('bonus'), Relation('occasion'), Relation('part_type')),
-    ),
+register(
+    SuitORM,
+    plan=ConversionPlan(relations=(Relation('equips', REFERENCE), Relation('bonus'))),
+    build=convert_suit,
 )
+
+
 def convert_equip(source: EquipORM) -> 'Equip':
     return Equip(
         icon_path=source.icon_path,
@@ -161,6 +150,16 @@ def convert_equip(source: EquipORM) -> 'Equip':
     )
 
 
+register(
+    EquipORM,
+    plan=ConversionPlan(
+        fields=('suit_id', 'pk_hp', 'pk_atk', 'pk_fire_range'),
+        relations=(Relation('bonus'), Relation('occasion'), Relation('part_type')),
+    ),
+    build=convert_equip,
+)
+
+
 def convert_equip_pk_attribute(source: EquipORM) -> PkAttribute | None:
     if not any(
         value is not None and value != 0
@@ -176,19 +175,5 @@ def convert_equip_pk_attribute(source: EquipORM) -> PkAttribute | None:
     )
 
 
-@register(EquipTypeORM)
-def convert_equip_type(source: EquipTypeORM) -> EquipType:
-    return EquipType(
-        id=source.id,
-        name=source.name,
-    )
-
-
-@register(EquipEffectiveOccasionORM)
-def convert_equip_effective_occasion(
-    source: EquipEffectiveOccasionORM,
-) -> EquipEffectiveOccasion:
-    return EquipEffectiveOccasion(
-        id=source.id,
-        description=source.description,
-    )
+register(EquipTypeORM, EquipType)
+register(EquipEffectiveOccasionORM, EquipEffectiveOccasion)

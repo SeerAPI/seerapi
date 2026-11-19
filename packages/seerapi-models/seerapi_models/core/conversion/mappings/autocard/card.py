@@ -13,17 +13,6 @@ from ...registry import register
 from ...state import APIConversionError, convert_model, loaded_id, required
 
 
-@register(
-    AutocardORM,
-    ConversionPlan(
-        fields=('type_id', 'awaken_card_id'),
-        relations=(
-            Relation('type'),
-            Relation('element_type'),
-            Relation('non_awaken_card', REFERENCE),
-        ),
-    ),
-)
 def convert_autocard(source: AutocardORM) -> 'Autocard':
     if source.type_id not in (1, 2, 3, 4):
         raise APIConversionError(
@@ -55,9 +44,18 @@ def convert_autocard(source: AutocardORM) -> 'Autocard':
     )
 
 
-@register(AutocardCardTypeORM)
-def convert_autocard_card_type(source: AutocardCardTypeORM) -> AutocardCardType:
-    return AutocardCardType(
-        id=source.id,
-        name=source.name,
-    )
+register(
+    AutocardORM,
+    plan=ConversionPlan(
+        fields=('type_id', 'awaken_card_id'),
+        relations=(
+            Relation('type'),
+            Relation('element_type'),
+            Relation('non_awaken_card', REFERENCE),
+        ),
+    ),
+    build=convert_autocard,
+)
+
+
+register(AutocardCardTypeORM, AutocardCardType)

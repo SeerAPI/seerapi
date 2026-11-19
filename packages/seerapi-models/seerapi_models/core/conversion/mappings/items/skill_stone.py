@@ -17,10 +17,6 @@ from ...registry import register
 from ...state import convert_many, convert_model, required
 
 
-@register(
-    SkillStoneEffectORM,
-    ConversionPlan(relations=(Relation('effect'),)),
-)
 def convert_skill_stone_effect(source: SkillStoneEffectORM) -> 'SkillStoneEffect':
     return SkillStoneEffect(
         inner_id=source.inner_id,
@@ -29,13 +25,13 @@ def convert_skill_stone_effect(source: SkillStoneEffectORM) -> 'SkillStoneEffect
     )
 
 
-@register(
-    SkillStoneORM,
-    ConversionPlan(
-        fields=('category_id', 'item_id'),
-        relations=(Relation('category'), Relation('effect')),
-    ),
+register(
+    SkillStoneEffectORM,
+    plan=ConversionPlan(relations=(Relation('effect'),)),
+    build=convert_skill_stone_effect,
 )
+
+
 def convert_skill_stone(source: SkillStoneORM) -> 'SkillStone':
     return SkillStone(
         item_id=source.item_id,
@@ -55,12 +51,16 @@ def convert_skill_stone(source: SkillStoneORM) -> 'SkillStone':
     )
 
 
-@register(
-    SkillStoneCategoryORM,
-    ConversionPlan(
-        fields=('type_id',),
+register(
+    SkillStoneORM,
+    plan=ConversionPlan(
+        fields=('category_id', 'item_id'),
+        relations=(Relation('category'), Relation('effect')),
     ),
+    build=convert_skill_stone,
 )
+
+
 def convert_skill_stone_category(source: SkillStoneCategoryORM) -> 'SkillStoneCategory':
 
     return SkillStoneCategory(
@@ -70,3 +70,10 @@ def convert_skill_stone_category(source: SkillStoneCategoryORM) -> 'SkillStoneCa
             TypeCombination, id=required(source.type_id, source, 'type_id')
         ),
     )
+
+
+register(
+    SkillStoneCategoryORM,
+    plan=ConversionPlan(fields=('type_id',)),
+    build=convert_skill_stone_category,
+)

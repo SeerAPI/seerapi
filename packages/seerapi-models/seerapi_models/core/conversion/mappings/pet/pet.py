@@ -37,54 +37,11 @@ from ...state import (
     required,
 )
 
-
-@register(PetGenderORM)
-def convert_pet_gender(source: PetGenderORM) -> 'PetGender':
-    return PetGender(
-        icon_path=source.icon_path,
-        id=source.id,
-        name=source.name,
-        description=source.description,
-    )
+register(PetGenderORM, PetGender)
+register(PetVipBuffORM, PetVipBuff)
+register(PetMountTypeORM, PetMountType)
 
 
-@register(PetVipBuffORM)
-def convert_pet_vip_buff(source: PetVipBuffORM) -> 'PetVipBuff':
-    return PetVipBuff(
-        id=source.id,
-        name=source.name,
-        description=source.description,
-    )
-
-
-@register(PetMountTypeORM)
-def convert_pet_mount_type(source: PetMountTypeORM) -> 'PetMountType':
-    return PetMountType(
-        id=source.id,
-        name=source.name,
-        description=source.description,
-    )
-
-
-@register(
-    DiyStatsRangeORM,
-    ConversionPlan(
-        fields=(
-            'atk_min',
-            'def_min',
-            'sp_atk_min',
-            'sp_def_min',
-            'spd_min',
-            'hp_min',
-            'atk_max',
-            'def_max',
-            'sp_atk_max',
-            'sp_def_max',
-            'spd_max',
-            'hp_max',
-        ),
-    ),
-)
 def convert_diy_stats_range(source: DiyStatsRangeORM) -> 'DiyStatsRange':
     return DiyStatsRange(
         min=SixAttributes(
@@ -106,12 +63,28 @@ def convert_diy_stats_range(source: DiyStatsRangeORM) -> 'DiyStatsRange':
     )
 
 
-@register(
-    SkillInPetORM,
-    ConversionPlan(
-        fields=('skill_id', 'skill_activation_item_id'),
+register(
+    DiyStatsRangeORM,
+    plan=ConversionPlan(
+        fields=(
+            'atk_min',
+            'def_min',
+            'sp_atk_min',
+            'sp_def_min',
+            'spd_min',
+            'hp_min',
+            'atk_max',
+            'def_max',
+            'sp_atk_max',
+            'sp_def_max',
+            'spd_max',
+            'hp_max',
+        )
     ),
+    build=convert_diy_stats_range,
 )
+
+
 def convert_skill_in_pet(source: SkillInPetORM) -> 'SkillInPet':
 
     return SkillInPet(
@@ -133,34 +106,13 @@ def convert_skill_in_pet(source: SkillInPetORM) -> 'SkillInPet':
     )
 
 
-@register(
-    PetORM,
-    ConversionPlan(
-        fields=(
-            'type_id',
-            'pet_class_id',
-            'peak_pool_id',
-            'peak_expert_pool_id',
-            'peak_cost_pool_id',
-        ),
-        relations=(
-            Relation('skill_links'),
-            Relation('soulmarks', REFERENCE),
-            Relation('factors', REFERENCE),
-            Relation('encyclopedia', REFERENCE),
-            Relation('archive_story', REFERENCE),
-            Relation('advance', REFERENCE),
-            Relation('base_stats'),
-            Relation('yielding_ev'),
-            Relation('diy_stats'),
-            Relation('gender'),
-            Relation('vipbuff', when=lambda source: source.vipbuff_id not in (None, 0)),
-            Relation(
-                'mount_type', when=lambda source: source.mount_type_id not in (None, 0)
-            ),
-        ),
-    ),
+register(
+    SkillInPetORM,
+    plan=ConversionPlan(fields=('skill_id', 'skill_activation_item_id')),
+    build=convert_skill_in_pet,
 )
+
+
 def convert_pet(source: PetORM) -> 'Pet':
 
     return Pet(
@@ -251,17 +203,37 @@ def convert_pet(source: PetORM) -> 'Pet':
     )
 
 
-@register(
-    PetClassORM,
-    ConversionPlan(
+register(
+    PetORM,
+    plan=ConversionPlan(
+        fields=(
+            'type_id',
+            'pet_class_id',
+            'peak_pool_id',
+            'peak_expert_pool_id',
+            'peak_cost_pool_id',
+        ),
         relations=(
+            Relation('skill_links'),
+            Relation('soulmarks', REFERENCE),
+            Relation('factors', REFERENCE),
+            Relation('encyclopedia', REFERENCE),
+            Relation('archive_story', REFERENCE),
+            Relation('advance', REFERENCE),
+            Relation('base_stats'),
+            Relation('yielding_ev'),
+            Relation('diy_stats'),
+            Relation('gender'),
+            Relation('vipbuff', when=lambda source: source.vipbuff_id not in (None, 0)),
             Relation(
-                'evolution_chain',
-                ConversionPlan(fields=('id', 'evolution_chain_index')),
+                'mount_type', when=lambda source: source.mount_type_id not in (None, 0)
             ),
         ),
     ),
+    build=convert_pet,
 )
+
+
 def convert_pet_class(source: PetClassORM) -> 'PetClass':
     return PetClass(
         id=source.id,
@@ -283,3 +255,17 @@ def convert_pet_class(source: PetClassORM) -> 'PetClass':
             )
         ],
     )
+
+
+register(
+    PetClassORM,
+    plan=ConversionPlan(
+        relations=(
+            Relation(
+                'evolution_chain',
+                ConversionPlan(fields=('id', 'evolution_chain_index')),
+            ),
+        )
+    ),
+    build=convert_pet_class,
+)

@@ -34,7 +34,6 @@ from ..state import (
 )
 
 
-@register(SkillEffectParamORM)
 def convert_skill_effect_param(source: SkillEffectParamORM) -> 'SkillEffectParam':
     return SkillEffectParam(
         id=source.id,
@@ -42,10 +41,9 @@ def convert_skill_effect_param(source: SkillEffectParamORM) -> 'SkillEffectParam
     )
 
 
-@register(
-    SkillEffectParamInTypeORM,
-    ConversionPlan(relations=(Relation('param'),)),
-)
+register(SkillEffectParamORM, build=convert_skill_effect_param)
+
+
 def convert_skill_effect_param_in_type(
     source: SkillEffectParamInTypeORM,
 ) -> 'SkillEffectParamInType':
@@ -55,24 +53,13 @@ def convert_skill_effect_param_in_type(
     )
 
 
-@register(
-    SkillEffectTypeORM,
-    ConversionPlan(
-        relations=(
-            Relation('param'),
-            Relation('tags'),
-            Relation(
-                'usages',
-                ConversionPlan(
-                    relations=(
-                        Relation('skills', REFERENCE),
-                        Relation('friend_skills', REFERENCE),
-                    )
-                ),
-            ),
-        ),
-    ),
+register(
+    SkillEffectParamInTypeORM,
+    plan=ConversionPlan(relations=(Relation('param'),)),
+    build=convert_skill_effect_param_in_type,
 )
+
+
 def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
     skills: dict[int, ResourceRef[Skill]] = {}
     for index, usage in enumerate(source.usages):
@@ -95,44 +82,32 @@ def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
     )
 
 
-@register(SkillCategoryORM)
-def convert_skill_category(source: SkillCategoryORM) -> 'SkillCategory':
-    return SkillCategory(
-        id=source.id,
-        name=source.name,
-    )
-
-
-@register(SkillHideEffectORM)
-def convert_skill_hide_effect(source: SkillHideEffectORM) -> 'SkillHideEffect':
-    return SkillHideEffect(
-        id=source.id,
-        name=source.name,
-        description=source.description,
-    )
-
-
-@register(SkillEffectTypeTagORM)
-def convert_skill_effect_type_tag(source: SkillEffectTypeTagORM) -> SkillEffectTypeTag:
-    return SkillEffectTypeTag(
-        id=source.id,
-        name=source.name,
-    )
-
-
-@register(
-    SkillORM,
-    ConversionPlan(
-        fields=('type_id', 'advance_id'),
+register(
+    SkillEffectTypeORM,
+    plan=ConversionPlan(
         relations=(
-            Relation('pet_links', ConversionPlan(fields=('pet_id',))),
-            Relation('skill_effect'),
-            Relation('friend_skill_effect'),
-            Relation('hide_effect'),
-            Relation('category'),
-        ),
+            Relation('param'),
+            Relation('tags'),
+            Relation(
+                'usages',
+                ConversionPlan(
+                    relations=(
+                        Relation('skills', REFERENCE),
+                        Relation('friend_skills', REFERENCE),
+                    )
+                ),
+            ),
+        )
     ),
+    build=convert_skill_effect_type,
 )
+
+
+register(SkillCategoryORM, SkillCategory)
+register(SkillHideEffectORM, SkillHideEffect)
+register(SkillEffectTypeTagORM, SkillEffectTypeTag)
+
+
 def convert_skill(source: SkillORM) -> 'Skill':
 
     return Skill(
@@ -169,3 +144,19 @@ def convert_skill(source: SkillORM) -> 'Skill':
         if source.advance_id is not None
         else None,
     )
+
+
+register(
+    SkillORM,
+    plan=ConversionPlan(
+        fields=('type_id', 'advance_id'),
+        relations=(
+            Relation('pet_links', ConversionPlan(fields=('pet_id',))),
+            Relation('skill_effect'),
+            Relation('friend_skill_effect'),
+            Relation('hide_effect'),
+            Relation('category'),
+        ),
+    ),
+    build=convert_skill,
+)

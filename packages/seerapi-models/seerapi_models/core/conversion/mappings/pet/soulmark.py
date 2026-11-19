@@ -16,19 +16,6 @@ from ...registry import register
 from ...state import convert_many, convert_model, loaded_id, required
 
 
-@register(
-    SoulmarkORM,
-    ConversionPlan(
-        fields=('intensified_to_id',),
-        relations=(
-            Relation('pet', REFERENCE),
-            Relation('tag'),
-            Relation('from_', REFERENCE),
-            Relation('advance', REFERENCE),
-            Relation('effect_in_use'),
-        ),
-    ),
-)
 def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
 
     effect = (
@@ -74,9 +61,20 @@ def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
     )
 
 
-@register(SoulmarkTagORM)
-def convert_soulmark_tag(source: SoulmarkTagORM) -> SoulmarkTagCategory:
-    return SoulmarkTagCategory(
-        id=source.id,
-        name=source.name,
-    )
+register(
+    SoulmarkORM,
+    plan=ConversionPlan(
+        fields=('intensified_to_id',),
+        relations=(
+            Relation('pet', REFERENCE),
+            Relation('tag'),
+            Relation('from_', REFERENCE),
+            Relation('advance', REFERENCE),
+            Relation('effect_in_use'),
+        ),
+    ),
+    build=convert_soulmark,
+)
+
+
+register(SoulmarkTagORM, SoulmarkTagCategory)

@@ -50,7 +50,6 @@ ACHIEVEMENT_PLAN = ConversionPlan(
 )
 
 
-@register(AchievementORM, ACHIEVEMENT_PLAN)
 def convert_achievement(source: AchievementORM) -> Achievement:
     title = source.title_part
     return Achievement(
@@ -96,23 +95,9 @@ def convert_achievement(source: AchievementORM) -> Achievement:
     )
 
 
-@register(
-    TitlePartORM,
-    ConversionPlan(
-        relations=(
-            Relation(
-                'achievement',
-                ConversionPlan(
-                    fields=ACHIEVEMENT_PLAN.fields,
-                    relations=(Relation('prev_level_achievement', REFERENCE),),
-                ),
-                required=True,
-            ),
-            Relation('attr_bonus'),
-        ),
-    ),
-    exclude_fields=('ability_desc',),
-)
+register(AchievementORM, plan=ACHIEVEMENT_PLAN, build=convert_achievement)
+
+
 def convert_title(source: TitlePartORM) -> Title:
     achievement = required(source.achievement, source, 'achievement')
     return Title(
@@ -153,15 +138,26 @@ def convert_title(source: TitlePartORM) -> Title:
     )
 
 
-@register(
-    AchievementTypeORM,
-    ConversionPlan(
+register(
+    TitlePartORM,
+    plan=ConversionPlan(
         relations=(
-            Relation('achievement', REFERENCE),
-            Relation('branches', REFERENCE),
-        ),
+            Relation(
+                'achievement',
+                ConversionPlan(
+                    fields=ACHIEVEMENT_PLAN.fields,
+                    relations=(Relation('prev_level_achievement', REFERENCE),),
+                ),
+                required=True,
+            ),
+            Relation('attr_bonus'),
+        )
     ),
+    build=convert_title,
+    exclude_fields=('ability_desc',),
 )
+
+
 def convert_achievement_type(source: AchievementTypeORM) -> 'AchievementType':
     return AchievementType(
         id=source.id,
@@ -182,13 +178,15 @@ def convert_achievement_type(source: AchievementTypeORM) -> 'AchievementType':
     )
 
 
-@register(
-    AchievementBranchORM,
-    ConversionPlan(
-        fields=('type_id',),
-        relations=(Relation('achievement', REFERENCE),),
+register(
+    AchievementTypeORM,
+    plan=ConversionPlan(
+        relations=(Relation('achievement', REFERENCE), Relation('branches', REFERENCE))
     ),
+    build=convert_achievement_type,
 )
+
+
 def convert_achievement_branch(source: AchievementBranchORM) -> 'AchievementBranch':
     return AchievementBranch(
         id=source.id,
@@ -205,3 +203,12 @@ def convert_achievement_branch(source: AchievementBranchORM) -> 'AchievementBran
             AchievementType, id=required(source.type_id, source, 'type_id')
         ),
     )
+
+
+register(
+    AchievementBranchORM,
+    plan=ConversionPlan(
+        fields=('type_id',), relations=(Relation('achievement', REFERENCE),)
+    ),
+    build=convert_achievement_branch,
+)

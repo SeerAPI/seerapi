@@ -7,7 +7,6 @@ from seerapi_models.effect.buff import Buff, BuffORM
 from ..registry import register
 
 
-@register(BuffORM)
 def convert_buff(source: BuffORM) -> 'Buff':
     return Buff(
         icon_paths=list(source.icon_paths),
@@ -18,3 +17,6 @@ def convert_buff(source: BuffORM) -> 'Buff':
         buff_type=source.buff_type,
         icon=deepcopy(source.icon),
     )
+
+
+register(BuffORM, build=convert_buff)

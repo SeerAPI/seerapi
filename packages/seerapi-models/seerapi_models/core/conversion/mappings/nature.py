@@ -7,10 +7,6 @@ from ..registry import register
 from ..state import convert_model
 
 
-@register(
-    NatureORM,
-    ConversionPlan(relations=(Relation('attributes'),)),
-)
 def convert_nature(source: NatureORM) -> 'Nature':
     return Nature(
         id=source.id,
@@ -19,3 +15,10 @@ def convert_nature(source: NatureORM) -> 'Nature':
         des2=source.des2,
         attributes=convert_model(source.attributes, source, 'attributes'),
     )
+
+
+register(
+    NatureORM,
+    plan=ConversionPlan(relations=(Relation('attributes'),)),
+    build=convert_nature,
+)

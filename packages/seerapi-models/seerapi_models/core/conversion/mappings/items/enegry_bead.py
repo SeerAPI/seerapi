@@ -13,15 +13,6 @@ from ...state import (
 )
 
 
-@register(
-    EnergyBeadORM,
-    ConversionPlan(
-        relations=(
-            Relation('ability_buff'),
-            Relation('effect_in_use', required=True),
-        ),
-    ),
-)
 def convert_energy_bead(source: EnergyBeadORM) -> 'EnergyBead':
     return EnergyBead(
         icon_path=source.icon_path,
@@ -35,3 +26,12 @@ def convert_energy_bead(source: EnergyBeadORM) -> 'EnergyBead':
         effect=convert_model(source.effect_in_use, source, 'effect'),
         ability_buff=convert_optional(source.ability_buff, source, 'ability_buff'),
     )
+
+
+register(
+    EnergyBeadORM,
+    plan=ConversionPlan(
+        relations=(Relation('ability_buff'), Relation('effect_in_use', required=True))
+    ),
+    build=convert_energy_bead,
+)

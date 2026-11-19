@@ -15,10 +15,6 @@ from ..registry import register
 from ..state import convert_many, required
 
 
-@register(
-    ElementTypeRelationORM,
-    ConversionPlan(fields=('target_id',)),
-)
 def convert_element_type_relation(
     source: ElementTypeRelationORM,
 ) -> 'ElementTypeRelation':
@@ -30,10 +26,13 @@ def convert_element_type_relation(
     )
 
 
-@register(
-    ElementTypeORM,
-    ConversionPlan(relations=(Relation('attack_relations'),)),
+register(
+    ElementTypeRelationORM,
+    plan=ConversionPlan(fields=('target_id',)),
+    build=convert_element_type_relation,
 )
+
+
 def convert_element_type(source: ElementTypeORM) -> 'ElementType':
     return ElementType(
         icon_path=source.icon_path,
@@ -44,10 +43,13 @@ def convert_element_type(source: ElementTypeORM) -> 'ElementType':
     )
 
 
-@register(
-    TypeCombinationORM,
-    ConversionPlan(fields=('primary_id', 'secondary_id')),
+register(
+    ElementTypeORM,
+    plan=ConversionPlan(relations=(Relation('attack_relations'),)),
+    build=convert_element_type,
 )
+
+
 def convert_type_combination(source: TypeCombinationORM) -> 'TypeCombination':
     return TypeCombination(
         icon_path=source.icon_path,
@@ -63,3 +65,10 @@ def convert_type_combination(source: TypeCombinationORM) -> 'TypeCombination':
         if source.secondary_id is not None
         else None,
     )
+
+
+register(
+    TypeCombinationORM,
+    plan=ConversionPlan(fields=('primary_id', 'secondary_id')),
+    build=convert_type_combination,
+)

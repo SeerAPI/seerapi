@@ -16,7 +16,6 @@ from ...registry import register
 from ...state import loaded_id, required
 
 
-@register(PetEncyclopediaEntryORM)
 def convert_pet_encyclopedia_entry(
     source: PetEncyclopediaEntryORM,
 ) -> 'PetEncyclopediaEntry':
@@ -34,10 +33,9 @@ def convert_pet_encyclopedia_entry(
     )
 
 
-@register(
-    PetArchiveStoryEntryORM,
-    ConversionPlan(fields=('pet_id', 'book_id')),
-)
+register(PetEncyclopediaEntryORM, build=convert_pet_encyclopedia_entry)
+
+
 def convert_pet_archive_story_entry(
     source: PetArchiveStoryEntryORM,
 ) -> 'PetArchiveStoryEntry':
@@ -52,10 +50,13 @@ def convert_pet_archive_story_entry(
     )
 
 
-@register(
-    PetArchiveStoryBookORM,
-    ConversionPlan(relations=(Relation('entries', REFERENCE),)),
+register(
+    PetArchiveStoryEntryORM,
+    plan=ConversionPlan(fields=('pet_id', 'book_id')),
+    build=convert_pet_archive_story_entry,
 )
+
+
 def convert_pet_archive_story_book(
     source: PetArchiveStoryBookORM,
 ) -> 'PetArchiveStoryBook':
@@ -69,3 +70,10 @@ def convert_pet_archive_story_book(
             for item in source.entries
         ],
     )
+
+
+register(
+    PetArchiveStoryBookORM,
+    plan=ConversionPlan(relations=(Relation('entries', REFERENCE),)),
+    build=convert_pet_archive_story_book,
+)

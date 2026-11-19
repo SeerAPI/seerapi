@@ -15,14 +15,6 @@ from ...registry import register
 from ...state import loaded_id, required
 
 
-@register(
-    SkillActivationItemORM,
-    ConversionPlan(
-        relations=(
-            Relation('skill_links', ConversionPlan(fields=('pet_id', 'skill_id'))),
-        ),
-    ),
-)
 def convert_skill_activation_item(
     source: SkillActivationItemORM,
 ) -> SkillActivationItem:
@@ -46,3 +38,14 @@ def convert_skill_activation_item(
         item=ResourceRef.from_model(Item, id=required(source.id, source, 'id')),
         targets=targets,
     )
+
+
+register(
+    SkillActivationItemORM,
+    plan=ConversionPlan(
+        relations=(
+            Relation('skill_links', ConversionPlan(fields=('pet_id', 'skill_id'))),
+        )
+    ),
+    build=convert_skill_activation_item,
+)

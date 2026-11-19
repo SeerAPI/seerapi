@@ -9,15 +9,6 @@ from ..registry import register
 from ..state import loaded_id
 
 
-@register(
-    GlossaryEntryORM,
-    ConversionPlan(
-        relations=(
-            Relation('link', REFERENCE),
-            Relation('pet', REFERENCE),
-        ),
-    ),
-)
 def convert_glossary_entry(source: GlossaryEntryORM) -> 'GlossaryEntry':
 
     return GlossaryEntry(
@@ -37,3 +28,12 @@ def convert_glossary_entry(source: GlossaryEntryORM) -> 'GlossaryEntry':
         ]
         or None,
     )
+
+
+register(
+    GlossaryEntryORM,
+    plan=ConversionPlan(
+        relations=(Relation('link', REFERENCE), Relation('pet', REFERENCE))
+    ),
+    build=convert_glossary_entry,
+)

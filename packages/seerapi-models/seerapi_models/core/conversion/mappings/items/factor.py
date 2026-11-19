@@ -13,13 +13,6 @@ from ...registry import register
 from ...state import loaded_id, required
 
 
-@register(
-    FactorORM,
-    ConversionPlan(
-        fields=('need_pet_id', 'pet_id', 'skill_id', 'soulmark_id'),
-        relations=(Relation('design', REFERENCE),),
-    ),
-)
 def convert_factor(source: FactorORM) -> 'Factor':
 
     return Factor(
@@ -52,3 +45,13 @@ def convert_factor(source: FactorORM) -> 'Factor':
         if source.soulmark_id is not None
         else None,
     )
+
+
+register(
+    FactorORM,
+    plan=ConversionPlan(
+        fields=('need_pet_id', 'pet_id', 'skill_id', 'soulmark_id'),
+        relations=(Relation('design', REFERENCE),),
+    ),
+    build=convert_factor,
+)

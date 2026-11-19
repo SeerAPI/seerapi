@@ -13,24 +13,9 @@ from ..plans import ConversionPlan, Relation
 from ..registry import register
 from ..state import convert_many, convert_model
 
-
-@register(ResistanceCategoryORM)
-def convert_resistance_category(source: ResistanceCategoryORM) -> 'ResistanceCategory':
-    return ResistanceCategory(
-        id=source.id,
-        name=source.name,
-    )
+register(ResistanceCategoryORM, ResistanceCategory)
 
 
-@register(
-    AbnormalEffectORM,
-    ConversionPlan(
-        relations=(
-            Relation('types'),
-            Relation('resistance'),
-        ),
-    ),
-)
 def convert_abnormal_effect(source: AbnormalEffectORM) -> 'AbnormalEffect':
     return AbnormalEffect(
         icon_path=source.icon_path,
@@ -43,11 +28,11 @@ def convert_abnormal_effect(source: AbnormalEffectORM) -> 'AbnormalEffect':
     )
 
 
-@register(AbnormalEffectCategoryORM)
-def convert_abnormal_effect_category(
-    source: AbnormalEffectCategoryORM,
-) -> AbnormalEffectCategory:
-    return AbnormalEffectCategory(
-        id=source.id,
-        name=source.name,
-    )
+register(
+    AbnormalEffectORM,
+    plan=ConversionPlan(relations=(Relation('types'), Relation('resistance'))),
+    build=convert_abnormal_effect,
+)
+
+
+register(AbnormalEffectCategoryORM, AbnormalEffectCategory)

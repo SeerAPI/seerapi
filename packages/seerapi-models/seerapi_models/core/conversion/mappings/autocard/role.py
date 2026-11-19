@@ -7,12 +7,6 @@ from ...registry import register
 from ...state import convert_model
 
 
-@register(
-    AutocardRoleORM,
-    ConversionPlan(
-        relations=(Relation('element_type'),),
-    ),
-)
 def convert_autocard_role(source: AutocardRoleORM) -> 'AutocardRole':
 
     return AutocardRole(
@@ -32,3 +26,10 @@ def convert_autocard_role(source: AutocardRoleORM) -> 'AutocardRole':
         skill_round_limit=source.skill_round_limit,
         element_type=convert_model(source.element_type, source, 'element_type'),
     )
+
+
+register(
+    AutocardRoleORM,
+    plan=ConversionPlan(relations=(Relation('element_type'),)),
+    build=convert_autocard_role,
+)

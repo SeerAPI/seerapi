@@ -9,12 +9,6 @@ from ..registry import register
 from ..state import loaded_id
 
 
-@register(
-    PeakCostPoolORM,
-    ConversionPlan(
-        relations=(Relation('pet', REFERENCE),),
-    ),
-)
 def convert_peak_cost_pool(source: PeakCostPoolORM) -> 'PeakCostPool':
 
     return PeakCostPool(
@@ -28,3 +22,10 @@ def convert_peak_cost_pool(source: PeakCostPoolORM) -> 'PeakCostPool':
             for item in source.pet
         ],
     )
+
+
+register(
+    PeakCostPoolORM,
+    plan=ConversionPlan(relations=(Relation('pet', REFERENCE),)),
+    build=convert_peak_cost_pool,
+)

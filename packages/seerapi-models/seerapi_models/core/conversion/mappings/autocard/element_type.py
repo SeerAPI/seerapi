@@ -7,12 +7,4 @@ from seerapi_models.autocard.element_type import (
 
 from ...registry import register
 
-
-@register(AutocardElementTypeORM)
-def convert_autocard_element_type(
-    source: AutocardElementTypeORM,
-) -> AutocardElementType:
-    return AutocardElementType(
-        id=source.id,
-        name=source.name,
-    )
+register(AutocardElementTypeORM, AutocardElementType)

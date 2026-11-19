@@ -1,6 +1,6 @@
-"""测试 _utils 模块中的工具函数"""
+"""测试 core.utils 模块中的工具函数"""
 
-from seerapi_models._utils import move_to_first, move_to_last
+from seerapi_models.core.utils import move_to_first, move_to_last
 
 
 class TestMoveToLast:

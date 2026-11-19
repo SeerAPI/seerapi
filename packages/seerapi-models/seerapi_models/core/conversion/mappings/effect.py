@@ -15,12 +15,6 @@ from ..registry import register
 from ..state import convert_model
 
 
-@register(
-    VariationEffectORM,
-    ConversionPlan(
-        relations=(Relation('effect_in_use', required=True),),
-    ),
-)
 def convert_variation_effect(source: VariationEffectORM) -> 'VariationEffect':
     effect = convert_model(source.effect_in_use, source, 'effect')
     return VariationEffect(
@@ -32,12 +26,13 @@ def convert_variation_effect(source: VariationEffectORM) -> 'VariationEffect':
     )
 
 
-@register(
-    PetEffectORM,
-    ConversionPlan(
-        relations=(Relation('effect_in_use', required=True), Relation('effect_group')),
-    ),
+register(
+    VariationEffectORM,
+    plan=ConversionPlan(relations=(Relation('effect_in_use', required=True),)),
+    build=convert_variation_effect,
 )
+
+
 def convert_pet_effect(source: PetEffectORM) -> 'PetEffect':
     effect = convert_model(source.effect_in_use, source, 'effect')
     return PetEffect(
@@ -51,9 +46,13 @@ def convert_pet_effect(source: PetEffectORM) -> 'PetEffect':
     )
 
 
-@register(PetEffectGroupORM)
-def convert_pet_effect_group(source: PetEffectGroupORM) -> PetEffectGroup:
-    return PetEffectGroup(
-        id=source.id,
-        name=source.name,
-    )
+register(
+    PetEffectORM,
+    plan=ConversionPlan(
+        relations=(Relation('effect_in_use', required=True), Relation('effect_group'))
+    ),
+    build=convert_pet_effect,
+)
+
+
+register(PetEffectGroupORM, PetEffectGroup)

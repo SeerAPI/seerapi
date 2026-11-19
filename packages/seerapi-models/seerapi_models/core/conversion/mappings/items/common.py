@@ -7,10 +7,6 @@ from ...registry import register
 from ...state import convert_model
 
 
-@register(
-    ItemORM,
-    ConversionPlan(relations=(Relation('category'),)),
-)
 def convert_item(source: ItemORM) -> 'Item':
     return Item(
         category_id=source.category_id,
@@ -23,10 +19,9 @@ def convert_item(source: ItemORM) -> 'Item':
     )
 
 
-@register(ItemCategoryORM)
-def convert_item_category(source: ItemCategoryORM) -> ItemCategory:
-    return ItemCategory(
-        id=source.id,
-        name=source.name,
-        max=source.max,
-    )
+register(
+    ItemORM, plan=ConversionPlan(relations=(Relation('category'),)), build=convert_item
+)
+
+
+register(ItemCategoryORM, ItemCategory)

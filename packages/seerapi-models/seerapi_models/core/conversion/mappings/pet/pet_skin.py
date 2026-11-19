@@ -17,32 +17,10 @@ from ...plans import ConversionPlan, Relation
 from ...registry import register
 from ...state import convert_model, required
 
-
-@register(PetSkinSeriesSubTypeORM)
-def convert_pet_skin_series_sub_type(
-    source: PetSkinSeriesSubTypeORM,
-) -> 'PetSkinSeriesSubType':
-    return PetSkinSeriesSubType(
-        id=source.id,
-        name=source.name,
-    )
+register(PetSkinSeriesSubTypeORM, PetSkinSeriesSubType)
+register(PetSkinSeriesORM, PetSkinSeries)
 
 
-@register(PetSkinSeriesORM)
-def convert_pet_skin_series(source: PetSkinSeriesORM) -> 'PetSkinSeries':
-    return PetSkinSeries(
-        id=source.id,
-        name=source.name,
-    )
-
-
-@register(
-    PetSkinORM,
-    ConversionPlan(
-        fields=('pet_id', 'category_id', 'series_id', 'sub_type_id'),
-        relations=(Relation('series'), Relation('sub_type')),
-    ),
-)
 def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
 
     return PetSkin(
@@ -71,8 +49,14 @@ def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
     )
 
 
-@register(PetSkinCategoryORM)
-def convert_pet_skin_category(source: PetSkinCategoryORM) -> PetSkinCategory:
-    return PetSkinCategory(
-        id=source.id,
-    )
+register(
+    PetSkinORM,
+    plan=ConversionPlan(
+        fields=('pet_id', 'category_id', 'series_id', 'sub_type_id'),
+        relations=(Relation('series'), Relation('sub_type')),
+    ),
+    build=convert_pet_skin,
+)
+
+
+register(PetSkinCategoryORM, PetSkinCategory)

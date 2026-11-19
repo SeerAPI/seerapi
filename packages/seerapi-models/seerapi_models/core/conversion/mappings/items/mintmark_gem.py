@@ -70,7 +70,6 @@ GEM_PLAN = ConversionPlan(
 )
 
 
-@register(GemORM, GEM_PLAN)
 def convert_gem(source: GemORM) -> Gem:
     generation_id = source.category.generation_id
     previous = (
@@ -138,6 +137,9 @@ def convert_gem(source: GemORM) -> Gem:
     )
 
 
+register(GemORM, plan=GEM_PLAN, build=convert_gem)
+
+
 GEM_COMMON_PLAN = ConversionPlan(
     fields=(
         'id',
@@ -161,13 +163,6 @@ def gem_parent(source: GemGen1PartORM | GemGen2PartORM, generation: int) -> GemO
     return parent
 
 
-@register(
-    GemGen1PartORM,
-    ConversionPlan(
-        fields=('fail_compensate_level_start', 'fail_compensate_level_end'),
-        relations=(Relation('gem', GEM_COMMON_PLAN, required=True),),
-    ),
-)
 def convert_gem_gen1(source: GemGen1PartORM) -> GemGen1:
     parent = gem_parent(source, 1)
     return GemGen1(
@@ -198,10 +193,16 @@ def convert_gem_gen1(source: GemGen1PartORM) -> GemGen1:
     )
 
 
-@register(
-    GemGen2PartORM,
-    ConversionPlan(relations=(Relation('gem', GEM_COMMON_PLAN, required=True),)),
+register(
+    GemGen1PartORM,
+    plan=ConversionPlan(
+        fields=('fail_compensate_level_start', 'fail_compensate_level_end'),
+        relations=(Relation('gem', GEM_COMMON_PLAN, required=True),),
+    ),
+    build=convert_gem_gen1,
 )
+
+
 def convert_gem_gen2(source: GemGen2PartORM) -> GemGen2:
     parent = gem_parent(source, 2)
     return GemGen2(
@@ -227,10 +228,13 @@ def convert_gem_gen2(source: GemGen2PartORM) -> GemGen2:
     )
 
 
-@register(
-    GemCategoryORM,
-    ConversionPlan(relations=(Relation('gems', REFERENCE),)),
+register(
+    GemGen2PartORM,
+    plan=ConversionPlan(relations=(Relation('gem', GEM_COMMON_PLAN, required=True),)),
+    build=convert_gem_gen2,
 )
+
+
 def convert_gem_category(source: GemCategoryORM) -> 'GemCategory':
     return GemCategory(
         id=source.id,
@@ -241,3 +245,10 @@ def convert_gem_category(source: GemCategoryORM) -> 'GemCategory':
             for item in source.gems
         ],
     )
+
+
+register(
+    GemCategoryORM,
+    plan=ConversionPlan(relations=(Relation('gems', REFERENCE),)),
+    build=convert_gem_category,
+)

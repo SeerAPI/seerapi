@@ -11,16 +11,6 @@ from ...registry import register
 from ...state import convert_model, loaded_id, required
 
 
-@register(
-    PetAdvanceORM,
-    ConversionPlan(
-        fields=('pet_id', 'soulmark_id'),
-        relations=(
-            Relation('skills', REFERENCE),
-            Relation('base_stats'),
-        ),
-    ),
-)
 def convert_pet_advance(source: PetAdvanceORM) -> 'PetAdvance':
 
     return PetAdvance(
@@ -35,3 +25,13 @@ def convert_pet_advance(source: PetAdvanceORM) -> 'PetAdvance':
         ),
         base_stats=convert_model(source.base_stats, source, 'base_stats'),
     )
+
+
+register(
+    PetAdvanceORM,
+    plan=ConversionPlan(
+        fields=('pet_id', 'soulmark_id'),
+        relations=(Relation('skills', REFERENCE), Relation('base_stats')),
+    ),
+    build=convert_pet_advance,
+)

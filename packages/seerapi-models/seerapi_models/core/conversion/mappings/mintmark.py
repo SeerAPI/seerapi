@@ -88,13 +88,7 @@ MINTMARK_PLAN = ConversionPlan(
 )
 
 
-@register(MintmarkTypeORM)
-def convert_mintmark_type(source: MintmarkTypeORM) -> 'MintmarkType':
-    return MintmarkType(
-        id=source.id,
-        name=source.name,
-        description=source.description,
-    )
+register(MintmarkTypeORM, MintmarkType)
 
 
 def build_skill_effect(source: SkillPartORM) -> SkillMintmarkEffect:
@@ -104,7 +98,6 @@ def build_skill_effect(source: SkillPartORM) -> SkillMintmarkEffect:
     )
 
 
-@register(MintmarkORM, MINTMARK_PLAN)
 def convert_mintmark(source: MintmarkORM) -> Mintmark:
     kind = convert_model(source.type, source, 'type')
     pets = [
@@ -177,6 +170,9 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
     raise APIConversionError(source, 'type_id', f'不支持的刻印类型：{source.type_id}')
 
 
+register(MintmarkORM, plan=MINTMARK_PLAN, build=convert_mintmark)
+
+
 MINTMARK_COMMON_PLAN = ConversionPlan(
     fields=('id', 'name', 'desc', 'rarity', 'type_id', 'icon_path', 'swf_icon_path'),
     relations=(Relation('type'), Relation('pet', REFERENCE)),
@@ -192,15 +188,6 @@ def mintmark_parent(
     return parent
 
 
-@register(
-    AbilityPartORM,
-    ConversionPlan(
-        relations=(
-            Relation('mintmark', MINTMARK_COMMON_PLAN, required=True),
-            Relation('max_attr_value', required=True),
-        ),
-    ),
-)
 def convert_ability_mintmark(source: AbilityPartORM) -> AbilityMintmark:
     parent = mintmark_parent(source, 0)
     return AbilityMintmark(
@@ -216,25 +203,18 @@ def convert_ability_mintmark(source: AbilityPartORM) -> AbilityMintmark:
     )
 
 
-@register(
-    SkillPartORM,
-    ConversionPlan(
-        fields=('arg',),
+register(
+    AbilityPartORM,
+    plan=ConversionPlan(
         relations=(
-            Relation(
-                'mintmark',
-                ConversionPlan(
-                    fields=MINTMARK_COMMON_PLAN.fields,
-                    relations=(
-                        *MINTMARK_COMMON_PLAN.relations,
-                        Relation('skill', REFERENCE),
-                    ),
-                ),
-                required=True,
-            ),
-        ),
+            Relation('mintmark', MINTMARK_COMMON_PLAN, required=True),
+            Relation('max_attr_value', required=True),
+        )
     ),
+    build=convert_ability_mintmark,
 )
+
+
 def convert_skill_mintmark(source: SkillPartORM) -> SkillMintmark:
     parent = mintmark_parent(source, 1)
     return SkillMintmark(
@@ -251,19 +231,28 @@ def convert_skill_mintmark(source: SkillPartORM) -> SkillMintmark:
     )
 
 
-@register(
-    UniversalPartORM,
-    ConversionPlan(
-        fields=('connect_id',),
+register(
+    SkillPartORM,
+    plan=ConversionPlan(
+        fields=('arg',),
         relations=(
-            Relation('mintmark_class'),
-            Relation('mintmark', MINTMARK_COMMON_PLAN, required=True),
-            Relation('base_attr_value', required=True),
-            Relation('max_attr_value', required=True),
-            Relation('extra_attr_value'),
+            Relation(
+                'mintmark',
+                ConversionPlan(
+                    fields=MINTMARK_COMMON_PLAN.fields,
+                    relations=(
+                        *MINTMARK_COMMON_PLAN.relations,
+                        Relation('skill', REFERENCE),
+                    ),
+                ),
+                required=True,
+            ),
         ),
     ),
+    build=convert_skill_mintmark,
 )
+
+
 def convert_universal_mintmark(source: UniversalPartORM) -> UniversalMintmark:
     parent = mintmark_parent(source, 3)
     return UniversalMintmark(
@@ -292,11 +281,20 @@ def convert_universal_mintmark(source: UniversalPartORM) -> UniversalMintmark:
     )
 
 
-@register(MintmarkClassCategoryORM)
-def convert_mintmark_class_category(
-    source: MintmarkClassCategoryORM,
-) -> MintmarkClassCategory:
-    return MintmarkClassCategory(
-        id=source.id,
-        name=source.name,
-    )
+register(
+    UniversalPartORM,
+    plan=ConversionPlan(
+        fields=('connect_id',),
+        relations=(
+            Relation('mintmark_class'),
+            Relation('mintmark', MINTMARK_COMMON_PLAN, required=True),
+            Relation('base_attr_value', required=True),
+            Relation('max_attr_value', required=True),
+            Relation('extra_attr_value'),
+        ),
+    ),
+    build=convert_universal_mintmark,
+)
+
+
+register(MintmarkClassCategoryORM, MintmarkClassCategory)

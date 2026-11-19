@@ -16,12 +16,6 @@ from ..registry import register
 from ..state import loaded_id
 
 
-@register(
-    PeakPoolORM,
-    ConversionPlan(
-        relations=(Relation('pet', REFERENCE),),
-    ),
-)
 def convert_peak_pool(source: PeakPoolORM) -> 'PeakPool':
 
     return PeakPool(
@@ -36,12 +30,13 @@ def convert_peak_pool(source: PeakPoolORM) -> 'PeakPool':
     )
 
 
-@register(
-    PeakExpertPoolORM,
-    ConversionPlan(
-        relations=(Relation('pet', REFERENCE),),
-    ),
+register(
+    PeakPoolORM,
+    plan=ConversionPlan(relations=(Relation('pet', REFERENCE),)),
+    build=convert_peak_pool,
 )
+
+
 def convert_peak_expert_pool(source: PeakExpertPoolORM) -> 'PeakExpertPool':
 
     return PeakExpertPool(
@@ -56,12 +51,13 @@ def convert_peak_expert_pool(source: PeakExpertPoolORM) -> 'PeakExpertPool':
     )
 
 
-@register(
-    PeakPoolVoteORM,
-    ConversionPlan(
-        relations=(Relation('pet', REFERENCE),),
-    ),
+register(
+    PeakExpertPoolORM,
+    plan=ConversionPlan(relations=(Relation('pet', REFERENCE),)),
+    build=convert_peak_expert_pool,
 )
+
+
 def convert_peak_pool_vote(source: PeakPoolVoteORM) -> 'PeakPoolVote':
 
     return PeakPoolVote(
@@ -75,3 +71,10 @@ def convert_peak_pool_vote(source: PeakPoolVoteORM) -> 'PeakPoolVote':
             for item in source.pet
         ],
     )
+
+
+register(
+    PeakPoolVoteORM,
+    plan=ConversionPlan(relations=(Relation('pet', REFERENCE),)),
+    build=convert_peak_pool_vote,
+)

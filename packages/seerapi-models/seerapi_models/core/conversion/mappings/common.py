@@ -19,19 +19,9 @@ from ..plans import ConversionPlan
 from ..registry import register
 from ..state import required
 
-
-@register(EidEffectORM)
-def convert_eid_effect(source: EidEffectORM) -> 'EidEffect':
-    return EidEffect(
-        id=source.id,
-        args_num=source.args_num,
-    )
+register(EidEffectORM, EidEffect)
 
 
-@register(
-    EidEffectInUseORM,
-    ConversionPlan(fields=('eid',)),
-)
 def convert_eid_effect_in_use(source: EidEffectInUseORM) -> 'EidEffectInUse':
     return EidEffectInUse(
         effect_args=deepcopy(source.effect_args),
@@ -41,23 +31,16 @@ def convert_eid_effect_in_use(source: EidEffectInUseORM) -> 'EidEffectInUse':
     )
 
 
-@register(SixAttributesORMBase)
-def convert_six_attributes(source: SixAttributesORMBase) -> SixAttributes:
-    return SixAttributes(
-        atk=source.atk,
-        def_=source.def_,
-        sp_atk=source.sp_atk,
-        sp_def=source.sp_def,
-        spd=source.spd,
-        hp=source.hp,
-        percent=source.percent,
-    )
-
-
-@register(
-    SkillEffectInUseORM,
-    ConversionPlan(fields=('effect_id',)),
+register(
+    EidEffectInUseORM,
+    plan=ConversionPlan(fields=('eid',)),
+    build=convert_eid_effect_in_use,
 )
+
+
+register(SixAttributesORMBase, SixAttributes)
+
+
 def convert_skill_effect_in_use(source: SkillEffectInUseORM) -> 'SkillEffectInUse':
 
     return SkillEffectInUse(
@@ -68,3 +51,10 @@ def convert_skill_effect_in_use(source: SkillEffectInUseORM) -> 'SkillEffectInUs
             SkillEffectType, id=required(source.effect_id, source, 'effect_id')
         ),
     )
+
+
+register(
+    SkillEffectInUseORM,
+    plan=ConversionPlan(fields=('effect_id',)),
+    build=convert_skill_effect_in_use,
+)

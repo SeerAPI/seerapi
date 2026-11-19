@@ -29,13 +29,6 @@ from ..state import (
 )
 
 
-@register(
-    FactorDesignORM,
-    ConversionPlan(
-        fields=('achievement_id', 'reward_id', 'mintmark_reward_id'),
-        relations=(Relation('difficulties'),),
-    ),
-)
 def convert_factor_design(source: FactorDesignORM) -> 'FactorDesign':
 
     return FactorDesign(
@@ -62,22 +55,16 @@ def convert_factor_design(source: FactorDesignORM) -> 'FactorDesign':
     )
 
 
-@register(
-    FactorDesignDifficultyORM,
-    ConversionPlan(
-        fields=('position',),
-        relations=(
-            Relation('tasks'),
-            Relation(
-                'rule_links',
-                ConversionPlan(
-                    fields=('position', 'rule_id'), relations=(Relation('rule'),)
-                ),
-            ),
-            Relation('banned_pet_links', ConversionPlan(fields=('position', 'pet_id'))),
-        ),
+register(
+    FactorDesignORM,
+    plan=ConversionPlan(
+        fields=('achievement_id', 'reward_id', 'mintmark_reward_id'),
+        relations=(Relation('difficulties'),),
     ),
+    build=convert_factor_design,
 )
+
+
 def convert_factor_design_difficulty(
     source: FactorDesignDifficultyORM,
 ) -> FactorDesignDifficulty:
@@ -106,10 +93,25 @@ def convert_factor_design_difficulty(
     )
 
 
-@register(
-    FactorDesignTaskORM,
-    ConversionPlan(fields=('boss_pet_id', 'position')),
+register(
+    FactorDesignDifficultyORM,
+    plan=ConversionPlan(
+        fields=('position',),
+        relations=(
+            Relation('tasks'),
+            Relation(
+                'rule_links',
+                ConversionPlan(
+                    fields=('position', 'rule_id'), relations=(Relation('rule'),)
+                ),
+            ),
+            Relation('banned_pet_links', ConversionPlan(fields=('position', 'pet_id'))),
+        ),
+    ),
+    build=convert_factor_design_difficulty,
 )
+
+
 def convert_factor_design_task(source: FactorDesignTaskORM) -> 'FactorDesignTask':
 
     return FactorDesignTask(
@@ -122,11 +124,13 @@ def convert_factor_design_task(source: FactorDesignTaskORM) -> 'FactorDesignTask
     )
 
 
-@register(
-    FactorDesignRuleORM,
-    ConversionPlan(fields=('rule_id',)),
-    exclude_fields=('id',),
+register(
+    FactorDesignTaskORM,
+    plan=ConversionPlan(fields=('boss_pet_id', 'position')),
+    build=convert_factor_design_task,
 )
+
+
 def convert_factor_design_rule(source: FactorDesignRuleORM) -> 'FactorDesignRule':
     return FactorDesignRule(
         tips=source.tips,
@@ -135,3 +139,11 @@ def convert_factor_design_rule(source: FactorDesignRuleORM) -> 'FactorDesignRule
         user_info=deepcopy(source.user_info),
         id=source.rule_id,
     )
+
+
+register(
+    FactorDesignRuleORM,
+    plan=ConversionPlan(fields=('rule_id',)),
+    build=convert_factor_design_rule,
+    exclude_fields=('id',),
+)
