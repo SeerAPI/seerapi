@@ -118,12 +118,36 @@ def analyze(
 @click.option(
     '--api-version', default=None, help='API 版本，可通过 SOLARIS_API_VERSION 设置。'
 )
+@click.option(
+    '--data-source',
+    default=None,
+    help='数据源（git 仓库地址或 URL），可通过 SOLARIS_DATA_SOURCE 设置。',
+)
+@click.option(
+    '--data-version',
+    default=None,
+    help='数据源版本，可通过 SOLARIS_DATA_VERSION 设置。',
+)
+@click.option(
+    '--patch-source',
+    default=None,
+    help='补丁源（git 仓库地址或 URL），可通过 SOLARIS_PATCH_SOURCE 设置。',
+)
+@click.option(
+    '--patch-version',
+    default=None,
+    help='补丁源版本，可通过 SOLARIS_PATCH_VERSION 设置。',
+)
 @click.pass_context
 def run_command(
     ctx: click.Context,
     db_url: str,
     api_url: str | None,
     api_version: str | None,
+    data_source: str | None,
+    data_version: str | None,
+    patch_source: str | None,
+    patch_version: str | None,
 ) -> None:
     """解析客户端配置并在一个事务中写入数据库。"""
     metadata = create_settings(
@@ -135,6 +159,10 @@ def run_command(
         },
         api_url=api_url,
         api_version=api_version,
+        data_source=data_source,
+        data_version=data_version,
+        patch_source=patch_source,
+        patch_version=patch_version,
         generator_name=solaris.__name__,
         generator_version=solaris.__version__,
     )

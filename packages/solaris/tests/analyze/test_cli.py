@@ -33,3 +33,17 @@ def test_overlapping_packages_do_not_duplicate_analyzers():
     # 两个包共有的分析器只保留一份
     assert analyzer_names.count('PetAdvanceAnalyzer') == 1
     assert 'SkillAnalyzer' in analyzer_names
+
+
+def test_data_command_exposes_metadata_options():
+    """数据源与补丁源信息可以通过 CLI 写入快照元数据。"""
+    result = CliRunner().invoke(analyze, ['data', '--help'], catch_exceptions=False)
+
+    assert result.exit_code == 0
+    for option in (
+        '--data-source',
+        '--data-version',
+        '--patch-source',
+        '--patch-version',
+    ):
+        assert option in result.output
