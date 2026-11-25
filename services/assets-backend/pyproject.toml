@@ -1,0 +1,28 @@
+[build-system]
+requires = ["uv_build>=0.8.14,<0.9.0"]
+build-backend = "uv_build"
+
+[project]
+name = "seerapi-assets-backend"
+version = "106.11.0"
+description = "SeerAPI 独立二进制资源服务"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "seerapi-assets>=106.11.0,<107.0.0",
+    "fastapi>=0.162,<1.0",
+    "uvicorn>=0.30,<1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.0.1", "httpx>=0.28.1"]
+
+[tool.uv.sources]
+seerapi-assets = { workspace = true }
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "seerapi_assets_backend"
+
+[tool.ruff]
+extend = "../../pyproject.toml"

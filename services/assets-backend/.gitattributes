@@ -1,0 +1,3 @@
+# 容器内执行的脚本必须保持 LF：Windows 上 core.autocrlf 会把 *.sh 转成 CRLF，
+# 导致 shebang 变成 "#!/bin/sh\r" 而报 "no such file or directory"。
+*.sh text eol=lf

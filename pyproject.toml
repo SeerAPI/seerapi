@@ -11,6 +11,8 @@ members = [
     "packages/seerapi-models",
     "packages/seerapi-python",
     "packages/solaris",
+    "services/assets-backend",
+    "services/seerapi-backend",
 ]
 
 [dependency-groups]
@@ -30,6 +32,8 @@ dev = [
     "seer-config-parser",
     "seerapi",
     "seerapi-assets",
+    "seerapi-assets-backend",
+    "seerapi-backend",
     "seerapi-models",
     "seerapi-solaris",
 ]
@@ -38,6 +42,8 @@ dev = [
 seer-config-parser = { workspace = true }
 seerapi = { workspace = true }
 seerapi-assets = { workspace = true }
+seerapi-assets-backend = { workspace = true }
+seerapi-backend = { workspace = true }
 seerapi-models = { workspace = true }
 seerapi-solaris = { workspace = true }
 
@@ -96,7 +102,7 @@ ignore = [
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
-known-first-party = ["seerapi", "seerapi_models", "solaris"]
+known-first-party = ["seerapi", "seerapi_models", "seerapi_assets", "solaris"]
 extra-standard-library = ["typing_extensions"]
 
 [tool.ruff.lint.flake8-pytest-style]

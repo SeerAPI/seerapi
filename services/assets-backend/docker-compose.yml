@@ -1,0 +1,56 @@
+services:
+  assets-server:
+    build:
+      context: ../..
+      dockerfile: services/assets-backend/dockerfile
+    image: seerapi/assets-server:latest
+    container_name: assets-server
+    restart: unless-stopped
+    ports:
+      # 宿主机端口:容器端口（容器内服务监听 8099）
+      - "${HOST_PORT:-8099}:8099"
+    volumes:
+      # 将资源 git 仓库根目录挂载到 /app/assets，服务只读访问。
+      - "${ASSETS_HOST_DIR:-./assets}:/app/assets:ro"
+    environment:
+      SEERAPI_ASSET_ROOT: /app/assets
+
+  # 定时同步资源 git 仓库。它是共享目录的唯一写入方，assets-server 只读挂载，
+  # server 每请求读取当前文件，无需重启；此配置不保证多文件更新的原子性。
+  assets-updater:
+    image: alpine/git:latest
+    container_name: assets-updater
+    restart: unless-stopped
+    # 以 root 运行：需要写入宿主 bind mount 并设置全局 git 配置
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/usr/local/bin/sync-assets.sh"]
+    # 清空镜像默认 CMD（alpine/git 自带 CMD ["--help"]，会作为参数传给脚本）
+    command: []
+    environment:
+      ASSETS_REPO_URL: ${ASSETS_REPO_URL:?缺少资源仓库地址，请参考 .env.example 配置}
+      ASSETS_GIT_REF: ${ASSETS_GIT_REF:-main}
+      GH_TOKEN: ${GH_TOKEN:-}
+      PULL_INTERVAL: ${PULL_INTERVAL:-600}
+      GIT_DEPTH: ${GIT_DEPTH:-1}
+    volumes:
+      # 与 assets-server 挂载同一宿主目录（此处可写，server 侧只读）
+      - "${ASSETS_HOST_DIR:-./assets}:/data/assets"
+      - updater-state:/state
+      - ./docker/updater/sync-assets.sh:/usr/local/bin/sync-assets.sh:ro
+    healthcheck:
+      # last_success 的时间戳超过 max_age 未更新即判为不健康（拉取静默失败）
+      test:
+        - CMD
+        - sh
+        - -c
+        - |
+          now=$$(date +%s)
+          then=$$(stat -c %Y /state/last_success 2>/dev/null || echo 0)
+          limit=$$(cat /state/max_age 2>/dev/null || echo 1860)
+          [ $$(( now - then )) -lt $$limit ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  updater-state:
