@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 import pytest
@@ -13,7 +13,7 @@ import seerapi_models as M
 from seerapi_models.common import EidEffectInUseORM, EidEffectORM, SkillEffectInUseORM
 from seerapi_models.pet.pet import SkillInPetORM
 
-START = datetime(2026, 10, 30, tzinfo=timezone.utc)
+START = datetime(2026, 10, 30, tzinfo=UTC)
 END = START + timedelta(days=1)
 
 

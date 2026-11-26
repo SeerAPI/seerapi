@@ -6,11 +6,11 @@ from typing import (
     ClassVar,
     Generic,
     Literal,
+    Self,
     TypeVar,
     cast,
     overload,
 )
-from typing_extensions import Self
 
 from pydantic import (
     AliasChoices,

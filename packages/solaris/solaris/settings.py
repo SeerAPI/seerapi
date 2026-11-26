@@ -1,4 +1,4 @@
-from typing_extensions import Self
+from typing import Self
 
 from pydantic import ValidationError
 from pydantic_settings import BaseSettings as PydanticBaseSettings

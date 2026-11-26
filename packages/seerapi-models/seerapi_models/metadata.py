@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel
 from sqlmodel import Field, SQLModel
@@ -10,7 +10,7 @@ def _now_utc() -> datetime:
     ORM 的 datetime 列要求带时区信息，naive datetime 会在写库时
     抛出 ``Datetime values must have timezone information``。
     """
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class ApiMetadata(BaseModel):

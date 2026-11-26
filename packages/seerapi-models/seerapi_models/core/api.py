@@ -2,8 +2,7 @@
 
 from dataclasses import dataclass
 from inspect import isabstract
-from typing import Any, Generic, TypeVar, cast
-from typing_extensions import dataclass_transform
+from typing import Any, Generic, TypeVar, cast, dataclass_transform
 
 from sqlmodel import Field
 from sqlmodel.main import FieldInfo, SQLModelMetaclass

@@ -1,7 +1,7 @@
 """验证快照元数据从 SQLite 到 API 响应的链路。"""
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
 import pytest
@@ -25,7 +25,7 @@ def metadata_database(tmp_path):
                 api_version='v2',
                 generator_name='solaris',
                 generator_version='2.0.0',
-                generate_time=datetime(2026, 11, 19, tzinfo=timezone.utc),
+                generate_time=datetime(2026, 11, 19, tzinfo=UTC),
                 data_source='https://github.com/SeerAPI/config-sources.git',
                 data_version='abc123',
                 patch_source='https://github.com/SeerAPI/patch-sources.git',

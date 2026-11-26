@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlalchemy import UniqueConstraint
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from .pet import Pet, PetORM
 
 
-class FactorDesignLevel(str, Enum):
+class FactorDesignLevel(StrEnum):
     easy = 'easy'
     normal = 'normal'
     hard = 'hard'

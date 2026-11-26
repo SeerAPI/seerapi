@@ -9,8 +9,19 @@ description = "赛尔号 Unity 客户端二进制配置解析器及结果类型�
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10"
-dependencies = ["click>=8.2.1", "typing-extensions>=4.15.0"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+]
+requires-python = ">=3.11"
+dependencies = ["click>=8.2.1"]
 
 [project.urls]
 Homepage = "https://github.com/SeerAPI/seerapi"

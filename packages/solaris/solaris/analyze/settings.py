@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing_extensions import Self
+from typing import Self
 
 from pydantic import model_validator
 

@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from inspect import (
     Parameter,
+    get_annotations,
     isasyncgenfunction,
     iscoroutinefunction,
     isgeneratorfunction,
@@ -65,7 +66,7 @@ def _validate_params(model: type[ListQuery]) -> None:
     for base in model.__mro__:
         if base is ListQuery:
             break
-        if reserved.intersection(base.__dict__.get('__annotations__', {})):
+        if reserved.intersection(get_annotations(base)):
             raise TypeError('查询模型不能重新定义公共分页字段 offset、limit')
     names: set[str] = set()
     for name, field in model.model_fields.items():

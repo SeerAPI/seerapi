@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import ClassVar, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
@@ -10,7 +10,7 @@ from seerapi_models.core.api import BaseAPIResource
 from seerapi_models.core.assets import AssetPathField
 
 
-class AchievementCategoryNameEnum(str, Enum):
+class AchievementCategoryNameEnum(StrEnum):
     ability_achievement = 'ability_achievement'
     hide_achievement = 'hide_achievement'
 

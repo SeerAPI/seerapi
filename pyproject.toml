@@ -2,7 +2,7 @@
 name = "seerapi-monorepo"
 version = "106.11.0"
 description = "SeerAPI Monorepo"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 [tool.uv.workspace]
 members = [
@@ -48,7 +48,7 @@ seerapi-models = { workspace = true }
 seerapi-solaris = { workspace = true }
 
 [tool.pyright]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 pythonPlatform = "All"
 typeCheckingMode = "standard"
 reportShadowedImports = false
@@ -62,7 +62,7 @@ reportImplicitAbstractClass = "error"
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 exclude = ["./scripts", "./docs", "./docs_src"]
 
 [tool.ruff.format]
@@ -103,7 +103,6 @@ ignore = [
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
 known-first-party = ["seerapi", "seerapi_models", "seerapi_assets", "solaris"]
-extra-standard-library = ["typing_extensions"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = false

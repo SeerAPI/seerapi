@@ -1,5 +1,4 @@
-from typing import TYPE_CHECKING, ClassVar, Optional
-from typing_extensions import Self
+from typing import TYPE_CHECKING, ClassVar, Optional, Self
 
 from sqlmodel import Field, Relationship, SQLModel
 

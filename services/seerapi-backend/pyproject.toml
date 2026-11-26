@@ -10,7 +10,7 @@ authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 license = { file = "LICENSE" }
 keywords = ["seerapi"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "seerapi-models>=106.11.0,<107.0.0",
     "fastapi>=0.115,<1.0",

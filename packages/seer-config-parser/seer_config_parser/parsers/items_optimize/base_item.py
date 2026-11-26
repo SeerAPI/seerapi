@@ -6,8 +6,7 @@
 """
 
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
-from typing_extensions import TypedDict
+from typing import Generic, TypedDict, TypeVar
 
 from ...base import BaseParser
 from ...bytes_reader import BytesReader
