@@ -276,7 +276,7 @@ from seerapi import SeerAPI
 
 async def main():
     async with SeerAPI() as client:
-        skill = await client.get('skill', 38088)
+        skill = await client.skill.get(38088)
         print(skill)
         print('\n\n')
         print('技能效果:\n' + '\n'.join([effect.info for effect in skill.skill_effect]))
@@ -305,7 +305,7 @@ if __name__ == '__main__':
 
 1. ✅ **导入客户端** - `from seerapi import SeerAPI`
 2. ✅ **创建实例** - `async with SeerAPI() as client:`
-3. ✅ **发起请求** - `await client.get('skill', 38088)`
+3. ✅ **发起请求** - `await client.skill.get(38088)`
 4. ✅ **使用数据** - 数据已经被解析成清晰的 Python 对象
 
 你不需要关心：

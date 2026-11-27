@@ -47,7 +47,7 @@ import asyncio
 async def main():
     async with SeerAPI() as client:
         # 查询技能数据
-        skill = await client.get('skill', 38088)
+        skill = await client.skill.get(38088)
         print(f"技能名称: {skill.name}")
         print(f"技能威力: {skill.power}")
 
