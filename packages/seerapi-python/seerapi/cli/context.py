@@ -1,28 +1,29 @@
+"""CLI 运行上下文与客户端工厂。"""
+
 from dataclasses import dataclass, field
 
-from hishel.httpx import AsyncCacheClient
-import httpx
+import httpx2
 
-from seerapi import SeerAPI
+from seerapi import DEFAULT_BASE_URL, SeerAPI
+from seerapi_models.core.assets import AssetPlatform
 
 
 @dataclass
 class CliContext:
-    hostname: str = 'api.seerapi.com'
-    scheme: str = 'https'
-    version_path: str = 'v1'
+    """CLI 全局运行配置。"""
+
+    base_url: str = DEFAULT_BASE_URL
+    asset_base_urls: dict[AssetPlatform, str] = field(default_factory=dict)
+    cache: bool = True
     pretty: bool = False
-    transport: httpx.BaseTransport | None = field(default=None, repr=False)
+    transport: httpx2.AsyncBaseTransport | None = field(default=None, repr=False)
+    asset_transport: httpx2.AsyncBaseTransport | None = field(default=None, repr=False)
 
     def create_client(self) -> SeerAPI:
-        client = SeerAPI(
-            scheme=self.scheme,
-            hostname=self.hostname,
-            version_path=self.version_path,
+        return SeerAPI(
+            base_url=self.base_url,
+            asset_base_urls=self.asset_base_urls or None,
+            cache=self.cache,
+            transport=self.transport,
+            asset_transport=self.asset_transport,
         )
-        if self.transport is not None:
-            client._client = AsyncCacheClient(
-                base_url=client.base_url,
-                transport=self.transport,
-            )
-        return client

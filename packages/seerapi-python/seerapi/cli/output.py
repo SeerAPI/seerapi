@@ -1,10 +1,12 @@
+"""CLI JSON 输出与字段投影工具。"""
+
 import json
 import sys
 from typing import Any, NoReturn
 
 import click
 
-from seerapi._models import PageInfo
+from seerapi._runtime.bound import BoundModel
 
 
 def write_json(data: Any, *, pretty: bool = False) -> None:
@@ -19,20 +21,23 @@ def write_error(error: dict[str, Any], *, exit_code: int = 1) -> NoReturn:
     sys.exit(exit_code)
 
 
-def page_info_to_dict(page_info: PageInfo | None) -> dict[str, int | bool] | None:
-    if page_info is None:
-        return None
-    return {
-        'offset': page_info.offset,
-        'limit': page_info.limit,
-        'expand': page_info.expand,
-    }
-
-
 def project_fields(data: dict[str, Any], fields: list[str] | None) -> dict[str, Any]:
     if not fields:
         return data
     return {key: data[key] for key in fields if key in data}
+
+
+def dump_model_item(
+    item: Any,
+    *,
+    fields: list[str] | None = None,
+    with_asset_urls: bool = False,
+) -> dict[str, Any]:
+    raw = item.model_dump(mode='json')
+    projected = project_fields(raw, fields)
+    if with_asset_urls and isinstance(item, BoundModel) and hasattr(item, 'assets'):
+        projected['_asset_urls'] = item.assets.urls()
+    return projected
 
 
 def filter_schema_fields(

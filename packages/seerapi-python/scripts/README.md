@@ -1,35 +1,40 @@
-# 更新客户端类型
+# 自动生成 Python SDK
 
-新增模型后，客户端需要知道资源名对应哪个模型，编辑器也需要知道调用方法会返回什么类型。`generate_client.py` 会一起更新这些信息，不用分别维护三份文件：
+`scripts/generate_sdk.py` 从 OpenAPI 3.1 契约自动生成 `seerapi/_generated/` 下的全部文件：
 
-- `seerapi/_model_map.py`：资源名与模型类的对应关系。
-- `seerapi/_typing.py`：资源名称、模型和方法参数的类型别名。
-- `seerapi/_client.pyi`：供编辑器补全和类型检查使用的方法签名。
+- `seerapi/_generated/__init__.py`：生成模块公开聚合。
+- `seerapi/_generated/_models.py`：未能映射到 `seerapi_models` 的保底 DTO / 枚举（当前 V2 全部复用 `seerapi_models`）。
+- `seerapi/_generated/_bound_models.py`：带二进制资源的绑定子类（`BoundModel` + `AssetsView`），提供连贯的 `pet.assets.head.fetch()` 访问能力。
+- `seerapi/_generated/_resources.py`：全部异步资源子客户端（`get`、`list`、`iter`、`get_many` 与自定义端点）。
+- `seerapi/_generated/_client_base.py`：`SeerAPIBase`，懒挂载所有资源属性及 `resolve(ResourceRef)` 精确重载。
+- `seerapi/_generated/_registry.py`：静态资源、筛选参数与二进制资源元数据表（供 `client.resolve()` 与 CLI 离线使用）。
 
-## 怎么运行
+## 运行方式
 
-新增、删除模型，修改资源名、名称字段或客户端方法签名后，在仓库根目录运行：
+`seerapi/_generated/` 不纳入 Git 管理（见根 `.gitignore`），本地开发/测试以及 CI/发布打包前需先生成。
 
-```sh
-uv run --package seerapi python packages/seerapi-python/scripts/generate_client.py
-```
-
-脚本会直接更新上面的三份文件。查看改动后，把它们和相关代码一起提交即可。请修改模型或生成脚本，再重新生成，不要直接改这三份文件。
-
-只想确认文件有没有更新，可以加上 `--check`：
+在仓库根目录执行（默认直接从 `seerapi-backend` 在内存中导出 OpenAPI，不依赖数据库，也不在仓库落盘契约文件）：
 
 ```sh
-uv run --package seerapi python packages/seerapi-python/scripts/generate_client.py --check
+uv run python packages/seerapi-python/scripts/generate_sdk.py
 ```
 
-没有输出表示文件已是最新；如果有文件缺失或需要更新，脚本会列出路径并以状态码 1 退出，不会改写文件。
+也可以指定任意本地 OpenAPI JSON 文件或远端 URL：
 
-运行时需要 Ruff，它已包含在工作区的开发依赖中。如果从其他目录运行，请使用脚本的绝对路径，生成文件仍会写回客户端包。
+```sh
+uv run python packages/seerapi-python/scripts/generate_sdk.py --input path/to/openapi.json
+uv run python packages/seerapi-python/scripts/generate_sdk.py --input https://api.seerapi.com/openapi.json
+```
 
-## 模型没出现在结果里？
+仅检查本地生成物是否与当前契约同步（无输出且退出码为 `0` 表示已是最新；缺失或存在漂移时打印文件路径并以退出码 `1` 退出，不改写任何文件）：
 
-先检查它是否已导出到 `seerapi_models.__all__`。脚本只收集具体的 `BaseResModel` 子类，抽象类和 ORM 表模型不会加入客户端。同一个类导出多次只算一次；两个不同的类使用相同资源名时，脚本会报错，需要先解决命名冲突。
+```sh
+uv run python packages/seerapi-python/scripts/generate_sdk.py --check
+```
 
-`get_by_name` 是否支持某个模型，取决于模型有没有名称字段：默认查找 `name`，也可以通过 `__name_fields__` 指定其他字段。指定的字段中只要有一个存在，就会生成对应的类型声明。这与 Solaris 的判断方式一致。
+## 规则说明
 
-修改客户端方法时也要留意：普通方法签名会从 `_client.py` 中读取，但 `get`、`paginated_list`、`list` 和 `get_by_name` 的重载参数写在生成脚本里。调整这些方法的参数后，需要同步修改脚本。
+- `seerapi/_generated/` 由 `.gitignore` 忽略，不提交到 Git；CI 与发布流水线会在测试和 `uv build` 前自动执行生成脚本。
+- 请勿手改 `seerapi/_generated/` 下的任何文件；修改模型、后端筛选或生成器逻辑后重新运行生成脚本即可。
+- 生成器优先将 OpenAPI `$ref` 映射到 `seerapi_models.__all__`（包括 Pydantic 消歧后的模块全名如 `seerapi_models__effect__buff__Buff`）；仅对未知 schema 生成保底 Pydantic 模型。
+- 所有含 `x-asset-path` 的模型（及内嵌引用它们的父模型，如 `Pet.gender`、`Sign.subitems`）会自动生成绑定子类，并在模块尾部统一执行 `model_rebuild`。

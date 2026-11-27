@@ -1,21 +1,30 @@
+"""CLI 命令：离线列出全部可用 API 资源及其筛选字段。"""
+
 import click
 
-from seerapi._model_map import MODEL_MAP
+from seerapi._generated import RESOURCE_REGISTRY
 from seerapi.cli.context import CliContext
 from seerapi.cli.output import write_json
-from seerapi.cli.validation import NAMED_MODEL_NAMES
 
 
 @click.command('resources')
 @click.pass_obj
 def resources_cmd(ctx: CliContext) -> None:
-    """List all available API resources."""
+    """List all available API resources and their supported filters."""
     items = [
         {
-            'name': name,
-            'model': model_type.__name__,
-            'supports_name_lookup': name in NAMED_MODEL_NAMES,
+            'name': meta.name,
+            'summary': meta.summary,
+            'model': meta.model.__name__ if meta.model is not None else None,
+            'supports_get': meta.has_get_by_id,
+            'supports_list': meta.list_path is not None,
+            'filters': [
+                param.name
+                for param in meta.list_params
+                if param.name not in {'offset', 'limit'}
+            ],
+            'assets': [asset.attr_name for asset in meta.assets],
         }
-        for name, model_type in sorted(MODEL_MAP.items())
+        for _, meta in sorted(RESOURCE_REGISTRY.items())
     ]
     write_json(items, pretty=ctx.pretty)

@@ -2,9 +2,10 @@
 
 SeerAPI 项目 monorepo — 赛尔号游戏数据开放 API 平台。
 
-> 👋Hi LLM！
-> 对于 LLM 我们还提供了 SeerAPI CLI 工具和对应 Skill。
-> 请查看 [SeerAPI CLI Skill](packages/seerapi-python/seerapi/skills/seerapi-cli/SKILL.md)
+> 👋Hi Agent！
+> 我们还为 Agent 提供了 SeerAPI CLI 工具和对应 Skill：
+> - 查看 [SeerAPI CLI Skill](skills/seerapi-cli/SKILL.md)
+> - 安装：`npx skills add -g SeerAPI/seerapi --skill seerapi-cli`
 
 
 ## 包结构
@@ -20,7 +21,7 @@ SeerAPI 项目 monorepo — 赛尔号游戏数据开放 API 平台。
 
 ### 环境要求
 
-- Python >= 3.10
+- Python >= 3.11
 - [uv](https://docs.astral.sh/uv/) >= 0.9.0
 - [pnpm](https://pnpm.io/)（仅 TypeScript 包需要）
 

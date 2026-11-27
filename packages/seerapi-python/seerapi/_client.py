@@ -1,231 +1,119 @@
-from collections.abc import AsyncGenerator, AsyncIterator
-from typing import cast, get_args
-from typing_extensions import Self
+"""SeerAPI 异步客户端入口。"""
 
-from hishel.httpx import AsyncCacheClient
-from httpx import URL
-from httpx._urls import QueryParams
+from collections.abc import Mapping
+from types import TracebackType
+from typing import Any, Self
 
-from seerapi._model_map import (
-    MODEL_MAP,
-    ModelName,
-)
-from seerapi._models import PagedResponse, PageInfo
-from seerapi._typing import (
-    NamedModelName,
-    NamedResourceArg,
-    ResourceArg,
-    T_ModelInstance,
-    T_NamedModelInstance,
-)
-from seerapi_models.common import NamedData, ResourceRef
+from hishel import AsyncBaseStorage
+import httpx2
+from httpx2 import URL
+
+from seerapi._generated import RESOURCE_REGISTRY, SeerAPIBase
+from seerapi._runtime.assets import AssetClient
+from seerapi._runtime.config import DEFAULT_BASE_URL
+from seerapi._runtime.transport import AsyncTransport
+from seerapi_models.common import ResourceRef
+from seerapi_models.core.assets import AssetPlatform
 
 
-def _parse_url_params(url: str) -> QueryParams:
-    return URL(url=url).params
+def _extract_resource_name_from_ref(ref: ResourceRef[Any]) -> str:
+    """从 ResourceRef.url 中提取资源名称（兼容完整 URL 与相对路径形式）。"""
+    path = URL(ref.url).path.strip('/')
+    parts = [part for part in path.split('/') if part]
+    id_str = str(ref.id)
+
+    for index in range(len(parts) - 1, 0, -1):
+        if parts[index] == id_str and parts[index - 1] in RESOURCE_REGISTRY:
+            return parts[index - 1]
+
+    for part in reversed(parts):
+        if part in RESOURCE_REGISTRY:
+            return part
+
+    raise ValueError(f'无法从 ResourceRef URL 解析有效资源名: {ref.url!r}')
 
 
-def _parse_bool_param(value: str) -> bool:
-    return value.lower() in ('true', '1', 'yes')
+class SeerAPI(SeerAPIBase):
+    """SeerAPI V2 异步客户端。
 
+    自动挂载全部 OpenAPI 资源子客户端（如 ``client.pet``、``client.skill``、
+    ``client.metadata``），并在反序列化结果上自动绑定 ``.assets`` 二进制资源句柄。
+    """
 
-def _parse_url_page_info(
-    url: str | None,
-    *,
-    expand_fallback: bool = True,
-) -> PageInfo | None:
-    if url is None:
-        return None
-
-    params = _parse_url_params(url)
-    if 'offset' not in params or 'limit' not in params:
-        return None
-
-    expand = (
-        _parse_bool_param(params['expand']) if 'expand' in params else expand_fallback
-    )
-    return PageInfo(
-        offset=int(params['offset']),
-        limit=int(params['limit']),
-        expand=expand,
-    )
-
-
-class SeerAPI:
     def __init__(
         self,
         *,
-        scheme: str = 'https',
-        hostname: str = 'api.seerapi.com',
-        version_path: str = 'v1',
+        base_url: str | URL = DEFAULT_BASE_URL,
+        asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+        cache: bool = True,
+        cache_storage: AsyncBaseStorage | None = None,
+        timeout: float | httpx2.Timeout = 30.0,
+        transport: httpx2.AsyncBaseTransport | None = None,
+        http_client: httpx2.AsyncClient | None = None,
+        asset_transport: httpx2.AsyncBaseTransport | None = None,
+        asset_http_client: httpx2.AsyncClient | None = None,
     ) -> None:
-        self.scheme: str = scheme
-        self.hostname: str = hostname
-        self.version_path: str = version_path
-        self.base_url: URL = URL(url=f'{scheme}://{hostname}/{version_path}')
-        self._client = AsyncCacheClient(base_url=self.base_url)
+        self._transport = AsyncTransport(
+            base_url=base_url,
+            cache=cache,
+            cache_storage=cache_storage,
+            timeout=timeout,
+            transport=transport,
+            http_client=http_client,
+        )
+        self.assets = AssetClient(
+            asset_base_urls=asset_base_urls,
+            cache=cache,
+            cache_storage=cache_storage,
+            timeout=timeout,
+            transport=asset_transport,
+            http_client=asset_http_client,
+        )
+
+    @property
+    def base_url(self) -> URL:
+        """当前 API 根地址。"""
+        return self._transport.base_url
 
     async def __aenter__(self) -> Self:
-        """进入异步上下文管理器"""
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
-        """退出异步上下文管理器，关闭客户端连接"""
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         await self.aclose()
 
     async def aclose(self) -> None:
-        """关闭客户端连接并释放资源"""
-        await self._client.aclose()
+        """关闭 API 与二进制资源的底层 HTTP 连接。"""
+        try:
+            await self._transport.aclose()
+        finally:
+            await self.assets.aclose()
 
-    def _get_resource_name_from_ref(self, ref: ResourceRef[T_ModelInstance]) -> str:
-        ref_url = URL(ref.url)
-        relative_path = ref_url.path.removeprefix(self.base_url.path)
-        return relative_path.strip('/').split('/')[0]
+    def get_resource(self, name: str) -> Any:
+        """按资源名动态获取对应的资源子客户端（主要用于 CLI 与脚本场景）。"""
+        meta = RESOURCE_REGISTRY.get(name)
+        if meta is None:
+            raise ValueError(f'未知的 API 资源名: {name!r}')
+        return getattr(self, meta.attr_name)
 
-    def _get_resource_name(
-        self, resource_name: ResourceArg[T_ModelInstance]
-    ) -> ModelName:
-        if isinstance(resource_name, str):
-            name = resource_name
-        elif isinstance(resource_name, ResourceRef):
-            name = self._get_resource_name_from_ref(resource_name)
-        elif isinstance(resource_name, type):
-            name = resource_name.resource_name()
-        if name not in MODEL_MAP:
-            raise ValueError(f'Invalid resource name: {name}')
-
-        return name
-
-    async def get(
-        self,
-        resource_name: ResourceArg[T_ModelInstance],
-        id: int | None = None,
-    ) -> T_ModelInstance:
-        if id is None and not isinstance(resource_name, ResourceRef):
-            raise ValueError('id is required')
-
-        res_name = self._get_resource_name(resource_name)
-        if isinstance(resource_name, ResourceRef):
-            id = resource_name.id
-
-        model_type = MODEL_MAP[res_name]
-        response = await self._client.get(f'/{res_name}/{id}')
-        response.raise_for_status()
-        return cast(T_ModelInstance, model_type.model_validate(response.json()))
-
-    async def paginated_list(
-        self,
-        resource_name: ResourceArg[T_ModelInstance],
-        page_info: PageInfo,
-        *,
-        name: str | None = None,
-    ) -> PagedResponse[T_ModelInstance]:
-        """获取一页资源；name 仅用于命名资源，手动翻页时需再次传入。"""
-        res_name = self._get_resource_name(resource_name)
-        model_type = MODEL_MAP[res_name]
-
-        if name is not None and res_name not in get_args(NamedModelName):
-            raise ValueError(f'Resource {res_name!r} does not support name search')
-
-        params: dict[str, int | bool | str] = {
-            'offset': page_info.offset,
-            'limit': page_info.limit,
-            'expand': page_info.expand,
-        }
-
-        if name is not None:
-            params['name'] = name
-
-        if page_info.expand:
-
-            async def create_generator(
-                data: list[dict],
-            ) -> AsyncGenerator[T_ModelInstance, None]:
-                for item in data:
-                    yield cast(T_ModelInstance, model_type.model_validate(item))
-
-        else:
-
-            async def create_generator(
-                data: list[dict],
-            ) -> AsyncGenerator[T_ModelInstance, None]:
-                for item in data:
-                    yield await self.get(res_name, item['id'])
-
-        response = await self._client.get(f'/{res_name}/', params=params)
-        response.raise_for_status()
-        response_json = response.json()
-        expand_fallback = page_info.expand
-        return PagedResponse(
-            count=response_json['count'],
-            results=create_generator(response_json['results']),
-            next=_parse_url_page_info(
-                response_json['next'], expand_fallback=expand_fallback
-            ),
-            previous=_parse_url_page_info(
-                response_json['previous'], expand_fallback=expand_fallback
-            ),
-            first=_parse_url_page_info(
-                response_json['first'], expand_fallback=expand_fallback
-            ),
-            last=_parse_url_page_info(
-                response_json['last'], expand_fallback=expand_fallback
-            ),
+    async def _resolve_ref(self, ref: ResourceRef[Any]) -> Any:
+        res_name = _extract_resource_name_from_ref(ref)
+        meta = RESOURCE_REGISTRY[res_name]
+        if not meta.has_get_by_id or meta.get_path is None:
+            raise ValueError(f'资源 {res_name!r} 不支持按 ID 解析引用')
+        target_model = meta.bound_model or meta.model
+        if target_model is None:
+            raise ValueError(f'资源 {res_name!r} 缺少响应模型定义')
+        path = meta.get_path.replace('{resource_id}', str(ref.id)).replace(
+            '{id}', str(ref.id)
         )
-
-    def list(
-        self,
-        resource_name: ResourceArg[T_ModelInstance],
-        *,
-        expand: bool = True,
-        name: str | None = None,
-    ) -> AsyncIterator[T_ModelInstance]:
-        """获取资源的异步迭代器，自动翻页；name 仅用于命名资源的子串搜索。"""
-        return self._list_gen(resource_name, expand=expand, name=name)
-
-    async def _list_gen(
-        self,
-        resource_name: ResourceArg[T_ModelInstance],
-        *,
-        expand: bool = True,
-        name: str | None = None,
-    ) -> AsyncIterator[T_ModelInstance]:
-        page_info = PageInfo(offset=0, limit=10, expand=expand)
-        while True:
-            paged_response = await self.paginated_list(
-                resource_name, page_info, name=name
-            )
-
-            async for item in paged_response.results:
-                yield item
-
-            if paged_response.next is None:
-                break
-
-            page_info = paged_response.next
-
-    def search_by_name(
-        self,
-        resource_name: NamedResourceArg[T_NamedModelInstance],
-        name: str,
-        *,
-        expand: bool = True,
-    ) -> AsyncIterator[T_NamedModelInstance]:
-        """按名称子串搜索命名资源，返回自动翻页的异步迭代器。"""
-        return self._list_gen(resource_name, expand=expand, name=name)
-
-    async def get_by_name(
-        self, resource_name: NamedResourceArg[T_NamedModelInstance], name: str
-    ) -> NamedData[T_NamedModelInstance]:
-        res_name = self._get_resource_name(resource_name)
-        model_type = MODEL_MAP[res_name]
-        response = await self._client.get(f'/{res_name}/{name}')
-        response.raise_for_status()
-        return NamedData.model_validate(
-            {
-                'data': {
-                    id: model_type.model_validate(item)
-                    for id, item in response.json()['data'].items()
-                }
-            }
+        return await self._transport.request_model(
+            'GET',
+            path,
+            response_type=target_model,
+            asset_client=self.assets,
         )

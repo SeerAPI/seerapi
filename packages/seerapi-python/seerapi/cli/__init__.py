@@ -1,12 +1,16 @@
+"""SeerAPI CLI 主入口。"""
+
 import click
 
+from seerapi import DEFAULT_BASE_URL
+from seerapi.cli.commands.asset import asset_group
 from seerapi.cli.commands.describe import describe_cmd
 from seerapi.cli.commands.get import get_cmd
-from seerapi.cli.commands.get_by_name import get_by_name_cmd
 from seerapi.cli.commands.list_cmd import list_cmd
+from seerapi.cli.commands.metadata import metadata_cmd
 from seerapi.cli.commands.resources import resources_cmd
-from seerapi.cli.commands.skill import skill_group
 from seerapi.cli.context import CliContext
+from seerapi_models.core.assets import AssetPlatform
 
 
 @click.group(
@@ -14,24 +18,35 @@ from seerapi.cli.context import CliContext
     context_settings={'help_option_names': ['-h', '--help']},
 )
 @click.option(
-    '--hostname',
-    default='api.seerapi.com',
-    envvar='SEERAPI_HOSTNAME',
+    '--base-url',
+    default=DEFAULT_BASE_URL,
+    envvar='SEERAPI_BASE_URL',
     show_default=True,
-    help='API hostname.',
+    help='SeerAPI V2 base URL.',
 )
 @click.option(
-    '--scheme',
-    default='https',
-    envvar='SEERAPI_SCHEME',
-    show_default=True,
-    help='API URL scheme.',
+    '--unity-asset-url',
+    default=None,
+    envvar='SEERAPI_UNITY_ASSET_BASE_URL',
+    help='Unity binary asset base URL override.',
 )
 @click.option(
-    '--version-path',
-    default='v1',
-    show_default=True,
-    help='API version path segment.',
+    '--flash-asset-url',
+    default=None,
+    envvar='SEERAPI_FLASH_ASSET_BASE_URL',
+    help='Flash binary asset base URL override.',
+)
+@click.option(
+    '--html5-asset-url',
+    default=None,
+    envvar='SEERAPI_HTML5_ASSET_BASE_URL',
+    help='HTML5 binary asset base URL override.',
+)
+@click.option(
+    '--no-cache',
+    is_flag=True,
+    default=False,
+    help='Disable HTTP caching.',
 )
 @click.option(
     '--pretty',
@@ -49,26 +64,35 @@ from seerapi.cli.context import CliContext
 @click.pass_context
 def cli_main(
     ctx: click.Context,
-    hostname: str,
-    scheme: str,
-    version_path: str,
+    base_url: str,
+    unity_asset_url: str | None,
+    flash_asset_url: str | None,
+    html5_asset_url: str | None,
+    no_cache: bool,
     pretty: bool,
 ) -> None:
-    """SeerAPI command-line client."""
+    """SeerAPI V2 command-line client."""
     if not isinstance(ctx.obj, CliContext):
+        asset_urls: dict[AssetPlatform, str] = {}
+        if unity_asset_url is not None:
+            asset_urls['unity'] = unity_asset_url
+        if flash_asset_url is not None:
+            asset_urls['flash'] = flash_asset_url
+        if html5_asset_url is not None:
+            asset_urls['html5'] = html5_asset_url
         ctx.obj = CliContext(
-            hostname=hostname,
-            scheme=scheme,
-            version_path=version_path,
+            base_url=base_url,
+            asset_base_urls=asset_urls,
+            cache=not no_cache,
             pretty=pretty,
         )
     if ctx.invoked_subcommand is None:
         click.echo(ctx.get_help())
 
 
+cli_main.add_command(metadata_cmd)
 cli_main.add_command(resources_cmd)
 cli_main.add_command(describe_cmd)
 cli_main.add_command(get_cmd)
 cli_main.add_command(list_cmd)
-cli_main.add_command(get_by_name_cmd)
-cli_main.add_command(skill_group)
+cli_main.add_command(asset_group)
