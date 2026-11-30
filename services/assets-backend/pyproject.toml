@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=9.0.1", "httpx>=0.28.1"]
+dev = ["pytest>=9.0.1", "httpx2>=2.9.1"]
 
 [tool.uv.sources]
 seerapi-assets = { workspace = true }
