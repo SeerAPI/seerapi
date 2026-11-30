@@ -1,3 +1,4 @@
 [tools]
 node = "lts"
 pnpm = "11.5"
+uv = "latest"

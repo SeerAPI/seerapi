@@ -40,32 +40,34 @@ jobs:
     needs: parse-tag
     if: needs.parse-tag.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.13"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
+      - name: Set up mise
+        uses: jdx/mise-action@v5
         with:
-          version: "latest"
+          install_args: uv
 
       - name: Set up Python
         run: uv python install 3.13
 
       - name: Install dependencies
-        run: uv sync --all-packages
+        run: uv sync --all-packages --no-default-groups
 
-      - name: Generate OpenAPI schema
-        run: uv run solaris analyze openapi --api-url https://api.seerapi.com --api-version v1
+      - name: Export OpenAPI schema
+        run: uv run --no-sync python scripts/export_openapi.py --api-url https://api.seerapi.com output/v2/openapi.json
 
       - name: Generate schema-only DB
-        run: uv run python scripts/create_schema_db.py
+        run: uv run --no-sync python scripts/create_schema_db.py
 
       - name: Upload schema artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: solaris-schema-data
+          name: seerapi-schema-data
           path: |
-            output/v1/openapi.json
+            output/v2/openapi.json
             schema-only.db
           retention-days: 1
 
@@ -87,15 +89,25 @@ jobs:
       - name: Download schema artifacts
         uses: actions/download-artifact@v4
         with:
-          name: solaris-schema-data
+          name: seerapi-schema-data
 
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v6
+      - name: Set up mise
+        uses: jdx/mise-action@v5
         with:
-          node-version: "24"
-          registry-url: "https://registry.npmjs.org"
-          cache: pnpm
+          install_args: node pnpm
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -114,7 +126,7 @@ jobs:
       - name: Build
         working-directory: packages/seerapi-ts
         env:
-          OPENAPI_INPUT: ${{ github.workspace }}/output/v1/openapi.json
+          OPENAPI_INPUT: ${{ github.workspace }}/output/v2/openapi.json
           DB_FILE_NAME: file:${{ github.workspace }}/schema-only.db
         run: pnpm run build
 

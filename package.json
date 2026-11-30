@@ -2,11 +2,11 @@
   "name": "seerapi-monorepo",
   "private": true,
   "scripts": {
-    "generate:openapi": "uv run solaris analyze openapi --api-url https://api.seerapi.com --api-version v1 --output-named-data",
+    "generate:openapi": "uv run python scripts/export_openapi.py --api-url https://api.seerapi.com output/v2/openapi.json",
     "generate:schema-db": "uv run python scripts/create_schema_db.py",
-    "generate": "npm run generate:openapi && npm run generate:schema-db",
+    "generate": "pnpm run generate:openapi && pnpm run generate:schema-db",
     "generate:clean": "shx rm -rf output schema-only.db",
-    "build:ts": "npm run generate && pnpm -r --filter @seerapi/client build",
+    "build:ts": "pnpm run generate && pnpm -r --filter @seerapi/client build",
     "clean:ts": "pnpm -r --filter @seerapi/client clean"
   },
   "packageManager": "pnpm@11.5.2",
