@@ -243,9 +243,11 @@ class AchievementType(BaseAchievementType, BaseAPIResource, summary='成就类�
 class AchievementTypeORM(BaseAchievementType, table=True):
     achievement: list['AchievementORM'] = Relationship(
         back_populates='type',
+        sa_relationship_kwargs={'order_by': 'AchievementORM.id'},
     )
     branches: list['AchievementBranchORM'] = Relationship(
         back_populates='type',
+        sa_relationship_kwargs={'order_by': 'AchievementBranchORM.id'},
     )
 
 
@@ -273,6 +275,7 @@ class AchievementBranch(BaseAchievementBranch, BaseAPIResource, summary='成就�
 class AchievementBranchORM(BaseAchievementBranch, table=True):
     achievement: list['AchievementORM'] = Relationship(
         back_populates='branch',
+        sa_relationship_kwargs={'order_by': 'AchievementORM.id'},
     )
     type_id: int = Field(foreign_key='achievement_type.id')
     type: 'AchievementTypeORM' = Relationship(back_populates='branches')

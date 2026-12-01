@@ -1,9 +1,8 @@
-"""生成只读列表和详情接口，所有响应复用 ORM → API 转换。"""
+"""生成只读列表和详情接口，所有响应复用 ORM → API 转换并支持 ETag 协商。"""
 
-from collections.abc import AsyncIterator, Callable, Mapping
+from collections.abc import Mapping
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from sqlmodel import col, select
 from sqlmodel.sql.expression import SelectOfScalar
 
@@ -13,33 +12,75 @@ from seerapi_models.metadata import ApiMetadata, ApiMetadataORM
 
 from .queries import ListQuery
 from .resources import ResourceBinding
-
-SessionFactory = Callable[[], AsyncSession]
-
-
-def _session_dependency(
-    session_factory: SessionFactory,
-) -> Callable[[], AsyncIterator[AsyncSession]]:
-    async def get_session() -> AsyncIterator[AsyncSession]:
-        async with session_factory() as session:
-            yield session
-
-    return get_session
+from .snapshot import (
+    CACHE_CONTROL_HEADER,
+    SnapshotManager,
+    build_weak_etag,
+    if_none_match_matches,
+)
 
 
-def create_metadata_router(session_factory: SessionFactory) -> APIRouter:
+def _not_modified_response(etag: str) -> Response:
+    return Response(
+        status_code=304,
+        headers={
+            'ETag': etag,
+            'Cache-Control': CACHE_CONTROL_HEADER,
+        },
+    )
+
+
+def _apply_cache_headers(response: Response, etag: str) -> None:
+    response.headers['ETag'] = etag
+    response.headers['Cache-Control'] = CACHE_CONTROL_HEADER
+
+
+def create_metadata_router(
+    snapshot_manager: SnapshotManager,
+    *,
+    runtime_fingerprint: str,
+) -> APIRouter:
     """生成快照元数据接口；元数据是单例文档，不参与资源列表路由。"""
     router = APIRouter(tags=['metadata'])
 
     async def get_metadata(
-        session: AsyncSession = Depends(_session_dependency(session_factory)),
-    ) -> ApiMetadata:
-        source = await session.scalar(
-            select(ApiMetadataORM).order_by(ApiMetadataORM.id).limit(1)
+        request: Request,
+        response: Response,
+    ) -> ApiMetadata | Response:
+        state = await snapshot_manager.get_state()
+        etag = (
+            build_weak_etag(state.snapshot_hash, runtime_fingerprint)
+            if state.snapshot_hash
+            else None
         )
-        if source is None:
-            raise HTTPException(status_code=404, detail='元数据不存在')
-        return await to_api(source)
+        if etag is not None and if_none_match_matches(
+            request.headers.get('if-none-match'), etag
+        ):
+            return _not_modified_response(etag)
+
+        async with snapshot_manager.open_session(state) as (session, resolved):
+            source = await session.scalar(
+                select(ApiMetadataORM).order_by(ApiMetadataORM.id).limit(1)
+            )
+            if source is None:
+                raise HTTPException(status_code=404, detail='元数据不存在')
+            metadata = await to_api(source)
+
+        snapshot_hash = resolved.snapshot_hash or metadata.snapshot_hash
+        metadata = metadata.model_copy(
+            update={
+                'snapshot_hash': snapshot_hash,
+                'resources': dict(resolved.resources),
+            }
+        )
+        if snapshot_hash:
+            resolved_etag = build_weak_etag(snapshot_hash, runtime_fingerprint)
+            if if_none_match_matches(
+                request.headers.get('if-none-match'), resolved_etag
+            ):
+                return _not_modified_response(resolved_etag)
+            _apply_cache_headers(response, resolved_etag)
+        return metadata
 
     router.add_api_route(
         '/metadata',
@@ -48,15 +89,19 @@ def create_metadata_router(session_factory: SessionFactory) -> APIRouter:
         response_model=ApiMetadata,
         summary='API 元数据',
         operation_id='get_metadata',
-        responses={404: {'description': '元数据不存在'}},
+        responses={
+            304: {'description': '快照元数据未变化'},
+            404: {'description': '元数据不存在'},
+        },
     )
     return router
 
 
 def create_resource_router(
     binding: ResourceBinding,
-    session_factory: SessionFactory,
+    snapshot_manager: SnapshotManager,
     *,
+    runtime_fingerprint: str,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
 ) -> APIRouter:
     name = binding.name
@@ -64,11 +109,11 @@ def create_resource_router(
     source_type = binding.conversion.source_type
     label = binding.resource.summary or name
     router = APIRouter(prefix=f'/{name}', tags=[name])
-    get_session = _session_dependency(session_factory)
 
     async def list_resources(
+        request: Request,
+        response: Response,
         query: ListQuery = Query(),
-        session: AsyncSession = Depends(get_session),
     ) -> object:
         statement = select(source_type)
         if query.ids:
@@ -80,32 +125,66 @@ def create_resource_router(
             columns = statement.column_descriptions
             if len(columns) != 1 or columns[0].get('expr') is not source_type:
                 raise TypeError(f'{name} 的筛选结果必须只选择原 ORM 资源')
+
+        state = await snapshot_manager.get_state()
+        digest = state.resources.get(name)
+        etag = (
+            build_weak_etag(digest.hash, runtime_fingerprint)
+            if digest is not None
+            else None
+        )
+        if etag is not None and if_none_match_matches(
+            request.headers.get('if-none-match'), etag
+        ):
+            return _not_modified_response(etag)
+
         statement = (
             statement.order_by(None)
             .order_by(source_type.id)
             .offset(query.offset)
             .limit(query.limit)
         )
-        result = await session.scalars(statement)
-        sources = list(result.unique().all())
-        return await to_api(
-            sources,
-            session=session,
-            asset_base_urls=asset_base_urls,
-        )
+        async with snapshot_manager.open_session(state) as (session, _):
+            result = await session.scalars(statement)
+            sources = list(result.unique().all())
+            payload = await to_api(
+                sources,
+                session=session,
+                asset_base_urls=asset_base_urls,
+            )
+        if etag is not None:
+            _apply_cache_headers(response, etag)
+        return payload
 
     async def get_resource(
         resource_id: int,
-        session: AsyncSession = Depends(get_session),
+        request: Request,
+        response: Response,
     ) -> object:
-        source = await session.get(source_type, resource_id)
-        if source is None:
-            raise HTTPException(status_code=404, detail='资源不存在')
-        return await to_api(
-            source,
-            session=session,
-            asset_base_urls=asset_base_urls,
+        state = await snapshot_manager.get_state()
+        digest = state.resources.get(name)
+        etag = (
+            build_weak_etag(digest.hash, runtime_fingerprint)
+            if digest is not None
+            else None
         )
+        if etag is not None and if_none_match_matches(
+            request.headers.get('if-none-match'), etag
+        ):
+            return _not_modified_response(etag)
+
+        async with snapshot_manager.open_session(state) as (session, _):
+            source = await session.get(source_type, resource_id)
+            if source is None:
+                raise HTTPException(status_code=404, detail='资源不存在')
+            payload = await to_api(
+                source,
+                session=session,
+                asset_base_urls=asset_base_urls,
+            )
+        if etag is not None:
+            _apply_cache_headers(response, etag)
+        return payload
 
     # 在注册前提供具体模型，FastAPI 才能展开该资源的参数及 OpenAPI。
     list_resources.__annotations__['query'] = (
@@ -118,6 +197,7 @@ def create_resource_router(
         response_model=list[model],
         summary=f'{label}列表',
         operation_id=f'list_{name}',
+        responses={304: {'description': '资源数据未变化'}},
     )
     router.add_api_route(
         '/{resource_id}',
@@ -126,6 +206,9 @@ def create_resource_router(
         response_model=model,
         summary=f'{label}详情',
         operation_id=f'get_{name}',
-        responses={404: {'description': '资源不存在'}},
+        responses={
+            304: {'description': '资源数据未变化'},
+            404: {'description': '资源不存在'},
+        },
     )
     return router

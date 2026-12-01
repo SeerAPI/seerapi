@@ -31,7 +31,12 @@ class AutocardField(BaseAutocardField, BaseAPIResource, summary='群星牌圣域
 
 
 class AutocardFieldORM(BaseAutocardField, table=True):
-    buffs: list['AutocardFieldBuffORM'] = Relationship(back_populates='field')
+    buffs: list['AutocardFieldBuffORM'] = Relationship(
+        back_populates='field',
+        sa_relationship_kwargs={
+            'order_by': '[AutocardFieldBuffORM.stage, AutocardFieldBuffORM.id]'
+        },
+    )
 
 
 class AutocardFieldBuffORM(Buff, table=True):

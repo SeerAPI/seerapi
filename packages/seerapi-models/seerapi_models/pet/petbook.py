@@ -83,4 +83,7 @@ class PetArchiveStoryBook(
 
 
 class PetArchiveStoryBookORM(PetArchiveStoryBookBase, table=True):
-    entries: list[PetArchiveStoryEntryORM] = Relationship(back_populates='book')
+    entries: list[PetArchiveStoryEntryORM] = Relationship(
+        back_populates='book',
+        sa_relationship_kwargs={'order_by': 'PetArchiveStoryEntryORM.id'},
+    )

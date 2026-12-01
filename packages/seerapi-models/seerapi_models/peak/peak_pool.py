@@ -30,7 +30,10 @@ class PeakPool(BasePeakPool, BaseAPIResource, summary='巅峰竞技/狂野模式
 
 
 class PeakPoolORM(BasePeakPool, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='peak_pool')
+    pet: list['PetORM'] = Relationship(
+        back_populates='peak_pool',
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
+    )
 
 
 class BasePeakExpertPool(BaseResModel):
@@ -52,7 +55,10 @@ class PeakExpertPool(BasePeakExpertPool, BaseAPIResource, summary='巅峰专家�
 
 
 class PeakExpertPoolORM(BasePeakExpertPool, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='peak_expert_pool')
+    pet: list['PetORM'] = Relationship(
+        back_populates='peak_expert_pool',
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
+    )
 
 
 class BasePeakPoolVote(BaseResModel):
@@ -73,4 +79,7 @@ class PeakPoolVote(BasePeakPoolVote, BaseAPIResource, summary='巅峰竞技模�
 
 
 class PeakPoolVoteORM(BasePeakPoolVote, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='peak_pool_vote')
+    pet: list['PetORM'] = Relationship(
+        back_populates='peak_pool_vote',
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
+    )

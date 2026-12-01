@@ -11,6 +11,11 @@ from seerapi_models.core.assets import (
     populate_asset_paths,
 )
 from seerapi_models.core.conversion import APIConversionError, to_api
+from seerapi_models.core.hashing import (
+    SnapshotHashResult,
+    compute_resource_hashes,
+    write_resource_hashes,
+)
 
 from .achievement import (
     Achievement,
@@ -131,7 +136,7 @@ from .items import (
     SuitBonusORM,
     SuitORM,
 )
-from .metadata import ApiMetadata, ApiMetadataORM
+from .metadata import ApiMetadata, ApiMetadataORM, ResourceHash, ResourceHashORM
 from .mintmark import (
     AbilityMintmark,
     AbilityPartORM,
@@ -386,6 +391,8 @@ __all__ = [
     'PetVipBuffORM',
     'ResistanceCategory',
     'ResistanceCategoryORM',
+    'ResourceHash',
+    'ResourceHashORM',
     'ResourceSpec',
     'Sign',
     'SignORM',
@@ -419,6 +426,7 @@ __all__ = [
     'SkillStoneEffect',
     'SkillStoneEffectORM',
     'SkillStoneORM',
+    'SnapshotHashResult',
     'Soulmark',
     'SoulmarkORM',
     'SoulmarkTagCategory',
@@ -438,8 +446,10 @@ __all__ = [
     'VariationEffect',
     'VariationEffectORM',
     'YieldingEvORM',
+    'compute_resource_hashes',
     'get_api_resource',
     'get_api_resources',
     'populate_asset_paths',
     'to_api',
+    'write_resource_hashes',
 ]

@@ -53,6 +53,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _mintmark.AbilityMintmark: ...
 
 @overload
@@ -61,6 +62,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_mintmark.AbilityMintmark]: ...
 
 @overload
@@ -69,6 +71,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_abnormal.AbnormalEffectCategory: ...
 
 @overload
@@ -77,6 +80,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_abnormal.AbnormalEffectCategory]: ...
 
 @overload
@@ -85,6 +89,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_abnormal.AbnormalEffect: ...
 
 @overload
@@ -93,6 +98,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_abnormal.AbnormalEffect]: ...
 
 @overload
@@ -101,6 +107,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _achievement.AchievementBranch: ...
 
 @overload
@@ -109,6 +116,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_achievement.AchievementBranch]: ...
 
 @overload
@@ -117,6 +125,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _achievement.Achievement: ...
 
 @overload
@@ -125,6 +134,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_achievement.Achievement]: ...
 
 @overload
@@ -133,6 +143,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _achievement.AchievementType: ...
 
 @overload
@@ -141,6 +152,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_achievement.AchievementType]: ...
 
 @overload
@@ -149,6 +161,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _activity.Activity: ...
 
 @overload
@@ -157,6 +170,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_activity.Activity]: ...
 
 @overload
@@ -165,6 +179,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _metadata.ApiMetadata: ...
 
 @overload
@@ -173,6 +188,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_metadata.ApiMetadata]: ...
 
 @overload
@@ -181,6 +197,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _autocard_card.AutocardCardType: ...
 
 @overload
@@ -189,6 +206,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_autocard_card.AutocardCardType]: ...
 
 @overload
@@ -197,6 +215,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _autocard_element_type.AutocardElementType: ...
 
 @overload
@@ -205,6 +224,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_autocard_element_type.AutocardElementType]: ...
 
 @overload
@@ -213,6 +233,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _autocard_field_buff.Buff: ...
 
 @overload
@@ -221,6 +242,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_autocard_field_buff.Buff]: ...
 
 @overload
@@ -229,6 +251,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _autocard_field_buff.AutocardField: ...
 
 @overload
@@ -237,6 +260,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_autocard_field_buff.AutocardField]: ...
 
 @overload
@@ -245,6 +269,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _autocard_card.Autocard: ...
 
 @overload
@@ -253,6 +278,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_autocard_card.Autocard]: ...
 
 @overload
@@ -261,6 +287,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _autocard_role.AutocardRole: ...
 
 @overload
@@ -269,6 +296,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_autocard_role.AutocardRole]: ...
 
 @overload
@@ -277,6 +305,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _decoration.AvatarFrame: ...
 
 @overload
@@ -285,6 +314,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_decoration.AvatarFrame]: ...
 
 @overload
@@ -293,6 +323,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _decoration.AvatarHead: ...
 
 @overload
@@ -301,6 +332,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_decoration.AvatarHead]: ...
 
 @overload
@@ -309,6 +341,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_buff.Buff: ...
 
 @overload
@@ -317,6 +350,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_buff.Buff]: ...
 
 @overload
@@ -325,6 +359,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.DiyStatsRange: ...
 
 @overload
@@ -333,6 +368,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.DiyStatsRange]: ...
 
 @overload
@@ -341,6 +377,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _common.EidEffectInUse: ...
 
 @overload
@@ -349,6 +386,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_common.EidEffectInUse]: ...
 
 @overload
@@ -357,6 +395,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _common.EidEffect: ...
 
 @overload
@@ -365,6 +404,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_common.EidEffect]: ...
 
 @overload
@@ -373,6 +413,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _element_type.ElementType: ...
 
 @overload
@@ -381,6 +422,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_element_type.ElementType]: ...
 
 @overload
@@ -389,6 +431,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _element_type.ElementTypeRelation: ...
 
 @overload
@@ -397,6 +440,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_element_type.ElementTypeRelation]: ...
 
 @overload
@@ -405,6 +449,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _decoration.Emoji: ...
 
 @overload
@@ -413,6 +458,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_decoration.Emoji]: ...
 
 @overload
@@ -421,6 +467,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_enegry_bead.EnergyBead: ...
 
 @overload
@@ -429,6 +476,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_enegry_bead.EnergyBead]: ...
 
 @overload
@@ -437,6 +485,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_equip.EquipBonus: ...
 
 @overload
@@ -445,6 +494,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_equip.EquipBonus]: ...
 
 @overload
@@ -453,6 +503,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_equip.EquipEffectiveOccasion: ...
 
 @overload
@@ -461,6 +512,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_equip.EquipEffectiveOccasion]: ...
 
 @overload
@@ -469,6 +521,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_equip.Equip: ...
 
 @overload
@@ -477,6 +530,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_equip.Equip]: ...
 
 @overload
@@ -485,6 +539,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_equip.EquipType: ...
 
 @overload
@@ -493,6 +548,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_equip.EquipType]: ...
 
 @overload
@@ -501,6 +557,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _error_code.ErrorCode: ...
 
 @overload
@@ -509,6 +566,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_error_code.ErrorCode]: ...
 
 @overload
@@ -517,6 +575,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _factor_design.FactorDesignDifficulty: ...
 
 @overload
@@ -525,6 +584,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_factor_design.FactorDesignDifficulty]: ...
 
 @overload
@@ -533,6 +593,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _factor_design.FactorDesign: ...
 
 @overload
@@ -541,6 +602,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_factor_design.FactorDesign]: ...
 
 @overload
@@ -549,6 +611,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _factor_design.FactorDesignRule: ...
 
 @overload
@@ -557,6 +620,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_factor_design.FactorDesignRule]: ...
 
 @overload
@@ -565,6 +629,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _factor_design.FactorDesignTask: ...
 
 @overload
@@ -573,6 +638,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_factor_design.FactorDesignTask]: ...
 
 @overload
@@ -581,6 +647,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_factor.Factor: ...
 
 @overload
@@ -589,6 +656,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_factor.Factor]: ...
 
 @overload
@@ -597,6 +665,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_field_effect.FieldEffect: ...
 
 @overload
@@ -605,6 +674,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_field_effect.FieldEffect]: ...
 
 @overload
@@ -613,6 +683,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_mintmark_gem.GemCategory: ...
 
 @overload
@@ -621,6 +692,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_mintmark_gem.GemCategory]: ...
 
 @overload
@@ -629,6 +701,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_mintmark_gem.GemGen1: ...
 
 @overload
@@ -637,6 +710,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_mintmark_gem.GemGen1]: ...
 
 @overload
@@ -645,6 +719,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_mintmark_gem.GemGen2: ...
 
 @overload
@@ -653,6 +728,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_mintmark_gem.GemGen2]: ...
 
 @overload
@@ -661,6 +737,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_mintmark_gem.Gem: ...
 
 @overload
@@ -669,6 +746,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_mintmark_gem.Gem]: ...
 
 @overload
@@ -677,6 +755,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _glossary.GlossaryEntry: ...
 
 @overload
@@ -685,6 +764,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_glossary.GlossaryEntry]: ...
 
 @overload
@@ -693,6 +773,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _decoration.HomepageBackground: ...
 
 @overload
@@ -701,6 +782,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_decoration.HomepageBackground]: ...
 
 @overload
@@ -709,6 +791,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items__common.ItemCategory: ...
 
 @overload
@@ -717,6 +800,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items__common.ItemCategory]: ...
 
 @overload
@@ -725,6 +809,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items__common.Item: ...
 
 @overload
@@ -733,6 +818,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items__common.Item]: ...
 
 @overload
@@ -741,6 +827,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _mintmark.MintmarkClassCategory: ...
 
 @overload
@@ -749,6 +836,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_mintmark.MintmarkClassCategory]: ...
 
 @overload
@@ -757,6 +845,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _mintmark.Mintmark: ...
 
 @overload
@@ -765,6 +854,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_mintmark.Mintmark]: ...
 
 @overload
@@ -773,6 +863,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _mintmark.MintmarkType: ...
 
 @overload
@@ -781,6 +872,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_mintmark.MintmarkType]: ...
 
 @overload
@@ -789,6 +881,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _decoration.NamecardBackground: ...
 
 @overload
@@ -797,6 +890,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_decoration.NamecardBackground]: ...
 
 @overload
@@ -805,6 +899,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_nature.Nature: ...
 
 @overload
@@ -813,6 +908,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_nature.Nature]: ...
 
 @overload
@@ -821,6 +917,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _decoration.NicknameBackground: ...
 
 @overload
@@ -829,6 +926,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_decoration.NicknameBackground]: ...
 
 @overload
@@ -837,6 +935,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _peak_peak_cost.PeakCostPool: ...
 
 @overload
@@ -845,6 +944,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_peak_peak_cost.PeakCostPool]: ...
 
 @overload
@@ -853,6 +953,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _peak_peak_pool.PeakExpertPool: ...
 
 @overload
@@ -861,6 +962,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_peak_peak_pool.PeakExpertPool]: ...
 
 @overload
@@ -869,6 +971,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _peak_peak_pool.PeakPool: ...
 
 @overload
@@ -877,6 +980,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_peak_peak_pool.PeakPool]: ...
 
 @overload
@@ -885,6 +989,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _peak_peak_pool.PeakPoolVote: ...
 
 @overload
@@ -893,6 +998,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_peak_peak_pool.PeakPoolVote]: ...
 
 @overload
@@ -901,6 +1007,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _peak_peak.PeakSeason: ...
 
 @overload
@@ -909,6 +1016,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_peak_peak.PeakSeason]: ...
 
 @overload
@@ -917,6 +1025,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_advance.PetAdvance: ...
 
 @overload
@@ -925,6 +1034,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_advance.PetAdvance]: ...
 
 @overload
@@ -933,6 +1043,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_petbook.PetArchiveStoryBook: ...
 
 @overload
@@ -941,6 +1052,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_petbook.PetArchiveStoryBook]: ...
 
 @overload
@@ -949,6 +1061,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_petbook.PetArchiveStoryEntry: ...
 
 @overload
@@ -957,6 +1070,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_petbook.PetArchiveStoryEntry]: ...
 
 @overload
@@ -965,6 +1079,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.PetClass: ...
 
 @overload
@@ -973,6 +1088,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.PetClass]: ...
 
 @overload
@@ -981,6 +1097,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_effect.PetEffectGroup: ...
 
 @overload
@@ -989,6 +1106,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_effect.PetEffectGroup]: ...
 
 @overload
@@ -997,6 +1115,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_effect.PetEffect: ...
 
 @overload
@@ -1005,6 +1124,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_effect.PetEffect]: ...
 
 @overload
@@ -1013,6 +1133,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_petbook.PetEncyclopediaEntry: ...
 
 @overload
@@ -1021,6 +1142,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_petbook.PetEncyclopediaEntry]: ...
 
 @overload
@@ -1029,6 +1151,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.PetGender: ...
 
 @overload
@@ -1037,6 +1160,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.PetGender]: ...
 
 @overload
@@ -1045,6 +1169,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.PetMountType: ...
 
 @overload
@@ -1053,6 +1178,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.PetMountType]: ...
 
 @overload
@@ -1061,6 +1187,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.Pet: ...
 
 @overload
@@ -1069,6 +1196,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.Pet]: ...
 
 @overload
@@ -1077,6 +1205,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_skin.PetSkinCategory: ...
 
 @overload
@@ -1085,6 +1214,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_skin.PetSkinCategory]: ...
 
 @overload
@@ -1093,6 +1223,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_skin.PetSkin: ...
 
 @overload
@@ -1101,6 +1232,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_skin.PetSkin]: ...
 
 @overload
@@ -1109,6 +1241,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_skin.PetSkinSeries: ...
 
 @overload
@@ -1117,6 +1250,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_skin.PetSkinSeries]: ...
 
 @overload
@@ -1125,6 +1259,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_skin.PetSkinSeriesSubType: ...
 
 @overload
@@ -1133,6 +1268,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_skin.PetSkinSeriesSubType]: ...
 
 @overload
@@ -1141,6 +1277,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.PetVipBuff: ...
 
 @overload
@@ -1149,6 +1286,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.PetVipBuff]: ...
 
 @overload
@@ -1157,6 +1295,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_abnormal.ResistanceCategory: ...
 
 @overload
@@ -1165,6 +1304,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_abnormal.ResistanceCategory]: ...
 
 @overload
@@ -1173,6 +1313,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_sign.Sign: ...
 
 @overload
@@ -1181,6 +1322,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_sign.Sign]: ...
 
 @overload
@@ -1189,6 +1331,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _effect_sign.SignSubitem: ...
 
 @overload
@@ -1197,6 +1340,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_effect_sign.SignSubitem]: ...
 
 @overload
@@ -1205,6 +1349,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _common.SixAttributes: ...
 
 @overload
@@ -1213,6 +1358,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_common.SixAttributes]: ...
 
 @overload
@@ -1221,6 +1367,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_skill_activation_item.SkillActivationItem: ...
 
 @overload
@@ -1229,6 +1376,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_skill_activation_item.SkillActivationItem]: ...
 
 @overload
@@ -1237,6 +1385,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.SkillCategory: ...
 
 @overload
@@ -1245,6 +1394,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.SkillCategory]: ...
 
 @overload
@@ -1253,6 +1403,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _common.SkillEffectInUse: ...
 
 @overload
@@ -1261,6 +1412,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_common.SkillEffectInUse]: ...
 
 @overload
@@ -1269,6 +1421,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.SkillEffectParamInType: ...
 
 @overload
@@ -1277,6 +1430,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.SkillEffectParamInType]: ...
 
 @overload
@@ -1285,6 +1439,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.SkillEffectParam: ...
 
 @overload
@@ -1293,6 +1448,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.SkillEffectParam]: ...
 
 @overload
@@ -1301,6 +1457,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.SkillEffectType: ...
 
 @overload
@@ -1309,6 +1466,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.SkillEffectType]: ...
 
 @overload
@@ -1317,6 +1475,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.SkillEffectTypeTag: ...
 
 @overload
@@ -1325,6 +1484,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.SkillEffectTypeTag]: ...
 
 @overload
@@ -1333,6 +1493,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.SkillHideEffect: ...
 
 @overload
@@ -1341,6 +1502,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.SkillHideEffect]: ...
 
 @overload
@@ -1349,6 +1511,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet.SkillInPet: ...
 
 @overload
@@ -1357,6 +1520,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet.SkillInPet]: ...
 
 @overload
@@ -1365,6 +1529,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _skill.Skill: ...
 
 @overload
@@ -1373,6 +1538,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_skill.Skill]: ...
 
 @overload
@@ -1381,6 +1547,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _mintmark.SkillMintmark: ...
 
 @overload
@@ -1389,6 +1556,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_mintmark.SkillMintmark]: ...
 
 @overload
@@ -1397,6 +1565,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_skill_stone.SkillStoneCategory: ...
 
 @overload
@@ -1405,6 +1574,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_skill_stone.SkillStoneCategory]: ...
 
 @overload
@@ -1413,6 +1583,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_skill_stone.SkillStoneEffect: ...
 
 @overload
@@ -1421,6 +1592,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_skill_stone.SkillStoneEffect]: ...
 
 @overload
@@ -1429,6 +1601,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_skill_stone.SkillStone: ...
 
 @overload
@@ -1437,6 +1610,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_skill_stone.SkillStone]: ...
 
 @overload
@@ -1445,6 +1619,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_soulmark.Soulmark: ...
 
 @overload
@@ -1453,6 +1628,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_soulmark.Soulmark]: ...
 
 @overload
@@ -1461,6 +1637,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_soulmark.SoulmarkTagCategory: ...
 
 @overload
@@ -1469,6 +1646,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_soulmark.SoulmarkTagCategory]: ...
 
 @overload
@@ -1477,6 +1655,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_equip.SuitBonus: ...
 
 @overload
@@ -1485,6 +1664,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_equip.SuitBonus]: ...
 
 @overload
@@ -1493,6 +1673,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _items_equip.Suit: ...
 
 @overload
@@ -1501,6 +1682,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_items_equip.Suit]: ...
 
 @overload
@@ -1509,6 +1691,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _achievement.Title: ...
 
 @overload
@@ -1517,6 +1700,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_achievement.Title]: ...
 
 @overload
@@ -1525,6 +1709,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _element_type.TypeCombination: ...
 
 @overload
@@ -1533,6 +1718,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_element_type.TypeCombination]: ...
 
 @overload
@@ -1541,6 +1727,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _mintmark.UniversalMintmark: ...
 
 @overload
@@ -1549,6 +1736,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_mintmark.UniversalMintmark]: ...
 
 @overload
@@ -1557,6 +1745,7 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> _pet_pet_effect.VariationEffect: ...
 
 @overload
@@ -1565,4 +1754,5 @@ async def to_api(
     *,
     session: AsyncSession | None = None,
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
 ) -> list[_pet_pet_effect.VariationEffect]: ...

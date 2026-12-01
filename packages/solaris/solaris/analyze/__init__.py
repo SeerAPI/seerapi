@@ -55,7 +55,7 @@ def run_all_analyzer(
             for record in session.new:
                 if isinstance(record, SQLModel):
                     populate_asset_paths(record)
-            session.add(ApiMetadataORM(**metadata.model_dump()))
+            session.add(ApiMetadataORM(**metadata.model_dump(exclude={'resources'})))
             session.flush()
             _validate_foreign_keys(session)
     finally:

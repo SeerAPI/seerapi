@@ -371,12 +371,14 @@ class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
         back_populates='skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skilleffectlink',
+            'order_by': 'SkillORM.id',
         },
     )
     friend_skills: list['SkillORM'] = Relationship(
         back_populates='friend_skill_effect',
         sa_relationship_kwargs={
             'secondary': 'skillfriendskilleffectlink',
+            'order_by': 'SkillORM.id',
         },
     )
     gems: list['GemORM'] = Relationship(

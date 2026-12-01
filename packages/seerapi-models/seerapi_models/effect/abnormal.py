@@ -70,7 +70,9 @@ class AbnormalEffectORM(AbnormalEffectBase, table=True):
     )
 
     types: list['AbnormalEffectCategoryORM'] = Relationship(
-        back_populates='effects', link_model=AbnormalEffectCategoryLink
+        back_populates='effects',
+        link_model=AbnormalEffectCategoryLink,
+        sa_relationship_kwargs={'order_by': 'AbnormalEffectCategoryORM.id'},
     )
 
 

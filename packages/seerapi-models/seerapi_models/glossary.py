@@ -56,9 +56,11 @@ class GlossaryEntryORM(GlossaryEntryBase, table=True):
         sa_relationship_kwargs={
             'primaryjoin': 'GlossaryEntryORM.id == GlossaryEntryLink.source_id',
             'secondaryjoin': 'GlossaryEntryORM.id == GlossaryEntryLink.target_id',
+            'order_by': 'GlossaryEntryORM.id',
         },
     )
     pet: list['PetORM'] = Relationship(
         back_populates='glossary_entries',
         link_model=PetGlossaryEntryLink,
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )

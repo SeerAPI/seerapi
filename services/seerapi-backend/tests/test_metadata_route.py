@@ -61,6 +61,8 @@ def test_metadata_is_served_from_database(metadata_database):
         'data_version': 'abc123',
         'patch_source': 'https://github.com/SeerAPI/patch-sources.git',
         'patch_version': 'def456',
+        'snapshot_hash': '',
+        'resources': {},
     }
 
 

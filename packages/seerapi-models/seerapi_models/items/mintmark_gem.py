@@ -120,6 +120,7 @@ class GemORM(GemBase, table=True):
     skill_effects_in_use: list['SkillEffectInUseORM'] = Relationship(
         back_populates='gems',
         link_model=GemEffectLink,
+        sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
     )
 
     gen1_part: Optional['GemGen1PartORM'] = Relationship(
@@ -196,6 +197,7 @@ class GemCategory(GemCategoryBase, BaseAPIResource, summary='宝石系列'):
 class GemCategoryORM(GemCategoryBase, table=True):
     gems: list['GemORM'] = Relationship(
         back_populates='category',
+        sa_relationship_kwargs={'order_by': 'GemORM.id'},
     )
     generation: 'GemGenCategoryORM' = Relationship(
         back_populates='categories',

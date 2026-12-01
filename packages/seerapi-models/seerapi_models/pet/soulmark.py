@@ -98,10 +98,14 @@ class Soulmark(SoulmarkBase, BaseAPIResource, summary='魂印'):
 class SoulmarkORM(SoulmarkBase, table=True):
     factors: list['FactorORM'] = Relationship(back_populates='soulmark')
     pet: list['PetORM'] = Relationship(
-        back_populates='soulmarks', link_model=PetSoulmarkLink
+        back_populates='soulmarks',
+        link_model=PetSoulmarkLink,
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
     tag: list['SoulmarkTagORM'] = Relationship(
-        back_populates='soulmarks', link_model=SoulmarkTagLink
+        back_populates='soulmarks',
+        link_model=SoulmarkTagLink,
+        sa_relationship_kwargs={'order_by': 'SoulmarkTagORM.id'},
     )
     effect_in_use_id: int | None = Field(
         default=None, foreign_key='eid_effect_in_use.id'

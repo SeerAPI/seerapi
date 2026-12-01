@@ -25,10 +25,14 @@ SEERAPI_DATABASE_URL='sqlite+aiosqlite:///path/to/seerapi.db' \
 
 | 变量名 | 必填 | 说明 |
 | --- | --- | --- |
-| `SEERAPI_DATABASE_URL` | 是 | 异步数据库连接串（内置 `aiosqlite`，使用其他数据库需自行安装对应异步驱动） |
+| `SEERAPI_DATABASE_URL` | 是 | 异步数据库连接串（内置 `aiosqlite`，PostgreSQL 可安装 `postgres` 可选依赖使用 `asyncpg` 或 `psycopg`） |
 | `SEERAPI_UNITY_ASSET_BASE_URL` | 否 | Unity 资源基础 URL，用于将模型中的相对路径拼为完整 URL（未指定平台时默认使用） |
 | `SEERAPI_FLASH_ASSET_BASE_URL` | 否 | Flash 资源基础 URL |
 | `SEERAPI_HTML5_ASSET_BASE_URL` | 否 | HTML5 资源基础 URL |
+| `SEERAPI_PG_BLUE_GREEN` | 否 | 是否启用 PostgreSQL 双槽位蓝绿模式（`true`/`1` 启用，默认 `false`） |
+| `SEERAPI_META_SCHEMA` | 否 | 蓝绿控制表 `active_snapshot` 所在 schema（默认 `meta`） |
+| `SEERAPI_SNAPSHOT_SLOTS` | 否 | 允许切换的槽位列表，逗号分隔（默认 `slot_a,slot_b`） |
+| `SEERAPI_SNAPSHOT_CACHE_TTL` | 否 | 服务端内存缓存活跃槽位与端点哈希的秒数（默认 `5.0`） |
 
 > 图片等二进制文件由独立服务（如 `services/assets-backend`）或 CDN 托管。当某条记录的资源路径非空时，必须配置对应平台的基础 URL。
 
@@ -38,9 +42,29 @@ SEERAPI_DATABASE_URL='sqlite+aiosqlite:///path/to/seerapi.db' \
 
 | 路径 | 说明 |
 | --- | --- |
-| `GET /v2/metadata` | 返回当前数据快照的元数据（API 版本、生成器、生成时间、数据源版本等）；无元数据时返回 `404` |
-| `GET /v2/{resource}` | 返回按 ID 升序排列的资源列表 |
-| `GET /v2/{resource}/{resource_id}` | 返回单个资源详情；不存在时返回 `404` |
+| `GET /v2/metadata` | 返回当前数据快照的元数据（含 `snapshot_hash` 与各端点的 `resources[name].{hash, count}`）；无元数据时返回 `404` |
+| `GET /v2/{resource}` | 返回按 ID 升序排列的资源列表；存在端点哈希时下发弱 `ETag`，命中 `If-None-Match` 直接返回 `304` |
+| `GET /v2/{resource}/{resource_id}` | 返回单个资源详情；存在端点哈希时下发弱 `ETag`，命中 `If-None-Match` 直接返回 `304`；不存在时返回 `404` |
+
+### PostgreSQL 双槽位发布
+
+生产环境使用 PostgreSQL 时，建议先由 Solaris 导出 SQLite 快照，再通过发布脚本导入非活跃槽位、计算全部端点哈希并原子切换：
+
+```bash
+# 发布新快照到非活跃槽位（slot_a / slot_b）并切换
+uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
+  publish --sqlite ./solaris.db --pg-url 'postgresql+asyncpg://user:pass@localhost:5432/seerapi'
+
+# 查看当前活跃槽位与 snapshot_hash
+uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
+  status --pg-url 'postgresql+asyncpg://user:pass@localhost:5432/seerapi'
+
+# 秒级回滚至另一热备槽位
+uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
+  rollback --pg-url 'postgresql+asyncpg://user:pass@localhost:5432/seerapi'
+```
+
+后端启动时开启 `SEERAPI_PG_BLUE_GREEN=true`，即可自动按 `meta.active_snapshot` 路由到当前活跃槽位，并在单次请求事务内锁定 `SET LOCAL search_path` 防止跨快照撕裂读。
 
 所有已发布资源及其完整业务查询参数请直接查看 `/docs` 或 `/openapi.json`。
 

@@ -126,9 +126,14 @@ class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
         },
     )
     tags: list['SkillEffectTypeTagORM'] = Relationship(
-        back_populates='effects', link_model=SkillEffectTypeTagLink
+        back_populates='effects',
+        link_model=SkillEffectTypeTagLink,
+        sa_relationship_kwargs={'order_by': 'SkillEffectTypeTagORM.id'},
     )
-    usages: list['SkillEffectInUseORM'] = Relationship(back_populates='effect')
+    usages: list['SkillEffectInUseORM'] = Relationship(
+        back_populates='effect',
+        sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
+    )
 
 
 class SkillCategory(BaseResModel):
@@ -237,13 +242,20 @@ class SkillORM(SkillBase, table=True):
         },
     )
     skill_effect: list[SkillEffectInUseORM] = Relationship(
-        back_populates='skills', link_model=SkillEffectLink
+        back_populates='skills',
+        link_model=SkillEffectLink,
+        sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
     )
     friend_skill_effect: list[SkillEffectInUseORM] = Relationship(
-        back_populates='friend_skills', link_model=SkillFriendSkillEffectLink
+        back_populates='friend_skills',
+        link_model=SkillFriendSkillEffectLink,
+        sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
     )
     pet_links: list['SkillInPetORM'] = Relationship(
         back_populates='skill',
+        sa_relationship_kwargs={
+            'order_by': '[SkillInPetORM.pet_id, SkillInPetORM.skill_id]',
+        },
     )
 
     advance_id: int | None = Field(default=None, foreign_key='pet_advance.id')

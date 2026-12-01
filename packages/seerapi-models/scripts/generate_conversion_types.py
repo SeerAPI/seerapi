@@ -42,6 +42,7 @@ def render_stub() -> str:
                 '    *,\n'
                 '    session: AsyncSession | None = None,\n'
                 '    asset_base_urls: Mapping[AssetPlatform, str] | None = None,\n'
+                '    include_asset_urls: bool = True,\n'
                 f') -> {output_type}: ...\n'
             )
     imports = [

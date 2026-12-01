@@ -73,6 +73,7 @@ class ElementTypeORM(ElementTypeBase, table=True):
         sa_relationship_kwargs={
             'primaryjoin': 'ElementTypeORM.id == ElementTypeRelationORM.source_id',
             'cascade': 'all, delete-orphan',
+            'order_by': '[ElementTypeRelationORM.source_id, ElementTypeRelationORM.target_id]',
         },
     )
     defense_relations: list['ElementTypeRelationORM'] = Relationship(

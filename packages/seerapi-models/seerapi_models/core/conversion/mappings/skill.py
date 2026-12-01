@@ -78,7 +78,7 @@ def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
         )
         or None,
         tags=convert_many(source.tags, source, 'tags'),
-        skills=list(skills.values()),
+        skills=[skills[skill_id] for skill_id in sorted(skills)],
     )
 
 

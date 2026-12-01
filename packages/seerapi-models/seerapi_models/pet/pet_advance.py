@@ -41,7 +41,10 @@ class PetAdvance(PetAdvanceBase, BaseAPIResource, summary='精灵觉醒条目'):
 class PetAdvanceORM(PetAdvanceBase, table=True):
     pet_id: int = Field(foreign_key='pet.id', unique=True)
     pet: 'PetORM' = Relationship(back_populates='advance')
-    skills: list['SkillORM'] = Relationship(back_populates='advance')
+    skills: list['SkillORM'] = Relationship(
+        back_populates='advance',
+        sa_relationship_kwargs={'order_by': 'SkillORM.id'},
+    )
     soulmark_id: int = Field(foreign_key='soulmark.id', unique=True)
     soulmark: 'SoulmarkORM' = Relationship(back_populates='advance')
     base_stats: 'AdvanceBaseStatORM' = Relationship(

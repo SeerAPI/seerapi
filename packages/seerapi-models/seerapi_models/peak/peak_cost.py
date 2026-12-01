@@ -29,4 +29,7 @@ class PeakCostPool(BasePeakCostPool, BaseAPIResource, summary='巅峰大师模�
 
 
 class PeakCostPoolORM(BasePeakCostPool, table=True):
-    pet: list['PetORM'] = Relationship(back_populates='peak_cost_pool')
+    pet: list['PetORM'] = Relationship(
+        back_populates='peak_cost_pool',
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
+    )

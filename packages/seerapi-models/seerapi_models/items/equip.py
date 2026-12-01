@@ -154,6 +154,7 @@ class SuitBonusORM(SuitBonusBase, table=True):
     effective_pets: list['PetORM'] = Relationship(
         back_populates='exclusive_suit_bonuses',
         link_model=PetSuitLink,
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
 
 
@@ -191,6 +192,7 @@ class Suit(SuitBase, BaseAPIResource, summary='套装'):
 class SuitORM(SuitBase, table=True):
     equips: list['EquipORM'] = Relationship(
         back_populates='suit',
+        sa_relationship_kwargs={'order_by': 'EquipORM.id'},
     )
     bonus: Optional['SuitBonusORM'] = Relationship(
         back_populates='suit',

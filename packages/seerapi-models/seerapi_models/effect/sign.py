@@ -40,7 +40,10 @@ class Sign(BaseSign, BaseAPIResource, summary='特殊战斗印记'):
 
 
 class SignORM(BaseSign, table=True):
-    subitems: list['SignSubitemORM'] = Relationship(back_populates='sign')
+    subitems: list['SignSubitemORM'] = Relationship(
+        back_populates='sign',
+        sa_relationship_kwargs={'order_by': 'SignSubitemORM.id'},
+    )
 
 
 class SignSubitem(SQLModel):

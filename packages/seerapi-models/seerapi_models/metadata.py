@@ -13,7 +13,19 @@ def _now_utc() -> datetime:
     return datetime.now(UTC)
 
 
-class ApiMetadata(BaseModel):
+class ResourceHash(BaseModel):
+    hash: str = Field(description='该端点全部资源规范化序列化后的内容哈希（SHA-256）')
+    count: int = Field(description='该端点当前资源总数')
+
+
+class ResourceHashORM(SQLModel, table=True):
+    __tablename__ = 'resource_hash'  # type: ignore
+    resource_name: str = Field(primary_key=True, description='API 资源名')
+    content_hash: str = Field(description='端点内容 SHA-256 十六进制摘要')
+    item_count: int = Field(description='记录数')
+
+
+class ApiMetadataBase(SQLModel):
     api_url: str = Field(description='当前API的URL')
     api_version: str = Field(description='API版本')
     generator_name: str = Field(description='生成器名称')
@@ -38,8 +50,19 @@ class ApiMetadata(BaseModel):
         default='',
         description='补丁版本',
     )
+    snapshot_hash: str = Field(
+        default='',
+        description='快照整体内容哈希（由所有已发布端点哈希汇总计算）',
+    )
 
 
-class ApiMetadataORM(ApiMetadata, SQLModel, table=True):
+class ApiMetadata(ApiMetadataBase):
+    resources: dict[str, ResourceHash] = Field(
+        default_factory=dict,
+        description='各已发布 API 端点的内容哈希与记录数',
+    )
+
+
+class ApiMetadataORM(ApiMetadataBase, table=True):
     __tablename__ = 'api_metadata'  # type: ignore
     id: int | None = Field(default=None, description='ID', primary_key=True)

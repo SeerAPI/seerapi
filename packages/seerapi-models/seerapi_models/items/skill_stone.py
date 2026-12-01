@@ -43,6 +43,7 @@ class SkillStoneEffectORM(SkillStoneEffectBase, table=True):
     effect: list['SkillEffectInUseORM'] = Relationship(
         back_populates='skill_stone_effects',
         link_model=SkillStoneEffectLink,
+        sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
     )
     skill_stone_id: int = Field(foreign_key='skill_stone.id')
     skill_stone: 'SkillStoneORM' = Relationship(back_populates='effect')
@@ -92,6 +93,9 @@ class SkillStoneORM(SkillStoneBase, table=True):
     )
     effect: list['SkillStoneEffectORM'] = Relationship(
         back_populates='skill_stone',
+        sa_relationship_kwargs={
+            'order_by': '[SkillStoneEffectORM.inner_id, SkillStoneEffectORM.id]'
+        },
     )
 
 

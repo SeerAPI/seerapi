@@ -317,10 +317,12 @@ class MintmarkORM(MintmarkBase, table=True):
     pet: list['PetORM'] = Relationship(
         back_populates='exclusive_mintmarks',
         link_model=PetMintmarkLink,
+        sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
     skill: list['SkillORM'] = Relationship(
         back_populates='mintmarks',
         link_model=SkillMintmarkLink,
+        sa_relationship_kwargs={'order_by': 'SkillORM.id'},
     )
 
     @classmethod

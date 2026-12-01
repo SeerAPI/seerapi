@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from '@hey-api/openapi-ts';
 
-const LOCAL_OPENAPI_PATH = '../../output/v1/openapi.json';
+const LOCAL_OPENAPI_PATH = '../../output/v2/openapi.json';
 const REMOTE_OPENAPI_URL =
     'https://raw.githubusercontent.com/SeerAPI/api-data/refs/heads/main/data/v1/openapi.json';
 

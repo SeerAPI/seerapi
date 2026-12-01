@@ -337,11 +337,15 @@ class PetORM(PetBase, table=True):
     # 技能，魂印
     skill_links: list['SkillInPetORM'] = Relationship(
         back_populates='pet',
+        sa_relationship_kwargs={
+            'order_by': '[SkillInPetORM.skill_id, SkillInPetORM.pet_id]',
+        },
     )
     soulmarks: list['SoulmarkORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
             'secondary': 'petsoulmarklink',
+            'order_by': 'SoulmarkORM.id',
         },
     )
     # 因子相关
@@ -349,6 +353,7 @@ class PetORM(PetBase, table=True):
         back_populates='pet',
         sa_relationship_kwargs={
             'foreign_keys': '[FactorORM.pet_id]',
+            'order_by': 'FactorORM.id',
         },
     )
     required_by_factors: list['FactorORM'] = Relationship(
