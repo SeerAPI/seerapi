@@ -86,16 +86,20 @@ class PetSkinAnalyzer(BasePetAnalyzer):
         )
 
     def _apply_shop_prices(self, skin: PetSkinORM) -> None:
-        shop = self.skin_shop_data.get(skin.id, {})
-        gacha = self.skin_store_gacha_data.get(skin.id, {})
-        # 同时存在商城和抽取渠道时采用较低价格；商城的 0 表示未配置售价。
-        prices = [
-            price
-            for price in (shop.get('diamond_price') or None, gacha.get('diamondprice'))
-            if price is not None
+        shops = self.skin_shop_data.get(skin.id, ())
+        gachas = self.skin_store_gacha_data.get(skin.id, ())
+        # 商城和抽取渠道（含同渠道多条配置）统一采用较低的有效价格；商城的 0 表示未配置售价。
+        card_prices = [price for shop in shops if (price := shop.get('card_price'))]
+        diamond_prices = [
+            *(price for shop in shops if (price := shop.get('diamond_price'))),
+            *(
+                price
+                for gacha in gachas
+                if (price := gacha.get('diamondprice')) is not None
+            ),
         ]
-        skin.card_price = shop.get('card_price') or None
-        skin.diamond_price = min(prices, default=None)
+        skin.card_price = min(card_prices, default=None)
+        skin.diamond_price = min(diamond_prices, default=None)
 
     def _apply_skinhouse_prices(self, skin: PetSkinORM) -> None:
         pool = self.skin_store_pool_data.get(skin.id)

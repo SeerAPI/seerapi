@@ -133,27 +133,52 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
         return {reward['id']: reward for reward in data['data']}
 
     @cached_property
-    def skin_shop_data(self) -> dict[int, 'SkinShopItem']:
+    def skin_shop_data(self) -> dict[int, list['SkinShopItem']]:
         skin_shop_config: 'SkinShopConfig' = self._get_data('unity', 'skin_shop.json')
         skins = skin_shop_config['skins']
         if skins is None:
             raise ValueError('skin_shop.json 缺少 skins 配置')
-        return {skin['id']: skin for skin in skins['skin']}
+        grouped: dict[int, list['SkinShopItem']] = defaultdict(list)
+        for skin in skins['skin']:
+            grouped[skin['id']].append(skin)
+        return dict(grouped)
 
     @cached_property
     def skin_store_pool_data(self) -> dict[int, 'SkinStorePoolItem']:
         data: 'SkinStorePoolConfig' = self._get_data('unity', 'skinStorePool.json')
-        return {pool['skinid']: pool for pool in data['item']}
+        # 同一皮肤可能出现在多个奖池，按时间与编号取最新一期，避免受数组顺序影响。
+        return {
+            pool['skinid']: pool
+            for pool in sorted(
+                data['item'],
+                key=lambda item: (
+                    item['endtime'],
+                    item['starttime'],
+                    item['poolid'],
+                    item['id'],
+                ),
+            )
+        }
 
     @cached_property
-    def skin_store_gacha_data(self) -> dict[int, 'SkinStoreGachaItem']:
+    def skin_store_gacha_data(self) -> dict[int, list['SkinStoreGachaItem']]:
         data: 'SkinStoreGachaConfig' = self._get_data('unity', 'skinStoregacha.json')
-        return {gacha['skinid']: gacha for gacha in data['item']}
+        grouped: dict[int, list['SkinStoreGachaItem']] = defaultdict(list)
+        for gacha in data['item']:
+            grouped[gacha['skinid']].append(gacha)
+        return dict(grouped)
 
     @cached_property
-    def skill_activation_data(self) -> dict[int, 'SpMovesItem']:
+    def skill_activation_data(self) -> dict[tuple[int, int], 'SpMovesItem']:
         data: SpHideMovesConfig = self._get_data('unity', 'sp_hide_moves.json')
-        return {data['moves']: data for data in data['config']['sp_moves']}
+        # 未来同一技能可能由多只精灵通过激活道具学习，按 (精灵 ID, 技能 ID) 复合键索引，
+        # 并按源记录 id 升序写入，确保同对重复时结果与输入顺序无关。
+        return {
+            (item['monster'], item['moves']): item
+            for item in sorted(
+                data['config']['sp_moves'], key=lambda entry: entry['id']
+            )
+        }
 
     @cached_property
     def pet_encyclopedia_data(self) -> dict[int, dict[str, Any]]:

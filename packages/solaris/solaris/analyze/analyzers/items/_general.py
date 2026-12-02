@@ -1,4 +1,5 @@
 from abc import ABC
+from collections.abc import Iterable
 from functools import cached_property
 from typing import TYPE_CHECKING, TypeAlias, cast
 
@@ -7,7 +8,6 @@ from sqlmodel import Session
 from seerapi_models.items import ItemCategoryORM, ItemORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.typing import JSONObject
-from solaris.utils import get_nested_value
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.items_optimize.base_item import (
@@ -40,13 +40,29 @@ def _merge_max_value(max_value: int, item_data: _ItemConfigType) -> _ItemConfigT
     return item_data
 
 
+def _item_priority_key(
+    category_id: int, item: 'BaseItemData'
+) -> tuple[bool, int, int, str, int]:
+    """跨分类或同分类出现重复物品 ID 时，优先保留与所在分类一致的权威条目。"""
+    return (
+        item['cat_id'] == category_id,
+        item['cat_id'],
+        category_id,
+        item['name'],
+        item['max'],
+    )
+
+
 class BaseItemAnalyzer(BaseDataSourceAnalyzer, ABC):
     def __init__(self) -> None:
         super().__init__()
         if 'unity' not in self.data:
             return
         _range_ = _range()
-        for cat in self.item_category_data['root']['cats']:
+        for cat in sorted(
+            self.item_category_data['root']['cats'],
+            key=lambda item: item['id'],
+        ):
             if cat['id'] not in _range_:
                 continue
 
@@ -81,27 +97,53 @@ class BaseItemAnalyzer(BaseDataSourceAnalyzer, ABC):
         )
         return config
 
+    def collect_items(
+        self, category_ids: Iterable[int] | None = None
+    ) -> dict[int, 'BaseItemData']:
+        """按统一且与输入顺序无关的优先级合并指定分类的物品数据。"""
+        if category_ids is None:
+            target_ids = sorted(
+                {
+                    cat['id']
+                    for cat in self.item_category_data['root']['cats']
+                    if cat['id'] in _range()
+                }
+            )
+        else:
+            target_ids = sorted(set(category_ids))
+
+        selected: dict[int, tuple[int, 'BaseItemData']] = {}
+        for category_id in target_ids:
+            for item in self.get_category_items(category_id)['root']['items']:
+                item_id = item['id']
+                current = selected.get(item_id)
+                if current is None or _item_priority_key(
+                    category_id, item
+                ) > _item_priority_key(*current):
+                    selected[item_id] = (category_id, item)
+        return {item_id: item for item_id, (_, item) in selected.items()}
+
 
 class ItemAnalyzer(BaseItemAnalyzer):
     def analyze(self, session: Session) -> None:
-        items: dict[int, ItemORM] = {}
-        for category in self.item_category_data['root']['cats']:
-            category_id = category['id']
+        for category in sorted(
+            self.item_category_data['root']['cats'],
+            key=lambda item: item['id'],
+        ):
             session.add(
                 ItemCategoryORM(
-                    id=category_id, name=category['name'], max=category['max']
+                    id=category['id'], name=category['name'], max=category['max']
                 )
             )
-            if category_id not in _range():
-                continue
-            for item in self.get_category_items(category_id)['root']['items']:
-                items[item['id']] = ItemORM(
-                    id=item['id'],
-                    name=item['name'],
-                    max=item['max'],
-                    desc=get_nested_value(self.item_tip_data, [item['id'], 'des']),
-                    category_id=item['cat_id'],
-                )
-                if item['cat_id'] not in ITEM_ICON_CATEGORY_IDS:
-                    items[item['id']].icon_path = None
-        session.add_all(items.values())
+        for item_id, item in self.collect_items().items():
+            tip = self.item_tip_data.get(item_id)
+            record = ItemORM(
+                id=item_id,
+                name=item['name'],
+                max=item['max'],
+                desc=tip['des'] if tip else None,
+                category_id=item['cat_id'],
+            )
+            if item['cat_id'] not in ITEM_ICON_CATEGORY_IDS:
+                record.icon_path = None
+            session.add(record)

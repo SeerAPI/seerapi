@@ -71,10 +71,8 @@ class PetAnalyzer(BasePetAnalyzer):
         session.add_all(classes.values())
 
     def get_skill_activation_item(self, skill_id: int, pet_id: int) -> int | None:
-        item = self.skill_activation_data.get(skill_id)
-        if item and item['monster'] == pet_id:
-            return item['item']
-        return None
+        item = self.skill_activation_data.get((pet_id, skill_id))
+        return item['item'] if item else None
 
     def extract_skills_from_list(
         self,

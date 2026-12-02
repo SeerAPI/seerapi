@@ -5,7 +5,7 @@ from sqlmodel import Session
 from seerapi_models.items import FactorORM
 from solaris.analyze.base import DataImportConfig
 
-from ._general import BaseItemAnalyzer, _range
+from ._general import BaseItemAnalyzer
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.fragment import FragmentConfig
@@ -26,9 +26,7 @@ class FactorAnalyzer(BaseItemAnalyzer):
         if root is None:
             return
         names = {
-            item['id']: item['name']
-            for category_id in _range()
-            for item in self.get_category_items(category_id)['root']['items']
+            item_id: item['name'] for item_id, item in self.collect_items().items()
         }
         for item in root['fragment']:
             session.add(

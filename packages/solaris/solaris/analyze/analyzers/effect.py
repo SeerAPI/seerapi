@@ -25,9 +25,16 @@ class NewSeAnalyzer(BaseDataSourceAnalyzer):
     def analyze(self, session: Session) -> None:
         groups: dict[str, PetEffectGroupORM] = {}
         new_se_config: 'NewSeConfig' = self._get_data('unity', 'new_se.json')
-        for item in new_se_config['NewSe']['NewSeIdx']:
-            if item['Stat'] not in (1, 4):
-                continue
+        # 按 Idx 升序处理，保证特性组 ID 的分配与源数组排列顺序无关。
+        items = sorted(
+            (
+                item
+                for item in new_se_config['NewSe']['NewSeIdx']
+                if item['Stat'] in (1, 4)
+            ),
+            key=lambda item: item['Idx'],
+        )
+        for item in items:
             values = {
                 'id': item['Idx'],
                 'name': item.get('Desc', ''),

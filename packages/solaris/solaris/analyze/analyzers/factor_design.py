@@ -1,4 +1,5 @@
 from functools import cached_property
+import logging
 from typing import TYPE_CHECKING
 
 from sqlmodel import Session
@@ -15,7 +16,7 @@ from seerapi_models.factor_design import (
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.utils import split_string_arg
 
-from .achievement import build_achievement_id
+from .achievement import build_achievement_id, resolve_canonical_branches
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.achievements import AchievementsConfig
@@ -23,10 +24,25 @@ if TYPE_CHECKING:
         Achievement,
         DesignItem,
         NewSuperDesignConfig,
+        RuleItem,
         TaskItem,
     )
 
 PET_BAN_RULE_MOULD = 3
+
+logger = logging.getLogger(__name__)
+
+
+def _rule_priority_key(rule: 'RuleItem') -> tuple[int, str, str, str, str, str]:
+    """同一关卡存在重复规则 ID 时提供确定性排序键，避免受源数组顺序影响。"""
+    return (
+        rule['mould_id'],
+        rule['args'],
+        rule['check_tips'],
+        rule['fail_tips'],
+        rule['repeat_tips'],
+        rule['user_info'],
+    )
 
 
 class DesignAnalyzer(BaseDataSourceAnalyzer):
@@ -50,27 +66,28 @@ class DesignAnalyzer(BaseDataSourceAnalyzer):
         reward = item['reward']
         if reward is None:
             raise ValueError(f'Factor design {item["id"]} has no reward')
-        rules = self._create_rules(item)
+        rules, banned_rule_ids = self._create_rules(item)
         return FactorDesignORM(
             id=item['id'],
             reward_id=reward['item_id'],
             mintmark_reward_id=reward['mint_mark_id'] or None,
             achievement_id=self._resolve_achievement_id(item['achievement']),
             rule_definitions=list(rules.values()),
-            difficulties=self._create_difficulties(item, rules),
+            difficulties=self._create_difficulties(item, rules, banned_rule_ids),
         )
 
     @cached_property
     def achievement_branch_types(self) -> dict[int, int]:
-        # 与成就分析器保持同一取舍：重复分支使用最后一次定义的所属分类。
+        # 与成就分析器共用分支去重策略，避免重复分支的归属分类出现分歧。
         achievements_config: 'AchievementsConfig' = self._get_data(
             'unity', 'achievements.json'
         )
+        canonical_branches = resolve_canonical_branches(
+            achievements_config['achievement_rules']['type']
+        )
         return {
-            branch['id']: category['id']
-            for category in achievements_config['achievement_rules']['type']
-            for group in category['branches']
-            for branch in group['branch']
+            branch_id: category_id
+            for branch_id, (category_id, _) in canonical_branches.items()
         }
 
     def _resolve_achievement_id(self, achievement: 'Achievement | None') -> int | None:
@@ -86,27 +103,48 @@ class DesignAnalyzer(BaseDataSourceAnalyzer):
         )
 
     @staticmethod
-    def _create_rules(item: 'DesignItem') -> dict[int, FactorDesignRuleORM]:
+    def _create_rules(
+        item: 'DesignItem',
+    ) -> tuple[dict[int, FactorDesignRuleORM], set[int]]:
         rule_items = item['rules']['rule'] if item['rules'] else []
-        return {
-            rule['id']: FactorDesignRuleORM(
+        deduplicated: dict[int, 'RuleItem'] = {}
+        for rule in sorted(
+            rule_items, key=lambda entry: (entry['id'], _rule_priority_key(entry))
+        ):
+            rule_id = rule['id']
+            existing = deduplicated.get(rule_id)
+            if existing is not None and existing != rule:
+                logger.warning(
+                    '因子关卡 %s 存在内容冲突的重复规则 ID %s，按确定性优先级采用后者',
+                    item['id'],
+                    rule_id,
+                )
+            deduplicated[rule_id] = rule
+
+        rules = {
+            rule_id: FactorDesignRuleORM(
                 design_id=item['id'],
-                rule_id=rule['id'],
+                rule_id=rule_id,
                 tips=rule['check_tips'],
                 fail_tips=rule['fail_tips'],
                 args=split_string_arg(rule['args'], handle_float=False),
                 user_info=split_string_arg(rule['user_info'], handle_float=False),
             )
-            for rule in rule_items
+            for rule_id, rule in deduplicated.items()
         }
+        banned_rule_ids = {
+            rule_id
+            for rule_id, rule in deduplicated.items()
+            if rule['mould_id'] == PET_BAN_RULE_MOULD
+        }
+        return rules, banned_rule_ids
 
     def _create_difficulties(
-        self, item: 'DesignItem', rules: dict[int, FactorDesignRuleORM]
+        self,
+        item: 'DesignItem',
+        rules: dict[int, FactorDesignRuleORM],
+        banned_rule_ids: set[int],
     ) -> list[FactorDesignDifficultyORM]:
-        rule_items = item['rules']['rule'] if item['rules'] else []
-        banned_rule_ids = {
-            rule['id'] for rule in rule_items if rule['mould_id'] == PET_BAN_RULE_MOULD
-        }
         difficulties = []
         for level, battle in (
             (FactorDesignLevel.easy, item['easy_battle']),

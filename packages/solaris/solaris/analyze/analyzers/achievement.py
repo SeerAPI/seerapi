@@ -56,6 +56,38 @@ def build_achievement_id(type_id: int, branch_id: int, rule_id: int) -> int:
     return (type_id + 1) * 1000000 + branch_id * 1000 + rule_id
 
 
+def _branch_priority_key(
+    category_id: int, branch: 'AchievementBranchItem'
+) -> tuple[int, int, int, str, int]:
+    """为同一分支的多个定义计算确定性优先级：较高分类 ID（迁移后的新分类）优先。"""
+    max_rule_id = max((rule['id'] for rule in branch['rule']), default=-1)
+    return (
+        category_id,
+        len(branch['rule']),
+        max_rule_id,
+        branch['desc'],
+        branch['is_show_pro'],
+    )
+
+
+def resolve_canonical_branches(
+    categories: list['AchievementTypeItem'],
+) -> dict[int, tuple[int, 'AchievementBranchItem']]:
+    """跨分类去重成就分支，使归属结果不依赖源数据的排列顺序。"""
+    selected: dict[int, tuple[int, 'AchievementBranchItem']] = {}
+    for category in categories:
+        category_id = category['id']
+        for group in category['branches']:
+            for branch in group['branch']:
+                branch_id = branch['id']
+                current = selected.get(branch_id)
+                if current is None or _branch_priority_key(
+                    category_id, branch
+                ) > _branch_priority_key(*current):
+                    selected[branch_id] = (category_id, branch)
+    return selected
+
+
 class AchievementAnalyzer(BaseDataSourceAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
@@ -68,13 +100,11 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
         categories: list['AchievementTypeItem'] = achievements_config[
             'achievement_rules'
         ]['type']
-        # 同一分支可能出现在多个分类中（例如 112），仅保留最后出现的定义。
-        # 必须在累计积分前去重，避免旧分类继续计入已迁移的分支积分。
+        # 同一分支可能出现在多个分类中（例如 112），按确定性优先级去重，
+        # 必须在累计积分前完成，避免旧分类继续计入已迁移的分支积分。
+        canonical_branches = resolve_canonical_branches(categories)
         branches = {
-            branch['id']: branch
-            for category in categories
-            for group in category['branches']
-            for branch in group['branch']
+            branch_id: branch for branch_id, (_, branch) in canonical_branches.items()
         }
         for category in categories:
             self._add_category(session, category, branches)
@@ -109,9 +139,9 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
             type=category,
         )
         previous = None
-        for rule in branch['rule']:
+        # 系列成就按规则 ID 升序连接；独立成就即使同属分支也不形成升级链。
+        for rule in sorted(branch['rule'], key=lambda item: item['id']):
             achievement = self._create_achievement(rule, branch_record)
-            # 系列成就按配置顺序连接；独立成就即使同属分支也不形成升级链。
             if branch_record.is_series and previous is not None:
                 previous.next_level_achievement_id = achievement.id
             previous = achievement
