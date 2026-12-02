@@ -32,7 +32,7 @@ dev = [
     "seerapi",
     "seerapi-assets",
     "seerapi-assets-backend",
-    "seerapi-backend",
+    "seerapi-backend[updater]",
     "seerapi-models",
     "seerapi-solaris",
 ]

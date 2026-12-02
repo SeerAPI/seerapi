@@ -1,15 +1,4 @@
-"""将 Solaris 导出的 SQLite 快照发布到 PostgreSQL 双槽位并计算端点哈希。
-
-示例：
-    uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
-        publish --sqlite ./solaris.db --pg-url postgresql+asyncpg://user:pass@localhost:5432/seerapi
-
-    uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
-        status --pg-url postgresql+asyncpg://user:pass@localhost:5432/seerapi
-
-    uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
-        rollback --pg-url postgresql+asyncpg://user:pass@localhost:5432/seerapi
-"""
+"""快照更新器与离线发布 CLI 入口。"""
 
 import argparse
 import asyncio
@@ -18,19 +7,83 @@ import os
 from pathlib import Path
 import sys
 
-from seerapi_backend.publisher import (
+import uvicorn
+
+from seerapi_models.core.hashing import DEFAULT_HASH_BATCH_SIZE
+
+from ..snapshot import (
+    DEFAULT_META_SCHEMA,
+    DEFAULT_SNAPSHOT_SLOTS,
+    create_database_engine,
+)
+from .publisher import (
     DEFAULT_INSERT_BATCH_SIZE,
     fetch_snapshot_status,
     rollback_snapshot,
     run_publish_cli,
     validate_slot_pair,
 )
-from seerapi_backend.snapshot import (
-    DEFAULT_META_SCHEMA,
-    DEFAULT_SNAPSHOT_SLOTS,
-    create_database_engine,
-)
-from seerapi_models.core.hashing import DEFAULT_HASH_BATCH_SIZE
+
+
+def build_updater_parser() -> argparse.ArgumentParser:
+    """构造独立 Sidecar 自动更新器启动命令的参数解析器。"""
+    parser = argparse.ArgumentParser(
+        prog='seerapi-updater',
+        description='启动 SeerAPI 独立 Sidecar 快照自动更新器',
+    )
+    parser.add_argument(
+        '--host',
+        default=os.environ.get('SEERAPI_UPDATER_HOST', '127.0.0.1'),
+        help='监听地址（默认读取 SEERAPI_UPDATER_HOST，未设置时为 127.0.0.1）',
+    )
+    parser.add_argument(
+        '--port',
+        type=int,
+        default=int(os.environ.get('SEERAPI_UPDATER_PORT', '8081')),
+        help='监听端口（默认读取 SEERAPI_UPDATER_PORT，未设置时为 8081）',
+    )
+    parser.add_argument(
+        '--snapshot-url',
+        default=None,
+        help='覆盖 SEERAPI_SNAPSHOT_URL（远程未压缩 SQLite 快照 URL）',
+    )
+    parser.add_argument(
+        '--checksum-url',
+        default=None,
+        help='覆盖 SEERAPI_SNAPSHOT_CHECKSUM_URL（远程指纹 URL）',
+    )
+    parser.add_argument(
+        '--pg-url',
+        default=None,
+        help='覆盖 SEERAPI_DATABASE_URL（PostgreSQL 异步连接串）',
+    )
+    parser.add_argument(
+        '--poll-interval',
+        type=float,
+        default=None,
+        help='覆盖 SEERAPI_UPDATE_INTERVAL（轮询秒数，<=0 禁用主动轮询）',
+    )
+    return parser
+
+
+def run_updater_cli(argv: list[str] | None = None) -> None:
+    """``seerapi-updater`` 控制台入口。"""
+    args = build_updater_parser().parse_args(argv)
+    if args.pg_url is not None:
+        os.environ['SEERAPI_DATABASE_URL'] = args.pg_url
+    if args.snapshot_url is not None:
+        os.environ['SEERAPI_SNAPSHOT_URL'] = args.snapshot_url
+    if args.checksum_url is not None:
+        os.environ['SEERAPI_SNAPSHOT_CHECKSUM_URL'] = args.checksum_url
+    if args.poll_interval is not None:
+        os.environ['SEERAPI_UPDATE_INTERVAL'] = str(args.poll_interval)
+
+    uvicorn.run(
+        'seerapi_backend.updater.app:create_default_updater_app',
+        factory=True,
+        host=args.host,
+        port=args.port,
+    )
 
 
 def _parse_slots(raw: str) -> tuple[str, str]:
@@ -58,9 +111,11 @@ def _add_common_pg_args(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_publish_parser() -> argparse.ArgumentParser:
+    """构造离线快照发布与槽位管理命令的参数解析器。"""
     parser = argparse.ArgumentParser(
-        description='SeerAPI PostgreSQL 双槽位快照发布与回滚工具'
+        prog='seerapi-publish-snapshot',
+        description='SeerAPI PostgreSQL 双槽位快照发布与回滚工具',
     )
     subparsers = parser.add_subparsers(dest='command', required=True)
 
@@ -105,7 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-async def _run(args: argparse.Namespace) -> None:
+async def _run_publish_command(args: argparse.Namespace) -> None:
     if not args.pg_url:
         raise SystemExit(
             '请通过 --pg-url 或环境变量 SEERAPI_DATABASE_URL 指定 PG 连接串'
@@ -183,11 +238,15 @@ async def _run(args: argparse.Namespace) -> None:
         await engine.dispose()
 
 
-def main() -> None:
-    parser = build_parser()
-    args = parser.parse_args()
-    asyncio.run(_run(args))
+def run_publish_entrypoint(argv: list[str] | None = None) -> None:
+    """``seerapi-publish-snapshot`` 控制台入口。"""
+    args = build_publish_parser().parse_args(argv)
+    asyncio.run(_run_publish_command(args))
 
 
-if __name__ == '__main__':
-    main()
+__all__ = [
+    'build_publish_parser',
+    'build_updater_parser',
+    'run_publish_entrypoint',
+    'run_updater_cli',
+]

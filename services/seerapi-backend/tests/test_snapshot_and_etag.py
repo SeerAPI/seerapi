@@ -12,15 +12,6 @@ from sqlalchemy.schema import AddConstraint, CreateIndex, CreateTable
 from sqlmodel import Session, SQLModel
 
 from seerapi_backend.app import create_app
-from seerapi_backend.publisher import (
-    _create_tables_without_fks,
-    _import_sqlite_into_schema,
-    choose_rollback_slot,
-    choose_target_slot,
-    clone_metadata_for_schema,
-    validate_slot_pair,
-    writable_columns,
-)
 from seerapi_backend.snapshot import (
     CACHE_CONTROL_HEADER,
     SnapshotManager,
@@ -29,6 +20,15 @@ from seerapi_backend.snapshot import (
     create_database_engine,
     if_none_match_matches,
     validate_pg_identifier,
+)
+from seerapi_backend.updater.publisher import (
+    _create_tables_without_fks,
+    _import_sqlite_into_schema,
+    choose_rollback_slot,
+    choose_target_slot,
+    clone_metadata_for_schema,
+    validate_slot_pair,
+    writable_columns,
 )
 from seerapi_models import (
     ApiMetadataORM,

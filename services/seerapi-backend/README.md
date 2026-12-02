@@ -48,23 +48,81 @@ SEERAPI_DATABASE_URL='sqlite+aiosqlite:///path/to/seerapi.db' \
 
 ### PostgreSQL 双槽位发布
 
-生产环境使用 PostgreSQL 时，建议先由 Solaris 导出 SQLite 快照，再通过发布脚本导入非活跃槽位、计算全部端点哈希并原子切换：
+生产环境使用 PostgreSQL 时，建议先由 Solaris 导出 SQLite 快照，再通过发布工具导入非活跃槽位、计算全部端点哈希并原子切换：
 
 ```bash
 # 发布新快照到非活跃槽位（slot_a / slot_b）并切换
-uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
+uv run --package seerapi-backend --extra postgres seerapi-publish-snapshot \
   publish --sqlite ./solaris.db --pg-url 'postgresql+asyncpg://user:pass@localhost:5432/seerapi'
 
 # 查看当前活跃槽位与 snapshot_hash
-uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
+uv run --package seerapi-backend --extra postgres seerapi-publish-snapshot \
   status --pg-url 'postgresql+asyncpg://user:pass@localhost:5432/seerapi'
 
 # 秒级回滚至另一热备槽位
-uv run --package seerapi-backend python services/seerapi-backend/scripts/publish_snapshot.py \
+uv run --package seerapi-backend --extra postgres seerapi-publish-snapshot \
   rollback --pg-url 'postgresql+asyncpg://user:pass@localhost:5432/seerapi'
 ```
 
 后端启动时开启 `SEERAPI_PG_BLUE_GREEN=true`，即可自动按 `meta.active_snapshot` 路由到当前活跃槽位，并在单次请求事务内锁定 `SET LOCAL search_path` 防止跨快照撕裂读。
+
+### 独立 Sidecar 自动更新器（主动轮询 + 被动触发）
+
+自动更新器位于独立子包 `seerapi_backend.updater`，额外 HTTP 客户端依赖通过可选依赖 `updater`（`httpx2`）隔离，主只读 API 服务无需安装。更新器以独立 Sidecar 进程运行，支持**主动定时轮询**与**被动 HTTP/Webhook 触发**（触发接口立即返回 `202 Accepted` 并在后台单飞合并执行，且通过 PG Advisory Lock 防多实例并发冲突）：
+
+```bash
+SEERAPI_DATABASE_URL='postgresql+asyncpg://user:pass@localhost:5432/seerapi' \
+SEERAPI_SNAPSHOT_URL='https://example.com/snapshots/solaris.db' \
+SEERAPI_SNAPSHOT_CHECKSUM_URL='https://example.com/snapshots/solaris.db.sha256' \
+SEERAPI_UPDATER_TOKEN='replace-with-strong-token' \
+SEERAPI_GITHUB_WEBHOOK_SECRET='replace-with-github-webhook-secret' \
+  uv run --package seerapi-backend --extra postgres --extra updater seerapi-updater \
+    --host 127.0.0.1 --port 8081
+```
+
+更新器控制端点（建议仅内网或经反向代理受控暴露）：
+
+| 路径 | 鉴权 | 说明 |
+| --- | --- | --- |
+| `GET /healthz` | 无 | Sidecar 存活探针 |
+| `GET /internal/snapshot/status` | Bearer Token（配置时） | 查看当前活跃槽位与 `meta.updater_state` 持久化状态 |
+| `POST /internal/snapshot/trigger` | Bearer Token 或 GitHub `X-Hub-Signature-256` | 非阻塞触发一次更新（立即返回 `202`；Bearer 方式支持 `{"force": true}`；GitHub `ping` 返回 `200 pong`） |
+| `POST /internal/snapshot/rollback` | Bearer Token | 持有 PG 咨询锁时原子切回另一热备槽位 |
+
+更新器常用环境变量：
+
+| 变量名 | 必填 | 说明 |
+| --- | --- | --- |
+| `SEERAPI_DATABASE_URL` | 是 | PostgreSQL 异步连接串（建议使用具备写权限的独立账号） |
+| `SEERAPI_SNAPSHOT_URL` | 是 | 远程未压缩 SQLite 快照 URL（仅允许 HTTP/HTTPS，触发接口不可覆盖） |
+| `SEERAPI_SNAPSHOT_CHECKSUM_URL` | 否 | 远端指纹 URL（支持纯 64 位 SHA-256、`sha256sum` 文本、`sha256:` 前缀或 JSON 对象），用于零下载预检与下载后校验 |
+| `SEERAPI_SNAPSHOT_AUTH_TOKEN` | 否 | 下载远端快照/指纹时附加的 `Authorization: Bearer` 凭据 |
+| `SEERAPI_UPDATE_INTERVAL` | 否 | 主动轮询间隔秒数（默认 `600`，`<= 0` 禁用主动轮询） |
+| `SEERAPI_UPDATE_ON_STARTUP` | 否 | 启动时是否立即检查一次（默认 `true`） |
+| `SEERAPI_UPDATER_TOKEN` | 否 | 管理端点与手动触发的 Bearer Token |
+| `SEERAPI_GITHUB_WEBHOOK_SECRET` | 否 | GitHub Webhook `X-Hub-Signature-256` 验签密钥（与 `SEERAPI_UPDATER_TOKEN` 至少配一个才启用被动触发） |
+| `SEERAPI_GITHUB_WEBHOOK_EVENTS` | 否 | 允许触发更新的 GitHub 事件白名单，逗号分隔（如 `release,workflow_run`；留空则接受除 `ping` 外的所有事件） |
+| `SEERAPI_UPDATER_MAX_BYTES` | 否 | 单次下载大小上限字节数（默认 512 MiB） |
+| `SEERAPI_UPDATER_TIMEOUT` | 否 | 远端 HTTP 请求超时秒数（默认 `120`） |
+
+### Docker Compose 部署（主服务 + Sidecar 更新器）
+
+目录内提供多阶段 [dockerfile](dockerfile)、[docker-compose.yml](docker-compose.yml) 与 [.env.example](.env.example)：
+
+- `server` target（默认）：仅安装主只读 API 服务与 `postgres` 驱动（不含 `httpx2`），默认启动 `uvicorn` 监听 `8000`；
+- `updater` target：安装 `postgres` + `updater` 可选依赖，内置 `SEERAPI_UPDATER_HOST=0.0.0.0` 与 `CMD ["seerapi-updater"]`，Compose 中无需手写冗长 `command`，且可在容器内直接执行 `seerapi-publish-snapshot status` 等运维命令。
+
+```bash
+cd services/seerapi-backend
+cp .env.example .env
+# 编辑 .env 填入 PG 连接串、SEERAPI_SNAPSHOT_URL 与鉴权密钥
+
+# 连接已有 PostgreSQL 启动主服务与更新器
+docker compose up -d --build
+
+# 如需同时启动本地测试 PostgreSQL
+docker compose --profile local-pg up -d --build
+```
 
 所有已发布资源及其完整业务查询参数请直接查看 `/docs` 或 `/openapi.json`。
 

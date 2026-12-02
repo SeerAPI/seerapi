@@ -1,0 +1,89 @@
+services:
+  # 主只读 API 服务（与更新器进程彻底隔离，不安装 updater 依赖，建议配置只读 PG 账号）。
+  seerapi-server:
+    build:
+      context: ../..
+      dockerfile: services/seerapi-backend/dockerfile
+      target: server
+    image: seerapi/seerapi-backend:latest
+    container_name: seerapi-server
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      SEERAPI_DATABASE_URL: ${SEERAPI_DATABASE_URL:?缺少只读数据库连接串，请参考 .env.example 配置}
+      SEERAPI_PG_BLUE_GREEN: ${SEERAPI_PG_BLUE_GREEN:-true}
+      SEERAPI_META_SCHEMA: ${SEERAPI_META_SCHEMA:-meta}
+      SEERAPI_SNAPSHOT_SLOTS: ${SEERAPI_SNAPSHOT_SLOTS:-slot_a,slot_b}
+      SEERAPI_SNAPSHOT_CACHE_TTL: ${SEERAPI_SNAPSHOT_CACHE_TTL:-5.0}
+      SEERAPI_UNITY_ASSET_BASE_URL: ${SEERAPI_UNITY_ASSET_BASE_URL:-}
+      SEERAPI_FLASH_ASSET_BASE_URL: ${SEERAPI_FLASH_ASSET_BASE_URL:-}
+      SEERAPI_HTML5_ASSET_BASE_URL: ${SEERAPI_HTML5_ASSET_BASE_URL:-}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # 独立 Sidecar 快照自动更新器：使用 updater target，默认 CMD ["seerapi-updater"] 无需重写 command。
+  snapshot-updater:
+    build:
+      context: ../..
+      dockerfile: services/seerapi-backend/dockerfile
+      target: updater
+    image: seerapi/seerapi-snapshot-updater:latest
+    container_name: seerapi-snapshot-updater
+    restart: unless-stopped
+    ports:
+      # 默认仅绑定宿主机回环地址，由反代或内网安全暴露 /internal/snapshot/trigger
+      - "127.0.0.1:${UPDATER_HOST_PORT:-8081}:8081"
+    environment:
+      SEERAPI_DATABASE_URL: ${SEERAPI_UPDATER_DATABASE_URL:-${SEERAPI_DATABASE_URL:?缺少更新器数据库连接串}}
+      SEERAPI_SNAPSHOT_URL: ${SEERAPI_SNAPSHOT_URL:?缺少远程快照 URL，请参考 .env.example 配置}
+      SEERAPI_SNAPSHOT_CHECKSUM_URL: ${SEERAPI_SNAPSHOT_CHECKSUM_URL:-}
+      SEERAPI_SNAPSHOT_AUTH_TOKEN: ${SEERAPI_SNAPSHOT_AUTH_TOKEN:-}
+      SEERAPI_UPDATE_INTERVAL: ${SEERAPI_UPDATE_INTERVAL:-600}
+      SEERAPI_UPDATE_ON_STARTUP: ${SEERAPI_UPDATE_ON_STARTUP:-true}
+      SEERAPI_UPDATER_TOKEN: ${SEERAPI_UPDATER_TOKEN:-}
+      SEERAPI_GITHUB_WEBHOOK_SECRET: ${SEERAPI_GITHUB_WEBHOOK_SECRET:-}
+      SEERAPI_GITHUB_WEBHOOK_EVENTS: ${SEERAPI_GITHUB_WEBHOOK_EVENTS:-}
+      SEERAPI_META_SCHEMA: ${SEERAPI_META_SCHEMA:-meta}
+      SEERAPI_SNAPSHOT_SLOTS: ${SEERAPI_SNAPSHOT_SLOTS:-slot_a,slot_b}
+      SEERAPI_UPDATER_MAX_BYTES: ${SEERAPI_UPDATER_MAX_BYTES:-536870912}
+      SEERAPI_UPDATER_TIMEOUT: ${SEERAPI_UPDATER_TIMEOUT:-120}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # 可选本地 PostgreSQL（通过 `docker compose --profile local-pg up -d` 启用）。
+  postgres:
+    profiles: ["local-pg"]
+    image: postgres:17-alpine
+    container_name: seerapi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-seerapi}
+      POSTGRES_USER: ${POSTGRES_USER:-seerapi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-seerapi}
+    ports:
+      - "127.0.0.1:${PG_HOST_PORT:-5432}:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-seerapi} -d ${POSTGRES_DB:-seerapi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg-data:

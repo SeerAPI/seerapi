@@ -29,7 +29,7 @@ from seerapi_models.core.hashing import (
 )
 from seerapi_models.metadata import ResourceHashORM
 
-from .snapshot import (
+from ..snapshot import (
     ACTIVE_SNAPSHOT_TABLE,
     DEFAULT_META_SCHEMA,
     DEFAULT_SNAPSHOT_SLOTS,

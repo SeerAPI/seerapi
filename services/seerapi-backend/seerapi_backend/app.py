@@ -104,8 +104,8 @@ def create_default_app() -> FastAPI:
     asset_base_urls: dict[AssetPlatform, str] = {}
     for platform in ('unity', 'flash', 'html5'):
         base_url = os.environ.get(f'SEERAPI_{platform.upper()}_ASSET_BASE_URL')
-        if base_url is not None:
-            asset_base_urls[platform] = base_url
+        if base_url and base_url.strip():
+            asset_base_urls[platform] = base_url.strip()
 
     pg_blue_green = _parse_bool_env('SEERAPI_PG_BLUE_GREEN', default=False)
     meta_schema = os.environ.get('SEERAPI_META_SCHEMA', DEFAULT_META_SCHEMA)

@@ -23,9 +23,14 @@ dependencies = [
 
 [project.optional-dependencies]
 postgres = ["asyncpg>=0.30.0", "psycopg[binary]>=3.2.0"]
+updater = ["httpx2>=2.9.1"]
+
+[project.scripts]
+seerapi-updater = "seerapi_backend.updater.cli:run_updater_cli"
+seerapi-publish-snapshot = "seerapi_backend.updater.cli:run_publish_entrypoint"
 
 [dependency-groups]
-dev = ["pytest>=9.0.1", "httpx2>=2.9.1", "ruff>=0.13.0"]
+dev = ["pytest>=9.0.1", "ruff>=0.13.0", "httpx2>=2.9.1"]
 
 [project.urls]
 Homepage = "https://github.com/SeerAPI/seerapi"

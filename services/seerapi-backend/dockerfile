@@ -1,0 +1,41 @@
+FROM python:3.12-slim AS base-builder
+COPY --from=ghcr.io/astral-sh/uv:0.8.17 /uv /usr/local/bin/uv
+WORKDIR /app
+
+# Dockerfile 专用 ignore 文件仅允许 workspace 清单和本服务所需源码进入上下文。
+COPY pyproject.toml uv.lock ./
+COPY packages ./packages
+COPY services ./services
+
+# 仅安装主只读 API 服务依赖（不含 updater 可选依赖 httpx2）。
+FROM base-builder AS server-builder
+RUN uv sync --frozen --package seerapi-backend --extra postgres --no-dev --no-editable
+
+# 安装更新器依赖（含 postgres + updater 可选依赖 httpx2）。
+FROM base-builder AS updater-builder
+RUN uv sync --frozen --package seerapi-backend --extra postgres --extra updater --no-dev --no-editable
+
+FROM python:3.12-slim AS runtime-base
+WORKDIR /app
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN groupadd --system --gid 1001 seerapi && \
+    useradd --system --uid 1001 --gid seerapi seerapi
+
+# Target: updater —— 独立 Sidecar 快照自动更新器（容器内默认监听 0.0.0.0:8081）。
+FROM runtime-base AS updater
+COPY --from=updater-builder /app/.venv /app/.venv
+ENV SEERAPI_UPDATER_HOST=0.0.0.0 \
+    SEERAPI_UPDATER_PORT=8081
+USER seerapi
+EXPOSE 8081
+CMD ["seerapi-updater"]
+
+# Target: server（默认构建目标）—— 主只读 API 服务。
+FROM runtime-base AS server
+COPY --from=server-builder /app/.venv /app/.venv
+USER seerapi
+EXPOSE 8000
+CMD ["uvicorn", "seerapi_backend.app:create_default_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
