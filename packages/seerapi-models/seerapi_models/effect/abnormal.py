@@ -54,7 +54,6 @@ class AbnormalEffectBase(BaseResModel):
 class AbnormalEffect(AbnormalEffectBase, BaseAPIResource, summary='异常状态'):
     resistance: ResistanceCategory = Field(description='抗性类型')
     types: list['AbnormalEffectCategory'] = Field(
-        default_factory=list,
         description='状态类型，可能同时属于多个类型，例如瘫痪同时属于控制类和限制类异常',
     )
 

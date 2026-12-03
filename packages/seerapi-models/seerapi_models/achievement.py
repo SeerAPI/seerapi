@@ -232,11 +232,9 @@ class BaseAchievementType(BaseResModel):
 class AchievementType(BaseAchievementType, BaseAPIResource, summary='成就类型'):
     """成就类型资源"""
 
-    achievement: list[ResourceRef['Achievement']] = Field(
-        default_factory=list, description='该类型下的成就'
-    )
+    achievement: list[ResourceRef['Achievement']] = Field(description='该类型下的成就')
     branches: list[ResourceRef['AchievementBranch']] = Field(
-        default_factory=list, description='该类型下的成就分支'
+        description='该类型下的成就分支'
     )
 
 
@@ -266,9 +264,7 @@ class BaseAchievementBranch(BaseResModel):
 class AchievementBranch(BaseAchievementBranch, BaseAPIResource, summary='成就分支'):
     """成就分支资源，当is_series为True时，分支存放同一个系列的成就，反之仅作为分类使用"""
 
-    achievement: list[ResourceRef['Achievement']] = Field(
-        default_factory=list, description='该分支下的成就'
-    )
+    achievement: list[ResourceRef['Achievement']] = Field(description='该分支下的成就')
     type: ResourceRef['AchievementType'] = Field(description='成就所属的类型')
 
 

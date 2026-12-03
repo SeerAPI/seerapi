@@ -164,7 +164,8 @@ def convert_pet(source: PetORM) -> 'Pet':
         factors=[
             ResourceRef.from_model(Factor, id=loaded_id(item, source, 'factors', 'id'))
             for item in source.factors
-        ],
+        ]
+        or None,
         encyclopedia_entry=ResourceRef.from_model(
             PetEncyclopediaEntry,
             id=loaded_id(source.encyclopedia, source, 'encyclopedia'),

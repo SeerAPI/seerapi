@@ -22,7 +22,6 @@ class BaseBuff(BaseResModel):
     )
     buff_type: int = Field(description='图标类型')
     icon: list[int] = Field(
-        default_factory=list,
         description='图标 ID 列表',
         sa_type=JSON,
     )

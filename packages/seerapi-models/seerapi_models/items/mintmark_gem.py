@@ -191,7 +191,7 @@ class GemCategoryBase(BaseResModel):
 
 
 class GemCategory(GemCategoryBase, BaseAPIResource, summary='宝石系列'):
-    gem: list[ResourceRef[Gem]] = Field(default_factory=list, description='宝石列表')
+    gem: list[ResourceRef[Gem]] = Field(description='宝石列表')
 
 
 class GemCategoryORM(GemCategoryBase, table=True):

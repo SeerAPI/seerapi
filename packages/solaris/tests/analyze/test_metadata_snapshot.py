@@ -28,6 +28,7 @@ def test_metadata_is_written_with_the_snapshot(tmp_path):
         data_version='abc123',
         patch_source='https://github.com/SeerAPI/patch-sources.git',
         patch_version='def456',
+        resources={},
     )
 
     run_all_analyzer([_NoopAnalyzer], db_url=db_url, metadata=metadata)

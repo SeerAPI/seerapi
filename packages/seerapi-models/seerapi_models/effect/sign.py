@@ -35,7 +35,7 @@ class BaseSign(BaseResModel):
 
 class Sign(BaseSign, BaseAPIResource, summary='特殊战斗印记'):
     subitems: dict[int, 'SignSubitem'] = Field(
-        default_factory=dict, description='子项，key为子项内部ID，value为子项对象'
+        description='子项，key为子项内部ID，value为子项对象'
     )
 
 

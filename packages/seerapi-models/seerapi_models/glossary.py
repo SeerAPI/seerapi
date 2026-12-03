@@ -41,8 +41,7 @@ class GlossaryEntryBase(BaseResModel):
 
 
 class GlossaryEntry(GlossaryEntryBase, BaseAPIResource, summary='描述术语'):
-    link: list[ResourceRef['GlossaryEntry']] | None = Field(
-        default_factory=list,
+    link: list[ResourceRef['GlossaryEntry']] = Field(
         description='术语链接，用于指示显示该术语时应同时显示的其他术语',
     )
     pet: list[ResourceRef['Pet']] | None = Field(

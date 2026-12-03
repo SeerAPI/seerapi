@@ -130,9 +130,7 @@ class SkillMintmark(MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='技
     effect: SkillMintmarkEffect = Field(
         description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
-    skill: list[ResourceRef['Skill']] = Field(
-        default_factory=list, description='该刻印所绑定的技能列表'
-    )
+    skill: list[ResourceRef['Skill']] = Field(description='该刻印所绑定的技能列表')
 
     @classmethod
     def resource_name(cls) -> str:

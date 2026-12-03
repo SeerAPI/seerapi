@@ -24,9 +24,7 @@ class BasePeakPool(BaseResModel):
 
 
 class PeakPool(BasePeakPool, BaseAPIResource, summary='巅峰竞技/狂野模式限制池'):
-    pet: list[ResourceRef['Pet']] = Field(
-        default_factory=list, description='该池内的精灵'
-    )
+    pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
 class PeakPoolORM(BasePeakPool, table=True):
@@ -49,9 +47,7 @@ class BasePeakExpertPool(BaseResModel):
 
 
 class PeakExpertPool(BasePeakExpertPool, BaseAPIResource, summary='巅峰专家模式限制池'):
-    pet: list[ResourceRef['Pet']] = Field(
-        default_factory=list, description='该池内的精灵'
-    )
+    pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
 class PeakExpertPoolORM(BasePeakExpertPool, table=True):
@@ -73,9 +69,7 @@ class BasePeakPoolVote(BaseResModel):
 
 
 class PeakPoolVote(BasePeakPoolVote, BaseAPIResource, summary='巅峰竞技模式票选池'):
-    pet: list[ResourceRef['Pet']] = Field(
-        default_factory=list, description='参与投票的精灵'
-    )
+    pet: list[ResourceRef['Pet']] = Field(description='参与投票的精灵')
 
 
 class PeakPoolVoteORM(BasePeakPoolVote, table=True):

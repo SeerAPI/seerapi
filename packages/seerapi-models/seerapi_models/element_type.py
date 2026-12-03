@@ -62,9 +62,7 @@ class ElementTypeBase(BaseResModel):
 
 
 class ElementType(ElementTypeBase, BaseAPIResource, summary='属性'):
-    relations: list[ElementTypeRelation] = Field(
-        default_factory=list, description='属性克制关系'
-    )
+    relations: list[ElementTypeRelation] = Field(description='属性克制关系')
 
 
 class ElementTypeORM(ElementTypeBase, table=True):

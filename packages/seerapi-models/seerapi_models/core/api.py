@@ -1,13 +1,16 @@
 """API 资源类型、类声明参数与资源目录。"""
 
+from copy import copy
 from dataclasses import dataclass
 from inspect import isabstract
 from typing import Any, Generic, TypeVar, cast, dataclass_transform
 
+from pydantic_core import PydanticUndefined
 from sqlmodel import Field
 from sqlmodel.main import FieldInfo, SQLModelMetaclass
 
 from seerapi_models.build_model import BaseResModel
+from seerapi_models.core.assets import _ASSET_PATH_KEY
 
 TResource = TypeVar('TResource', bound='BaseAPIResource')
 
@@ -42,6 +45,24 @@ class _APIResourceMeta(SQLModelMetaclass):
         model = cast(
             type['BaseAPIResource'], super().__new__(mcs, name, bases, namespace)
         )
+        # 多值资源路径在共享基类 / ORM 侧带 default_factory=list 以支持入库前填充；
+        # 在 API 资源侧去掉默认值，确保非空数组字段在 OpenAPI Schema 中为必填。
+        updated = False
+        for field_name, field in model.model_fields.items():
+            extra = field.json_schema_extra
+            if (
+                isinstance(extra, dict)
+                and isinstance(asset_path := extra.get(_ASSET_PATH_KEY), dict)
+                and asset_path.get('multiple')
+                and field.default_factory is not None
+            ):
+                required_field = copy(field)
+                required_field.default = PydanticUndefined
+                required_field.default_factory = None
+                model.model_fields[field_name] = required_field
+                updated = True
+        if updated:
+            model.model_rebuild(force=True)
         if not isabstract(model):
             _resources[model] = ResourceSpec(model, summary)
         return model

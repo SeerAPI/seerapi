@@ -40,7 +40,7 @@ class SkillActivationItem(
 ):
     item: ResourceRef['Item'] = Field(description='道具资源引用')
     targets: list[SkillActivationTarget] = Field(
-        default_factory=list, description='使用该道具激活的所有精灵与技能组合'
+        description='使用该道具激活的所有精灵与技能组合'
     )
 
 

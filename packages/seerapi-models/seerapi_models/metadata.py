@@ -58,7 +58,6 @@ class ApiMetadataBase(SQLModel):
 
 class ApiMetadata(ApiMetadataBase):
     resources: dict[str, ResourceHash] = Field(
-        default_factory=dict,
         description='各已发布 API 端点的内容哈希与记录数',
     )
 

@@ -77,9 +77,7 @@ class PetArchiveStoryBookBase(BaseResModel):
 class PetArchiveStoryBook(
     PetArchiveStoryBookBase, BaseAPIResource, summary='精灵故事册'
 ):
-    entries: list[ResourceRef[PetArchiveStoryEntry]] = Field(
-        default_factory=list, description='故事条目'
-    )
+    entries: list[ResourceRef[PetArchiveStoryEntry]] = Field(description='故事条目')
 
 
 class PetArchiveStoryBookORM(PetArchiveStoryBookBase, table=True):

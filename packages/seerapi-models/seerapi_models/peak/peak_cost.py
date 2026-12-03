@@ -23,9 +23,7 @@ class BasePeakCostPool(BaseResModel):
 
 
 class PeakCostPool(BasePeakCostPool, BaseAPIResource, summary='巅峰大师模式精灵池'):
-    pet: list[ResourceRef['Pet']] = Field(
-        default_factory=list, description='该池内的精灵'
-    )
+    pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
 class PeakCostPoolORM(BasePeakCostPool, table=True):

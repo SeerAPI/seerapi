@@ -3,11 +3,11 @@ from typing import Self
 
 from pydantic import model_validator
 
-from seerapi_models.metadata import ApiMetadata
+from seerapi_models.metadata import ApiMetadataBase
 from solaris.settings import ENV_PREFIX, SETTINGS_CONFIG, BaseSettings
 
 
-class ApiMetadataSettings(ApiMetadata, BaseSettings): ...
+class ApiMetadataSettings(ApiMetadataBase, BaseSettings): ...  # pyright: ignore[reportIncompatibleMethodOverride]
 
 
 class DataSourceDirSettings(BaseSettings):

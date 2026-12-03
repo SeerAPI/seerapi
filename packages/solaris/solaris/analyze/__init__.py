@@ -9,7 +9,7 @@ from sqlmodel import Session, SQLModel, create_engine
 from tqdm import tqdm
 
 from seerapi_models.core.assets import populate_asset_paths
-from seerapi_models.metadata import ApiMetadata, ApiMetadataORM
+from seerapi_models.metadata import ApiMetadataBase, ApiMetadataORM
 from solaris.utils import import_all_classes
 
 from .base import BaseAnalyzer
@@ -35,7 +35,7 @@ def run_all_analyzer(
     analyzers: Sequence[type[BaseAnalyzer]],
     *,
     db_url: str,
-    metadata: ApiMetadata,
+    metadata: ApiMetadataBase,
 ) -> None:
     """在一个事务中替换数据快照，失败时保留上次成功写入的数据。
 

@@ -266,8 +266,8 @@ class Pet(PetBase, BaseAPIResource, summary='精灵'):
         description='精灵骑乘类型，当精灵不能骑乘时为null'
     )
     # 其他数据
-    factors: list[ResourceRef['Factor']] = Field(
-        default_factory=list, description='精灵对应的因子列表'
+    factors: list[ResourceRef['Factor']] | None = Field(
+        default=None, description='精灵对应的因子列表'
     )
     encyclopedia_entry: ResourceRef['PetEncyclopediaEntry'] | None = Field(
         default=None, description='精灵图鉴条目'

@@ -181,9 +181,7 @@ class SuitBase(BaseResModel):
 
 
 class Suit(SuitBase, BaseAPIResource, summary='套装'):
-    equips: list[ResourceRef['Equip']] = Field(
-        default_factory=list, description='部件列表'
-    )
+    equips: list[ResourceRef['Equip']] = Field(description='部件列表')
     bonus: SuitBonus | None = Field(
         default=None, description='套装效果，仅当该套装为能力加成套装时有效'
     )

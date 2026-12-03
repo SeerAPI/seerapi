@@ -108,12 +108,8 @@ class SkillEffectType(SkillEffectTypeBase, BaseAPIResource, summary='技能效�
     param: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
     )
-    skills: list[ResourceRef['Skill']] = Field(
-        default_factory=list, description='使用该效果的技能列表'
-    )
-    tags: list['SkillEffectTypeTag'] = Field(
-        default_factory=list, description='标签列表'
-    )
+    skills: list[ResourceRef['Skill']] = Field(description='使用该效果的技能列表')
+    tags: list['SkillEffectTypeTag'] = Field(description='标签列表')
 
 
 class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
@@ -205,13 +201,10 @@ class Skill(SkillBase, BaseAPIResource, summary='技能'):
     category: SkillCategory = Field(description='技能分类')
     type: ResourceRef['TypeCombination'] = Field(description='技能属性')
     learned_by_pets: list[ResourceRef['Pet']] = Field(
-        default_factory=list, description='可学习该技能的精灵列表'
+        description='可学习该技能的精灵列表'
     )
-    skill_effect: list[SkillEffectInUse] = Field(
-        default_factory=list, description='技能效果列表'
-    )
+    skill_effect: list[SkillEffectInUse] = Field(description='技能效果列表')
     friend_skill_effect: list[SkillEffectInUse] = Field(
-        default_factory=list,
         description='旧版伙伴系统强化后的技能效果',
     )
     advance: ResourceRef['PetAdvance'] | None = Field(
