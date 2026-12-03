@@ -6,8 +6,8 @@
     "generate:schema-db": "uv run python scripts/create_schema_db.py",
     "generate": "pnpm run generate:openapi && pnpm run generate:schema-db",
     "generate:clean": "shx rm -rf output schema-only.db",
-    "build:ts": "pnpm run generate && pnpm -r --filter @seerapi/client build",
-    "clean:ts": "pnpm -r --filter @seerapi/client clean"
+    "build:ts": "pnpm run generate && pnpm -r --filter @seerapi/client-v2 build",
+    "clean:ts": "pnpm -r --filter @seerapi/client-v2 clean"
   },
   "packageManager": "pnpm@11.5.2",
   "devDependencies": {

@@ -1,13 +1,13 @@
 ---
 name: seerapi-cli
-description: 通过 seerapi CLI 查询赛尔号游戏数据（精灵、技能、装备、二进制图片等）。在用户询问 SeerAPI 数据、需要查 pet/skill/item、或提到 seerapi 命令时使用。教 agent 先 resources 再 describe/get/list，并控制 --fields 与 --limit。
+description: 通过 seerapi2 CLI 查询赛尔号游戏数据（精灵、技能、装备、二进制图片等）。在用户询问 SeerAPI 数据、需要查 pet/skill/item、或提到 seerapi / seerapi2 命令时使用。教 agent 先 resources 再 describe/get/list，并控制 --fields 与 --limit。
 ---
 
 # SeerAPI CLI (V2)
 
-使用已安装的 `seerapi` 命令查询赛尔号 V2 游戏数据与二进制资源。stdout 为 JSON，stderr 为错误 JSON。
+使用已安装的 `seerapi2` 命令查询赛尔号 V2 游戏数据与二进制资源。stdout 为 JSON，stderr 为错误 JSON。
 
-**前置条件**：`pip install seerapi`（或 `uv tool install seerapi`），且 `seerapi --version` 可用。
+**前置条件**：`pip install seerapi2`（或 `uv tool install seerapi2`），且 `seerapi2 --version` 可用。
 
 通过 [skills](https://github.com/vercel-labs/skills) 安装本 skill（推荐全局安装）：
 
@@ -21,19 +21,19 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 
 | 场景 | 做法 |
 | --- | --- |
-| 查元数据、资源、业务筛选、下图片 | `seerapi` CLI |
-| 写 Python 集成 | `from seerapi import SeerAPI` |
+| 查元数据、资源、业务筛选、下图片 | `seerapi2` CLI |
+| 写 Python 集成 | `from seerapi2 import SeerAPI` |
 
 ## 标准工作流
 
-1. `seerapi resources` — 离线列出全部资源名、中文说明、支持的筛选字段 `filters` 与二进制资源 `assets`
-2. `seerapi describe <resource> --fields ...` — 离线查看模型 JSON Schema、全部筛选参数定义与二进制资源字段
+1. `seerapi2 resources` — 离线列出全部资源名、中文说明、支持的筛选字段 `filters` 与二进制资源 `assets`
+2. `seerapi2 describe <resource> --fields ...` — 离线查看模型 JSON Schema、全部筛选参数定义与二进制资源字段
 3. 按情况查询：
-   - 快照元数据 → `seerapi metadata [--fields]`
-   - 已知 ID → `seerapi get <resource> <id> [--fields] [--with-asset-urls]`
-   - 批量 ID → `seerapi list <resource> --ids 1,2,3 [--fields]`
-   - 业务条件筛选 → `seerapi list <resource> -f name="布布" -f type_id=1 --limit 20 [--fields]`
-   - 获取二进制资源 URL / 下载 → `seerapi asset url <path>` / `seerapi asset download <path> -o <file>`
+   - 快照元数据 → `seerapi2 metadata [--fields]`
+   - 已知 ID → `seerapi2 get <resource> <id> [--fields] [--with-asset-urls]`
+   - 批量 ID → `seerapi2 list <resource> --ids 1,2,3 [--fields]`
+   - 业务条件筛选 → `seerapi2 list <resource> -f name="布布" -f type_id=1 --limit 20 [--fields]`
+   - 获取二进制资源 URL / 下载 → `seerapi2 asset url <path>` / `seerapi2 asset download <path> -o <file>`
 
 ## 硬性规则
 
@@ -41,7 +41,7 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 2. `describe` 完全离线，输出模型 `schema` + 列表 `filters` + 二进制 `assets`
 3. `list` 默认单页 `limit=20`（最大 100），直接返回 JSON 数组；尽量避免无上限 `--all`，如需自动翻页必须配合 `--max-items`
 4. 大对象优先加 `--fields`；仅人类阅读时加 `--pretty`
-5. 含空格或中文的筛选值加引号：`seerapi list skill -f name="虚妄幻境"`
+5. 含空格或中文的筛选值加引号：`seerapi2 list skill -f name="虚妄幻境"`
 
 ## 命令速查
 

@@ -1,0 +1,2 @@
+# 固定生成文件的换行符，避免 Git 转换后导致 generate_sdk.py --check 报错。
+seerapi2/_generated/*.py text eol=lf

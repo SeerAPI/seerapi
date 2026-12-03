@@ -9,8 +9,8 @@ members = [
     "packages/seer-config-parser",
     "packages/seerapi-assets",
     "packages/seerapi-models",
-    "packages/seerapi-python",
     "packages/solaris",
+    "sdks/python",
     "services/assets-backend",
     "services/seerapi-backend",
 ]
@@ -29,22 +29,22 @@ dev = [
     "albi0>=0.5.3",
     "ruff>=0.13.0",
     "seer-config-parser",
-    "seerapi",
     "seerapi-assets",
     "seerapi-assets-backend",
     "seerapi-backend[updater]",
     "seerapi-models",
     "seerapi-solaris",
+    "seerapi2",
 ]
 
 [tool.uv.sources]
 seer-config-parser = { workspace = true }
-seerapi = { workspace = true }
 seerapi-assets = { workspace = true }
 seerapi-assets-backend = { workspace = true }
 seerapi-backend = { workspace = true }
 seerapi-models = { workspace = true }
 seerapi-solaris = { workspace = true }
+seerapi2 = { workspace = true }
 
 [tool.pyright]
 pythonVersion = "3.11"
@@ -55,7 +55,7 @@ disableBytesTypePromotions = true
 extraPaths = [
     "packages/solaris",
     "packages/seerapi-models",
-    "packages/seerapi-python",
+    "sdks/python",
 ]
 reportImplicitAbstractClass = "error"
 
@@ -101,7 +101,7 @@ ignore = [
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
-known-first-party = ["seerapi", "seerapi_models", "seerapi_assets", "solaris"]
+known-first-party = ["seerapi2", "seerapi_models", "seerapi_assets", "solaris"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = false

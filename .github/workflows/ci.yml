@@ -35,7 +35,7 @@ jobs:
         run: uv sync --all-packages --no-default-groups --group tests
 
       - name: Generate Python SDK
-        run: uv run --no-sync --with ruff python packages/seerapi-python/scripts/generate_sdk.py
+        run: uv run --no-sync --with ruff python sdks/python/scripts/generate_sdk.py
 
       - name: Ruff check
         run: >-
@@ -43,9 +43,9 @@ jobs:
           packages/seerapi-assets
           packages/seer-config-parser
           packages/seerapi-models
-          packages/seerapi-python
-          packages/seerapi-python/scripts
           packages/solaris
+          sdks/python
+          sdks/python/scripts
           services/assets-backend
           services/seerapi-backend
 
@@ -55,9 +55,9 @@ jobs:
           packages/seerapi-assets
           packages/seer-config-parser
           packages/seerapi-models
-          packages/seerapi-python
-          packages/seerapi-python/scripts
           packages/solaris
+          sdks/python
+          sdks/python/scripts
           services/assets-backend
           services/seerapi-backend
 
@@ -85,19 +85,19 @@ jobs:
         run: uv sync --all-packages --no-default-groups --group tests
 
       - name: Generate Python SDK
-        run: uv run --no-sync --with ruff python packages/seerapi-python/scripts/generate_sdk.py
+        run: uv run --no-sync --with ruff python sdks/python/scripts/generate_sdk.py
 
       - name: Verify free-threaded GIL status
         if: endsWith(matrix.python-version, 't')
-        run: uv run --no-sync python -c "import sys; import seerapi_assets, seer_config_parser, seerapi_models, seerapi, solaris; assert not sys._is_gil_enabled()"
+        run: uv run --no-sync python -c "import sys; import seerapi_assets, seer_config_parser, seerapi_models, seerapi2, solaris; assert not sys._is_gil_enabled()"
 
       - name: Run pytest
         run: >-
           uv run --no-sync --with ruff pytest --import-mode=importlib
           packages/seer-config-parser/tests
           packages/seerapi-models/tests
-          packages/seerapi-python/tests
           packages/solaris/tests
+          sdks/python/tests
           services/assets-backend/tests
           services/seerapi-backend/tests
           -v

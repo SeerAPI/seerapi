@@ -34,13 +34,13 @@ SeerAPI 提供全面的游戏数据访问能力：
 ### 安装
 
 ```bash
-pip install seerapi
+pip install seerapi2
 ```
 
 ### 基础使用
 
 ```python
-from seerapi import SeerAPI
+from seerapi2 import SeerAPI
 import asyncio
 
 

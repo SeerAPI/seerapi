@@ -4,7 +4,7 @@ on:
   push:
     tags:
       - "v*"
-      - "seerapi-ts/v*"
+      - "client-v2/v*"
 
 jobs:
   parse-tag:
@@ -21,7 +21,7 @@ jobs:
           if [[ "$TAG" == *"/v"* ]]; then
             PACKAGE="${TAG%%/v*}"
             VERSION="${TAG##*/v}"
-            if [ "$PACKAGE" = "seerapi-ts" ]; then
+            if [ "$PACKAGE" = "client-v2" ]; then
               SHOULD_PUBLISH=true
             else
               SHOULD_PUBLISH=false
@@ -72,7 +72,7 @@ jobs:
           retention-days: 1
 
   release:
-    name: Release @seerapi/client
+    name: Release @seerapi/client-v2
     needs: [parse-tag, generate-schema]
     runs-on: ubuntu-latest
     environment:
@@ -113,7 +113,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify version match
-        working-directory: packages/seerapi-ts
+        working-directory: sdks/ts
         run: |
           PKG_VERSION=$(node -p "require('./package.json').version")
           TAG_VERSION="${{ needs.parse-tag.outputs.version }}"
@@ -124,22 +124,22 @@ jobs:
           echo "Version verified: $PKG_VERSION"
 
       - name: Build
-        working-directory: packages/seerapi-ts
+        working-directory: sdks/ts
         env:
           OPENAPI_INPUT: ${{ github.workspace }}/output/v2/openapi.json
           DB_FILE_NAME: file:${{ github.workspace }}/schema-only.db
         run: pnpm run build
 
       - name: Publish to npm
-        working-directory: packages/seerapi-ts
+        working-directory: sdks/ts
         run: pnpm publish --access public --no-git-checks
 
       # - name: Create GitHub Release
       #   uses: softprops/action-gh-release@v2
       #   with:
-      #     name: "@seerapi/client v${{ needs.parse-tag.outputs.version }}"
+      #     name: "@seerapi/client-v2 v${{ needs.parse-tag.outputs.version }}"
       #     tag_name: ${{ github.ref_name }}
-      #     files: packages/seerapi-ts/dist/*
+      #     files: sdks/ts/dist/*
       #     draft: false
       #     prerelease: false
       #   env:

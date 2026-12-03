@@ -10,13 +10,13 @@ resolution-markers = [
 [manifest]
 members = [
     "seer-config-parser",
-    "seerapi",
     "seerapi-assets",
     "seerapi-assets-backend",
     "seerapi-backend",
     "seerapi-models",
     "seerapi-monorepo",
     "seerapi-solaris",
+    "seerapi2",
 ]
 
 [[package]]
@@ -1596,25 +1596,6 @@ dev = [
 ]
 
 [[package]]
-name = "seerapi"
-version = "106.11.0"
-source = { editable = "packages/seerapi-python" }
-dependencies = [
-    { name = "click" },
-    { name = "hishel", extra = ["httpx2"] },
-    { name = "httpx2" },
-    { name = "seerapi-models" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "click", specifier = ">=8.2.1" },
-    { name = "hishel", extras = ["httpx2"], specifier = ">=2.0.0" },
-    { name = "httpx2", specifier = ">=2.9.1" },
-    { name = "seerapi-models", editable = "packages/seerapi-models" },
-]
-
-[[package]]
 name = "seerapi-assets"
 version = "106.11.0"
 source = { editable = "packages/seerapi-assets" }
@@ -1748,12 +1729,12 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
     { name = "seer-config-parser" },
-    { name = "seerapi" },
     { name = "seerapi-assets" },
     { name = "seerapi-assets-backend" },
     { name = "seerapi-backend", extra = ["updater"] },
     { name = "seerapi-models" },
     { name = "seerapi-solaris" },
+    { name = "seerapi2" },
     { name = "zensical" },
 ]
 docs = [
@@ -1778,12 +1759,12 @@ dev = [
     { name = "pytest", specifier = ">=9.0.1" },
     { name = "ruff", specifier = ">=0.13.0" },
     { name = "seer-config-parser", editable = "packages/seer-config-parser" },
-    { name = "seerapi", editable = "packages/seerapi-python" },
     { name = "seerapi-assets", editable = "packages/seerapi-assets" },
     { name = "seerapi-assets-backend", editable = "services/assets-backend" },
     { name = "seerapi-backend", extras = ["updater"], editable = "services/seerapi-backend" },
     { name = "seerapi-models", editable = "packages/seerapi-models" },
     { name = "seerapi-solaris", editable = "packages/solaris" },
+    { name = "seerapi2", editable = "sdks/python" },
     { name = "zensical", specifier = ">=0.1.3" },
 ]
 docs = [
@@ -1833,6 +1814,25 @@ dev = [
     { name = "pytest", specifier = ">=9.0.1" },
     { name = "ruff", specifier = ">=0.13.0" },
     { name = "seer-config-parser", editable = "packages/seer-config-parser" },
+]
+
+[[package]]
+name = "seerapi2"
+version = "106.11.0"
+source = { editable = "sdks/python" }
+dependencies = [
+    { name = "click" },
+    { name = "hishel", extra = ["httpx2"] },
+    { name = "httpx2" },
+    { name = "seerapi-models" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "click", specifier = ">=8.2.1" },
+    { name = "hishel", extras = ["httpx2"], specifier = ">=2.0.0" },
+    { name = "httpx2", specifier = ">=2.9.1" },
+    { name = "seerapi-models", editable = "packages/seerapi-models" },
 ]
 
 [[package]]

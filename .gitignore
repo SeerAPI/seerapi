@@ -31,7 +31,9 @@ Thumbs.db
 packages/solaris/output/
 
 # Generated SDK
-packages/seerapi-python/seerapi/_generated/
+sdks/python/seerapi2/_generated/
 
 # Claude Code
 .claude/
+site/
+.cache/

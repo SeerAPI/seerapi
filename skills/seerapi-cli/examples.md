@@ -1,12 +1,12 @@
 # SeerAPI CLI 示例 (V2)
 
-以下示例假设已安装 `seerapi`。所有输出为 stdout 上的紧凑 JSON。
+以下示例假设已安装 `seerapi2`。所有输出为 stdout 上的紧凑 JSON。
 
 ## 1. 离线发现资源与筛选参数
 
 ```bash
-seerapi resources
-seerapi describe pet --fields id,name,head_path,base_stats
+seerapi2 resources
+seerapi2 describe pet --fields id,name,head_path,base_stats
 ```
 
 `describe` 完全离线，返回：
@@ -17,20 +17,20 @@ seerapi describe pet --fields id,name,head_path,base_stats
 ## 2. 按 ID 查询并附带二进制资源完整 URL
 
 ```bash
-seerapi get pet 1 --fields id,name,head_path --with-asset-urls
+seerapi2 get pet 1 --fields id,name,head_path --with-asset-urls
 ```
 
 ## 3. 使用 V2 业务筛选查询列表
 
 ```bash
 # 按属性组合、威力区间与必中条件筛选技能
-seerapi list skill -f type_id=3 -f min_power=100 -f max_power=160 -f must_hit=true --limit 10 --fields id,name,power
+seerapi2 list skill -f type_id=3 -f min_power=100 -f max_power=160 -f must_hit=true --limit 10 --fields id,name,power
 
 # 按多个 ID 精确拉取精灵
-seerapi list pet --ids 1,2,3 --fields id,name
+seerapi2 list pet --ids 1,2,3 --fields id,name
 
 # 按名称子串搜索
-seerapi list pet -f name="布布" --limit 10 --fields id,name
+seerapi2 list pet -f name="布布" --limit 10 --fields id,name
 ```
 
 V2 `list` 直接返回 JSON 数组；翻页使用 `--offset` 与 `--limit`（1–100），或用 `--all --max-items 50` 限制自动翻页上限。
@@ -38,11 +38,11 @@ V2 `list` 直接返回 JSON 数组；翻页使用 `--offset` 与 `--limit`（1�
 ## 4. 资源名或筛选名纠错
 
 ```bash
-seerapi get pets 1
+seerapi2 get pets 1
 # stderr (exit code 2):
-# {"error":"unknown resource","resource":"pets","hint":"run seerapi resources","did_you_mean":["pet"]}
+# {"error":"unknown resource","resource":"pets","hint":"run seerapi2 resources","did_you_mean":["pet"]}
 
-seerapi list skill -f min_pow=100
+seerapi2 list skill -f min_pow=100
 # stderr (exit code 2):
 # {"error":"unknown filter","resource":"skill","filter":"min_pow","available_filters":[...],"did_you_mean":["min_power"],...}
 ```
@@ -50,12 +50,12 @@ seerapi list skill -f min_pow=100
 ## 5. 二进制资源解析与下载
 
 ```bash
-seerapi --unity-asset-url https://assets.example.com asset url pet/1/head.png
-seerapi --unity-asset-url https://assets.example.com asset download pet/1/head.png -o ./1.png
+seerapi2 --unity-asset-url https://assets.example.com asset url pet/1/head.png
+seerapi2 --unity-asset-url https://assets.example.com asset download pet/1/head.png -o ./1.png
 ```
 
 ## 6. 查询快照元数据
 
 ```bash
-seerapi metadata
+seerapi2 metadata
 ```

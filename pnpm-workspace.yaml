@@ -1,4 +1,4 @@
 packages:
-  - "packages/seerapi-ts"
+  - "sdks/ts"
 allowBuilds:
   esbuild: true

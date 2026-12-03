@@ -6,7 +6,7 @@ on:
       - "v*"
       - "seerapi-assets/v*"
       - "seerapi-models/v*"
-      - "seerapi-python/v*"
+      - "seerapi2/v*"
       - "solaris/v*"
       - "seer-config-parser/v*"
 
@@ -23,12 +23,15 @@ jobs:
         run: |
           TAG="${{ github.ref_name }}"
           if [[ "$TAG" == *"/v"* ]]; then
-            # 单包发布: seerapi-models/v200.0.1 或 seer-config-parser/v2026.10.21
+            # 单包发布: seerapi-models/v200.0.1、seerapi2/v200.0.1 或 seer-config-parser/v2026.10.21
             PACKAGE="${TAG%%/v*}"
             VERSION="${TAG##*/v}"
             case "$PACKAGE" in
-              seerapi-assets|seerapi-models|seerapi-python|solaris|seer-config-parser)
-                TARGETS_JSON="[\"$PACKAGE\"]"
+              seerapi-assets|seerapi-models|solaris|seer-config-parser)
+                TARGETS_JSON="[{\"name\": \"$PACKAGE\", \"path\": \"packages/$PACKAGE\"}]"
+                ;;
+              seerapi2)
+                TARGETS_JSON='[{"name": "seerapi2", "path": "sdks/python"}]'
                 ;;
               *)
                 echo "Error: unknown Python package '$PACKAGE' in tag '$TAG'"
@@ -40,14 +43,14 @@ jobs:
           else
             # 全量发布: v200.0.1（不包含独立 CalVer 版本线的 seer-config-parser）
             VERSION="${TAG#v}"
-            TARGETS_JSON='["seerapi-assets", "seerapi-models", "seerapi-python", "solaris"]'
+            TARGETS_JSON='[{"name": "seerapi-assets", "path": "packages/seerapi-assets"}, {"name": "seerapi-models", "path": "packages/seerapi-models"}, {"name": "seerapi2", "path": "sdks/python"}, {"name": "solaris", "path": "packages/solaris"}]'
             echo "targets=$TARGETS_JSON" >> $GITHUB_OUTPUT
             echo "version=$VERSION" >> $GITHUB_OUTPUT
           fi
           echo "Targets: $TARGETS_JSON, version=$VERSION"
 
   release:
-    name: Release ${{ matrix.package }}
+    name: Release ${{ matrix.target.name }}
     needs: parse-tag
     runs-on: ubuntu-latest
     env:
@@ -60,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJson(needs.parse-tag.outputs.targets) }}
+        target: ${{ fromJson(needs.parse-tag.outputs.targets) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,7 +79,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Verify version match
-        working-directory: packages/${{ matrix.package }}
+        working-directory: ${{ matrix.target.path }}
         run: |
           PROJECT_VERSION=$(uv version --short)
           TAG_VERSION="${{ needs.parse-tag.outputs.version }}"
@@ -87,25 +90,25 @@ jobs:
           echo "Version verified: $PROJECT_VERSION"
 
       - name: Generate Python SDK
-        if: matrix.package == 'seerapi-python'
+        if: matrix.target.name == 'seerapi2'
         run: |
           uv sync --all-packages --no-default-groups
-          uv run --no-sync --with ruff python packages/seerapi-python/scripts/generate_sdk.py
+          uv run --no-sync --with ruff python sdks/python/scripts/generate_sdk.py
 
       - name: Build
-        working-directory: packages/${{ matrix.package }}
+        working-directory: ${{ matrix.target.path }}
         run: uv build --out-dir dist
 
       - name: Publish to PyPI
-        working-directory: packages/${{ matrix.package }}
+        working-directory: ${{ matrix.target.path }}
         run: uv publish
 
       # - name: Create GitHub Release
       #   uses: softprops/action-gh-release@v2
       #   with:
-      #     name: "${{ matrix.package }} v${{ needs.parse-tag.outputs.version }}"
+      #     name: "${{ matrix.target.name }} v${{ needs.parse-tag.outputs.version }}"
       #     tag_name: ${{ github.ref_name }}
-      #     files: packages/${{ matrix.package }}/dist/*
+      #     files: ${{ matrix.target.path }}/dist/*
       #     draft: false
       #     prerelease: false
       #   env:

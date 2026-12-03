@@ -1,4 +1,4 @@
-from seerapi import SeerAPI
+from seerapi2 import SeerAPI
 
 
 async def main():

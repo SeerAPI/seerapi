@@ -1,0 +1,48 @@
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "seerapi2"
+version = "106.11.0"
+description = "SeerAPI V2 Python Client"
+authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
+license = { file = "LICENSE" }
+keywords = ["seerapi", "seerapi2", "client"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.2.1",
+    "hishel[httpx2]>=2.0.0",
+    "httpx2>=2.9.1",
+    "seerapi-models>=106.11.0,<107.0.0",
+]
+
+[project.scripts]
+seerapi2 = "seerapi2.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/SeerAPI/seerapi"
+Repository = "https://github.com/SeerAPI/seerapi"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "seerapi2"
+
+[tool.uv.sources]
+seerapi-models = { workspace = true }
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+exclude = ["./scripts"]
