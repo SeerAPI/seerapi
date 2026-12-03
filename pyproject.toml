@@ -62,7 +62,7 @@ reportImplicitAbstractClass = "error"
 [tool.ruff]
 line-length = 88
 target-version = "py311"
-exclude = ["./scripts", "./docs", "./docs_src"]
+exclude = ["./scripts", "./docs"]
 
 [tool.ruff.format]
 quote-style = "single"
