@@ -13,7 +13,9 @@ class AutocardBuffInfo(TypedDict):
     is_cold_wave_effect: int
     is_death_effect: int
     is_growth_effect: int
+    is_manifest_effect: int
     is_place_effect: int
+    is_select: int
     buff_des: str
     buff_object: str
     buff_param: str
@@ -51,7 +53,9 @@ class AutocardBuffParser(BaseParser[AutocardBuffConfig]):
             is_cold_wave_effect = reader.ReadSignedInt()
             is_death_effect = reader.ReadSignedInt()
             is_growth_effect = reader.ReadSignedInt()
+            is_manifest_effect = reader.ReadSignedInt()
             is_place_effect = reader.ReadSignedInt()
+            is_select = reader.ReadSignedInt()
             buff_des = reader.ReadUTFBytesWithLength()
             buff_object = reader.ReadUTFBytesWithLength()
             buff_param = reader.ReadUTFBytesWithLength()
@@ -64,7 +68,9 @@ class AutocardBuffParser(BaseParser[AutocardBuffConfig]):
                     is_cold_wave_effect=is_cold_wave_effect,
                     is_death_effect=is_death_effect,
                     is_growth_effect=is_growth_effect,
+                    is_manifest_effect=is_manifest_effect,
                     is_place_effect=is_place_effect,
+                    is_select=is_select,
                     buff_des=buff_des,
                     buff_object=buff_object,
                     buff_param=buff_param,
