@@ -23,6 +23,8 @@ class AutocardSeasonInfo(TypedDict):
     scorereward4: str
     scorereward5: str
     scorereward6: str
+    seasoncoin: str
+    seasonicon: str
     seasonreward1: str
     seasonreward2: str
     seasonreward3: str
@@ -73,6 +75,8 @@ class AutocardSeasonParser(BaseParser[AutocardSeasonConfig]):
                     scorereward4=reader.ReadUTFBytesWithLength(),
                     scorereward5=reader.ReadUTFBytesWithLength(),
                     scorereward6=reader.ReadUTFBytesWithLength(),
+                    seasoncoin=reader.ReadUTFBytesWithLength(),
+                    seasonicon=reader.ReadUTFBytesWithLength(),
                     seasonreward1=reader.ReadUTFBytesWithLength(),
                     seasonreward2=reader.ReadUTFBytesWithLength(),
                     seasonreward3=reader.ReadUTFBytesWithLength(),
