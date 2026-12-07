@@ -1,0 +1,1361 @@
+{
+  "format": "seer-portrait-calibration-patch",
+  "version": 3,
+  "orientation_strategy": "shared_portrait_projection",
+  "description": "可选的静态立绘纠正与已验证参考摆放。",
+  "reference_manifests": {
+    "DefaultPackage": "20261204160735",
+    "PetAnimPackage": "20261203212642"
+  },
+  "reference_canvas": {
+    "width": 1591,
+    "height": 891
+  },
+  "application": "仅在当前官方 PNG 像素哈希符合时使用。官方资源更新后重跑校准。摆放按使用的 PNG 和官方模型核验。替换 PNG 保留官方源图原向，镜像由通用立绘摆放规则应用。",
+  "corrections": [
+    {
+      "id": 19,
+      "name": "利利",
+      "replacement": {
+        "path": "portraits/19.png",
+        "sha256": "c816b1e68e088987e674540ac1a1886a17cd0b1d80be07a8e8bb11cf73d5afcc",
+        "pixels_sha256": "66cc5029a35a0a77e9bac6fb3e728621ecf675027f1f951af3ffa113d3c121c9",
+        "source_id": 19,
+        "type": "official_legacy_own_id",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/19.png",
+          "original_png_sha256": "c816b1e68e088987e674540ac1a1886a17cd0b1d80be07a8e8bb11cf73d5afcc"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "3044e1ef1e84662579b9fb4a8c42945c3f347b19a6c3e24f697ba2c48be1bc42",
+        "official_portrait_bundle_hash": "81179341dce9e25b969144d36ad3ac67",
+        "model_bundle_hashes": [
+          "b52d6c8d291d08a10acae5fe89707bd5",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 19,
+        "asset": "Assets/Pets/19.prefab",
+        "hashes": [
+          "b52d6c8d291d08a10acae5fe89707bd5",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 96,
+        "left": 606.0,
+        "top": 424.5509530791789,
+        "official_mirror": false,
+        "pixels_sha256": "66cc5029a35a0a77e9bac6fb3e728621ecf675027f1f951af3ffa113d3c121c9"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 92,
+      "name": "蝠迪",
+      "replacement": {
+        "path": "portraits/92.png",
+        "sha256": "4adc2f8b26f52a73dceae92be602b3c48e8476605a90807446044a03c76db0c3",
+        "pixels_sha256": "9429ce0db47b45bfe6f0aa6a7c68b5708d28a96e2dcb6edd9dc974988cd870f5",
+        "source_id": 92,
+        "type": "official_legacy_own_id",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/92.png",
+          "original_png_sha256": "4adc2f8b26f52a73dceae92be602b3c48e8476605a90807446044a03c76db0c3"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "b8941b17fd17633980ef0a640c16b1f327256955e064413a998fc3c247a8c1b2",
+        "official_portrait_bundle_hash": "81179341dce9e25b969144d36ad3ac67",
+        "model_bundle_hashes": [
+          "e4dab6c322377adc0e2dbf2ef5ebf15f",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 92,
+        "asset": "Assets/Pets/92.prefab",
+        "hashes": [
+          "e4dab6c322377adc0e2dbf2ef5ebf15f",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 156,
+        "left": 582.0,
+        "top": 327.0,
+        "official_mirror": false,
+        "pixels_sha256": "9429ce0db47b45bfe6f0aa6a7c68b5708d28a96e2dcb6edd9dc974988cd870f5"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 93,
+      "name": "希拉",
+      "replacement": {
+        "path": "portraits/93.png",
+        "sha256": "fb27714883c02df2e4a95536980adbbeacf728fc2d36c665511611b336a2dbf5",
+        "pixels_sha256": "c61b302ebe3d345b3d205e51d1db7a4dc7a78262a4b9483ba832d553feb8543a",
+        "source_id": 93,
+        "type": "official_legacy_own_id",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/93.png",
+          "original_png_sha256": "fb27714883c02df2e4a95536980adbbeacf728fc2d36c665511611b336a2dbf5"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "11e686fe19a5425812850b54ee4517ab39e06e5cfa14436b782643d65ac1dd2e",
+        "official_portrait_bundle_hash": "81179341dce9e25b969144d36ad3ac67",
+        "model_bundle_hashes": [
+          "63ca040bc57a74680d190fde44d7aa19",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 93,
+        "asset": "Assets/Pets/93.prefab",
+        "hashes": [
+          "63ca040bc57a74680d190fde44d7aa19",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 134,
+        "left": 595.5442307692308,
+        "top": 344.0,
+        "official_mirror": false,
+        "pixels_sha256": "c61b302ebe3d345b3d205e51d1db7a4dc7a78262a4b9483ba832d553feb8543a"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 319,
+      "name": "轻羽蜂",
+      "replacement": {
+        "path": "portraits/319.png",
+        "sha256": "c673048394cf8160b32d2eeb1ac48ee3ebc222d83f5b7c7e2ad04459532042f8",
+        "pixels_sha256": "cf7af15891cf0f9a579c6e45c03aaf983013e4557d5860f47fd420ec94d13c16",
+        "source_id": 320,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/320.png",
+          "version": "20261204160735",
+          "bundle_hash": "c74528b6aea9c522f5584ae3695b5c03",
+          "original_png_sha256": "c673048394cf8160b32d2eeb1ac48ee3ebc222d83f5b7c7e2ad04459532042f8"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "f0d44a8446961d15c75a56318f73a8ce1fce4d2192a4f37933311413fbdaadeb",
+        "official_portrait_bundle_hash": "c74528b6aea9c522f5584ae3695b5c03",
+        "model_bundle_hashes": [
+          "9cb692eae9444d190e9351e9525b1a53",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 319,
+        "asset": "Assets/Pets/319.prefab",
+        "hashes": [
+          "9cb692eae9444d190e9351e9525b1a53",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 118,
+        "left": 587.3306079027356,
+        "top": 436.0,
+        "official_mirror": true,
+        "pixels_sha256": "cf7af15891cf0f9a579c6e45c03aaf983013e4557d5860f47fd420ec94d13c16"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 320,
+      "name": "迅捷蛹",
+      "replacement": {
+        "path": "portraits/320.png",
+        "sha256": "b75c51b35ea6e7aa924e73bc6e722dd48b1b4b585be2d658ca200a245ac1c8d3",
+        "pixels_sha256": "f0d44a8446961d15c75a56318f73a8ce1fce4d2192a4f37933311413fbdaadeb",
+        "source_id": 319,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/319.png",
+          "version": "20261204160735",
+          "bundle_hash": "c74528b6aea9c522f5584ae3695b5c03",
+          "original_png_sha256": "b75c51b35ea6e7aa924e73bc6e722dd48b1b4b585be2d658ca200a245ac1c8d3"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "cf7af15891cf0f9a579c6e45c03aaf983013e4557d5860f47fd420ec94d13c16",
+        "official_portrait_bundle_hash": "c74528b6aea9c522f5584ae3695b5c03",
+        "model_bundle_hashes": [
+          "128576a0f686b7e8bc956d0f36c20880",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 320,
+        "asset": "Assets/Pets/320.prefab",
+        "hashes": [
+          "128576a0f686b7e8bc956d0f36c20880",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 112,
+        "left": 574.3866425489202,
+        "top": 322.695126750824,
+        "official_mirror": true,
+        "pixels_sha256": "f0d44a8446961d15c75a56318f73a8ce1fce4d2192a4f37933311413fbdaadeb"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 456,
+      "name": "阿贡",
+      "replacement": {
+        "path": "portraits/456.png",
+        "sha256": "e92b312a04697eedb42b3b486c730661bab24581eeed78955cef898712c50ac5",
+        "pixels_sha256": "247597df2166f37320ef894f6f7aef2eabceb5602230887123c01d98ffcd5150",
+        "source_id": 458,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/458.png",
+          "version": "20261204160735",
+          "bundle_hash": "c27462c87748c285fea42fac2f718e4f",
+          "original_png_sha256": "e92b312a04697eedb42b3b486c730661bab24581eeed78955cef898712c50ac5"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "168d801443a13824e05cee1036bee88097f0fe61bdf61ca54e4e06483cb5aba4",
+        "official_portrait_bundle_hash": "c27462c87748c285fea42fac2f718e4f",
+        "model_bundle_hashes": [
+          "f53d67a302494972c51379f4742f43a4",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 456,
+        "asset": "Assets/Pets/456.prefab",
+        "hashes": [
+          "f53d67a302494972c51379f4742f43a4",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 145,
+        "left": 595.5973472595215,
+        "top": 398.7738494873047,
+        "official_mirror": true,
+        "pixels_sha256": "247597df2166f37320ef894f6f7aef2eabceb5602230887123c01d98ffcd5150"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 458,
+      "name": "奥利贡",
+      "replacement": {
+        "path": "portraits/458.png",
+        "sha256": "7ea5c4202f23468be509adaad0e602e24fd5bd80b828cf290a743efe71e113b8",
+        "pixels_sha256": "168d801443a13824e05cee1036bee88097f0fe61bdf61ca54e4e06483cb5aba4",
+        "source_id": 456,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/456.png",
+          "version": "20261204160735",
+          "bundle_hash": "c27462c87748c285fea42fac2f718e4f",
+          "original_png_sha256": "7ea5c4202f23468be509adaad0e602e24fd5bd80b828cf290a743efe71e113b8"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "247597df2166f37320ef894f6f7aef2eabceb5602230887123c01d98ffcd5150",
+        "official_portrait_bundle_hash": "c27462c87748c285fea42fac2f718e4f",
+        "model_bundle_hashes": [
+          "99ea3d17131379d4b530e28c31fc5185",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "official_model": {
+        "id": 458,
+        "asset": "Assets/Pets/458.prefab",
+        "hashes": [
+          "99ea3d17131379d4b530e28c31fc5185",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "projection": {
+        "width": 220,
+        "left": 534.4579907869717,
+        "top": 369.00468537758354,
+        "official_mirror": true,
+        "pixels_sha256": "168d801443a13824e05cee1036bee88097f0fe61bdf61ca54e4e06483cb5aba4"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 682,
+      "name": "苹果多多",
+      "replacement": {
+        "path": "portraits/682.png",
+        "sha256": "03f770b729003c01782db1301ba2b0d310f362ce8fee1a7f3e708eb122eca3f8",
+        "pixels_sha256": "ae87a81bfa715bdb8c144a8eef38830b26e26e246aa2bc07b9a9c32933c3a424",
+        "source_id": 683,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/683.png",
+          "version": "20261204160735",
+          "bundle_hash": "a79f837a6879fe9c05c0d059f2a1bd19",
+          "original_png_sha256": "03f770b729003c01782db1301ba2b0d310f362ce8fee1a7f3e708eb122eca3f8"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "0381d94e003b5d9e2e0ad66348adcc340098b7b51676f268460b5f7a7eefb879",
+        "official_portrait_bundle_hash": "a79f837a6879fe9c05c0d059f2a1bd19",
+        "model_bundle_hashes": [
+          "692ce4c4e5be34121e7a1508825a1939",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 682,
+        "asset": "Assets/Pets/682.prefab",
+        "hashes": [
+          "692ce4c4e5be34121e7a1508825a1939",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 171,
+        "left": 563.2339497635595,
+        "top": 363.2519347088252,
+        "official_mirror": true,
+        "pixels_sha256": "ae87a81bfa715bdb8c144a8eef38830b26e26e246aa2bc07b9a9c32933c3a424"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 683,
+      "name": "果然苹果多",
+      "replacement": {
+        "path": "portraits/683.png",
+        "sha256": "787a42c58dd750ea88aee73afed86002f17931b7ff48f4a07850f30d1eea4baf",
+        "pixels_sha256": "0381d94e003b5d9e2e0ad66348adcc340098b7b51676f268460b5f7a7eefb879",
+        "source_id": 682,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/682.png",
+          "version": "20261204160735",
+          "bundle_hash": "a79f837a6879fe9c05c0d059f2a1bd19",
+          "original_png_sha256": "787a42c58dd750ea88aee73afed86002f17931b7ff48f4a07850f30d1eea4baf"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "ae87a81bfa715bdb8c144a8eef38830b26e26e246aa2bc07b9a9c32933c3a424",
+        "official_portrait_bundle_hash": "a79f837a6879fe9c05c0d059f2a1bd19",
+        "model_bundle_hashes": [
+          "c57e9b5e82935d68c8f907bb09b6746d",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 683,
+        "asset": "Assets/Pets/683.prefab",
+        "hashes": [
+          "c57e9b5e82935d68c8f907bb09b6746d",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 218,
+        "left": 530.6839129106808,
+        "top": 337.01404269070804,
+        "official_mirror": true,
+        "pixels_sha256": "0381d94e003b5d9e2e0ad66348adcc340098b7b51676f268460b5f7a7eefb879"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 716,
+      "name": "康康",
+      "replacement": {
+        "path": "portraits/716.png",
+        "sha256": "409cbf9bb41a94e5d01e06fab86324329b52f2f7eb6cc1cfd156a372195e716b",
+        "pixels_sha256": "3be8562c9163673b804c426781cef7d359a1d0080140ffe2f1700a34451921d8",
+        "source_id": 717,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/717.png",
+          "version": "20261204160735",
+          "bundle_hash": "3ade6c4b21f19d2c84144765fc9c217a",
+          "original_png_sha256": "409cbf9bb41a94e5d01e06fab86324329b52f2f7eb6cc1cfd156a372195e716b"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "27b8aa2e477fd86a0d6887603e6163fd7ada18638d9f76ad0216a6df69541462",
+        "official_portrait_bundle_hash": "3ade6c4b21f19d2c84144765fc9c217a",
+        "model_bundle_hashes": [
+          "fb327e5134639258ca157f74676cc4ea",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 716,
+        "asset": "Assets/Pets/716.prefab",
+        "hashes": [
+          "fb327e5134639258ca157f74676cc4ea",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 156,
+        "left": 571.9169963202713,
+        "top": 435.77841306068245,
+        "official_mirror": true,
+        "pixels_sha256": "3be8562c9163673b804c426781cef7d359a1d0080140ffe2f1700a34451921d8"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 717,
+      "name": "康克特",
+      "replacement": {
+        "path": "portraits/717.png",
+        "sha256": "881249ce36205f11c8be0e0e3a3a22b037f1fc6584a0270fd8901bfc3e3babca",
+        "pixels_sha256": "27b8aa2e477fd86a0d6887603e6163fd7ada18638d9f76ad0216a6df69541462",
+        "source_id": 716,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/716.png",
+          "version": "20261204160735",
+          "bundle_hash": "3ade6c4b21f19d2c84144765fc9c217a",
+          "original_png_sha256": "881249ce36205f11c8be0e0e3a3a22b037f1fc6584a0270fd8901bfc3e3babca"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "3be8562c9163673b804c426781cef7d359a1d0080140ffe2f1700a34451921d8",
+        "official_portrait_bundle_hash": "3ade6c4b21f19d2c84144765fc9c217a",
+        "model_bundle_hashes": [
+          "307e0185a5fbb3a321ac840f410c23bf",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 717,
+        "asset": "Assets/Pets/717.prefab",
+        "hashes": [
+          "307e0185a5fbb3a321ac840f410c23bf",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 181,
+        "left": 568.5626397674079,
+        "top": 359.08235746883395,
+        "official_mirror": true,
+        "pixels_sha256": "27b8aa2e477fd86a0d6887603e6163fd7ada18638d9f76ad0216a6df69541462"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 823,
+      "name": "尖角蜘蛛",
+      "replacement": {
+        "path": "portraits/823.png",
+        "sha256": "6d1c8320db9f2ecf2f0e4fbfe2c2929cb3f7ab18f858aee2cfd3822c92b7617e",
+        "pixels_sha256": "753a1a02544d18e95970bce35278f61dda4ca90504f300bb93ba7ccfbc2fbe8e",
+        "source_id": 824,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/824.png",
+          "version": "20261204160735",
+          "bundle_hash": "5b624b903d64bd3782bea579f125489a",
+          "original_png_sha256": "6d1c8320db9f2ecf2f0e4fbfe2c2929cb3f7ab18f858aee2cfd3822c92b7617e"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "40c4892b77910d86ba530fa3fe4b1d3abc8eac7d3f4c5d4816e02b7c1358acc0",
+        "official_portrait_bundle_hash": "5b624b903d64bd3782bea579f125489a",
+        "model_bundle_hashes": [
+          "8ecd59f91f4990305b9826a0cbcc3c25",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 823,
+        "asset": "Assets/Pets/823.prefab",
+        "hashes": [
+          "8ecd59f91f4990305b9826a0cbcc3c25",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 238,
+        "left": 540.1085471411716,
+        "top": 463.84034377320825,
+        "official_mirror": true,
+        "pixels_sha256": "753a1a02544d18e95970bce35278f61dda4ca90504f300bb93ba7ccfbc2fbe8e"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 824,
+      "name": "地穴蜘蛛",
+      "replacement": {
+        "path": "portraits/824.png",
+        "sha256": "24ce16dc72c4a67bf8137dcea9c13d7b74b12c47cbaaf9ff2b04b058c8fc42a6",
+        "pixels_sha256": "40c4892b77910d86ba530fa3fe4b1d3abc8eac7d3f4c5d4816e02b7c1358acc0",
+        "source_id": 823,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/823.png",
+          "version": "20261204160735",
+          "bundle_hash": "5b624b903d64bd3782bea579f125489a",
+          "original_png_sha256": "24ce16dc72c4a67bf8137dcea9c13d7b74b12c47cbaaf9ff2b04b058c8fc42a6"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "753a1a02544d18e95970bce35278f61dda4ca90504f300bb93ba7ccfbc2fbe8e",
+        "official_portrait_bundle_hash": "5b624b903d64bd3782bea579f125489a",
+        "model_bundle_hashes": [
+          "51ce56a590c86f1407c545ba2fbfed36",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 824,
+        "asset": "Assets/Pets/824.prefab",
+        "hashes": [
+          "51ce56a590c86f1407c545ba2fbfed36",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 288,
+        "left": 513.5807602584778,
+        "top": 418.55558305400575,
+        "official_mirror": true,
+        "pixels_sha256": "40c4892b77910d86ba530fa3fe4b1d3abc8eac7d3f4c5d4816e02b7c1358acc0"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1173,
+      "name": "彩色菇",
+      "replacement": {
+        "path": "portraits/1173.png",
+        "sha256": "1e49274640502960b25502da494062c668a544123939628159c8b674f6e4ebfb",
+        "pixels_sha256": "51e540c10697bb3f60772fe8e476e48048bb2b0c226df7e1f2b41e7f62b3dcb0",
+        "source_id": 1173,
+        "type": "official_legacy_own_id",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/1173.png",
+          "original_png_sha256": "1e49274640502960b25502da494062c668a544123939628159c8b674f6e4ebfb"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "4dd10d8bfbeb523d3a23eabdd2637e394f532dea4b91b9f3d623c362f563b3df",
+        "official_portrait_bundle_hash": "1856d2de86efe82575e96de447947ceb",
+        "model_bundle_hashes": [
+          "57ab412b11ee44924fa57e1a72e2ae1b",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1173,
+        "asset": "Assets/Pets/1173.prefab",
+        "hashes": [
+          "57ab412b11ee44924fa57e1a72e2ae1b",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 297,
+        "left": 492.1867143652887,
+        "top": 359.12570545014086,
+        "official_mirror": false,
+        "pixels_sha256": "51e540c10697bb3f60772fe8e476e48048bb2b0c226df7e1f2b41e7f62b3dcb0"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1287,
+      "name": "卡萨",
+      "replacement": {
+        "path": "portraits/1287.png",
+        "sha256": "c3e9018ee1140af3ab3034080fb2e1c595151aff02b601bbf6b692498dba4f2c",
+        "pixels_sha256": "cb21e36637b5e3e7242b45b4c9f106cbc6f9dbee87bdc028bdbd503ba5994f01",
+        "source_id": 1289,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1289.png",
+          "version": "20261204160735",
+          "bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+          "original_png_sha256": "c3e9018ee1140af3ab3034080fb2e1c595151aff02b601bbf6b692498dba4f2c"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "1762242567791f28e093bf5b46e60605d817f90bb6d1803654eecffcbdc3a27f",
+        "official_portrait_bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+        "model_bundle_hashes": [
+          "799a5fdb5b1487e4e79794e21fe3a3ad",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1287,
+        "asset": "Assets/Pets/1287.prefab",
+        "hashes": [
+          "799a5fdb5b1487e4e79794e21fe3a3ad",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 147,
+        "left": 592.0385765950413,
+        "top": 471.6781227169588,
+        "official_mirror": true,
+        "pixels_sha256": "cb21e36637b5e3e7242b45b4c9f106cbc6f9dbee87bdc028bdbd503ba5994f01"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1288,
+      "name": "卡斯托尔",
+      "replacement": {
+        "path": "portraits/1288.png",
+        "sha256": "713da55388a4e6114e9e10664677aedc76b8bde10d1467cbd625b175e3840477",
+        "pixels_sha256": "8a9c119d0d86e9c16ee82d7f0d059d7f3264cf651478217e10c31f5d417a67de",
+        "source_id": 1290,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1290.png",
+          "version": "20261204160735",
+          "bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+          "original_png_sha256": "713da55388a4e6114e9e10664677aedc76b8bde10d1467cbd625b175e3840477"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "7dc8a9a0fd4d9167e9f972311d2a20bcb1c02055e8bc85d8ba8f62ac00d51f87",
+        "official_portrait_bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+        "model_bundle_hashes": [
+          "c366b12ee6b66858ae6e086939bfa426",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1288,
+        "asset": "Assets/Pets/1288.prefab",
+        "hashes": [
+          "c366b12ee6b66858ae6e086939bfa426",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 452,
+        "left": 431.98073428350887,
+        "top": 284.6623445145418,
+        "official_mirror": true,
+        "pixels_sha256": "8a9c119d0d86e9c16ee82d7f0d059d7f3264cf651478217e10c31f5d417a67de"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1289,
+      "name": "波萨",
+      "replacement": {
+        "path": "portraits/1289.png",
+        "sha256": "24128a3455e63878f2e0374aaf1f27df015a2e9e5c637281176f80b095b8cac3",
+        "pixels_sha256": "1762242567791f28e093bf5b46e60605d817f90bb6d1803654eecffcbdc3a27f",
+        "source_id": 1287,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1287.png",
+          "version": "20261204160735",
+          "bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+          "original_png_sha256": "24128a3455e63878f2e0374aaf1f27df015a2e9e5c637281176f80b095b8cac3"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "cb21e36637b5e3e7242b45b4c9f106cbc6f9dbee87bdc028bdbd503ba5994f01",
+        "official_portrait_bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+        "model_bundle_hashes": [
+          "398076c2e3e52748de0b347406dfae2e",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1289,
+        "asset": "Assets/Pets/1289.prefab",
+        "hashes": [
+          "398076c2e3e52748de0b347406dfae2e",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 146,
+        "left": 591.6949084967121,
+        "top": 473.2776327720595,
+        "official_mirror": true,
+        "pixels_sha256": "1762242567791f28e093bf5b46e60605d817f90bb6d1803654eecffcbdc3a27f"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1290,
+      "name": "波拉克斯",
+      "replacement": {
+        "path": "portraits/1290.png",
+        "sha256": "9af3bd34e8b8dfd9ed10d184f5da33b22870278591e93f566050decb8379bc6f",
+        "pixels_sha256": "7dc8a9a0fd4d9167e9f972311d2a20bcb1c02055e8bc85d8ba8f62ac00d51f87",
+        "source_id": 1288,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1288.png",
+          "version": "20261204160735",
+          "bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+          "original_png_sha256": "9af3bd34e8b8dfd9ed10d184f5da33b22870278591e93f566050decb8379bc6f"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "8a9c119d0d86e9c16ee82d7f0d059d7f3264cf651478217e10c31f5d417a67de",
+        "official_portrait_bundle_hash": "f3b5c4722c4f46b2ebc49b2493a84929",
+        "model_bundle_hashes": [
+          "17ead9f4317db470523e924edd7e088c",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1290,
+        "asset": "Assets/Pets/1290.prefab",
+        "hashes": [
+          "17ead9f4317db470523e924edd7e088c",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 452,
+        "left": 431.1983175449632,
+        "top": 284.555399866856,
+        "official_mirror": true,
+        "pixels_sha256": "7dc8a9a0fd4d9167e9f972311d2a20bcb1c02055e8bc85d8ba8f62ac00d51f87"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1425,
+      "name": "维恩",
+      "replacement": {
+        "path": "portraits/1425.png",
+        "sha256": "12c7c0ee773894e1da10e9fd0517657604acb03bd76b059f0b407d2c990bd438",
+        "pixels_sha256": "a7d5b37a3064a3fb24d1c55271296d4ebc64be4865197d925337c3e25bdefe24",
+        "source_id": 1426,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1426.png",
+          "version": "20261204160735",
+          "bundle_hash": "67a4dfd327b51e018639250a250b3077",
+          "original_png_sha256": "12c7c0ee773894e1da10e9fd0517657604acb03bd76b059f0b407d2c990bd438"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "accf8203879cbba6f2507694d58628053527d73a3b7721d222b5d1d2ecaeaf3f",
+        "official_portrait_bundle_hash": "67a4dfd327b51e018639250a250b3077",
+        "model_bundle_hashes": [
+          "550afc37c34c2a8516c90ddd0070ee24",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "official_model": {
+        "id": 1425,
+        "asset": "Assets/Pets/1425.prefab",
+        "hashes": [
+          "550afc37c34c2a8516c90ddd0070ee24",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "projection": {
+        "width": 108,
+        "left": 596.0,
+        "top": 472.0,
+        "official_mirror": true,
+        "pixels_sha256": "a7d5b37a3064a3fb24d1c55271296d4ebc64be4865197d925337c3e25bdefe24"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 1426,
+      "name": "维恩尼",
+      "replacement": {
+        "path": "portraits/1426.png",
+        "sha256": "3c014f42aab6a9f95b7c123cfc87cb4e4ac779b60771ca34580fcae017d4caf1",
+        "pixels_sha256": "accf8203879cbba6f2507694d58628053527d73a3b7721d222b5d1d2ecaeaf3f",
+        "source_id": 1425,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1425.png",
+          "version": "20261204160735",
+          "bundle_hash": "67a4dfd327b51e018639250a250b3077",
+          "original_png_sha256": "3c014f42aab6a9f95b7c123cfc87cb4e4ac779b60771ca34580fcae017d4caf1"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "a7d5b37a3064a3fb24d1c55271296d4ebc64be4865197d925337c3e25bdefe24",
+        "official_portrait_bundle_hash": "67a4dfd327b51e018639250a250b3077",
+        "model_bundle_hashes": [
+          "1d83252041919a29c41c1fffa146b1c7",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "official_model": {
+        "id": 1426,
+        "asset": "Assets/Pets/1426.prefab",
+        "hashes": [
+          "1d83252041919a29c41c1fffa146b1c7",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "projection": {
+        "width": 155,
+        "left": 575.7475555291447,
+        "top": 337.8519046615154,
+        "official_mirror": true,
+        "pixels_sha256": "accf8203879cbba6f2507694d58628053527d73a3b7721d222b5d1d2ecaeaf3f"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1725,
+      "name": "弗莱尔",
+      "replacement": {
+        "path": "portraits/1725.png",
+        "sha256": "fbbc4071ed288e057cc8b7c4306a51d87538eab2f5c09558728908faaa297cfb",
+        "pixels_sha256": "ac7938d7f3a1dfd18132beb35b506d7b2e106fb443ecddf2439be979edd89f97",
+        "source_id": 1726,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1726.png",
+          "version": "20261204160735",
+          "bundle_hash": "770e70845b92fe9847b4780311cc10b9",
+          "original_png_sha256": "fbbc4071ed288e057cc8b7c4306a51d87538eab2f5c09558728908faaa297cfb"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "26df80a2a3e0c38e5cc478661cb457207d2ea3f9c738d3d0130cfd0bd95b03b5",
+        "official_portrait_bundle_hash": "770e70845b92fe9847b4780311cc10b9",
+        "model_bundle_hashes": [
+          "eb4734b31c0e9a32bfab87ce98c4a502",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1725,
+        "asset": "Assets/Pets/1725.prefab",
+        "hashes": [
+          "eb4734b31c0e9a32bfab87ce98c4a502",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 210,
+        "left": 551.4035739902397,
+        "top": 344.3017136525938,
+        "official_mirror": true,
+        "pixels_sha256": "ac7938d7f3a1dfd18132beb35b506d7b2e106fb443ecddf2439be979edd89f97"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1726,
+      "name": "凯尔",
+      "replacement": {
+        "path": "portraits/1726.png",
+        "sha256": "230ae55fdb0d43ea7707f74d966e1be72dfcf1a2fa790bf0f05d0c1df29fcb97",
+        "pixels_sha256": "26df80a2a3e0c38e5cc478661cb457207d2ea3f9c738d3d0130cfd0bd95b03b5",
+        "source_id": 1725,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1725.png",
+          "version": "20261204160735",
+          "bundle_hash": "770e70845b92fe9847b4780311cc10b9",
+          "original_png_sha256": "230ae55fdb0d43ea7707f74d966e1be72dfcf1a2fa790bf0f05d0c1df29fcb97"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "ac7938d7f3a1dfd18132beb35b506d7b2e106fb443ecddf2439be979edd89f97",
+        "official_portrait_bundle_hash": "770e70845b92fe9847b4780311cc10b9",
+        "model_bundle_hashes": [
+          "e6f950cc05551ec5527c9217355c931e",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1726,
+        "asset": "Assets/Pets/1726.prefab",
+        "hashes": [
+          "e6f950cc05551ec5527c9217355c931e",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 99,
+        "left": 602.0,
+        "top": 490.0,
+        "official_mirror": true,
+        "pixels_sha256": "26df80a2a3e0c38e5cc478661cb457207d2ea3f9c738d3d0130cfd0bd95b03b5"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 1873,
+      "name": "拉美斯",
+      "replacement": {
+        "path": "portraits/1873.png",
+        "sha256": "41d78579d78ec2fe6902aec3acd12f268642ae79b288d3a84541f835a348e4d2",
+        "pixels_sha256": "cab8336666064d8e37b3a67f39553b52de63c45f85cb7f642aad9e02b61c8e72",
+        "source_id": 1874,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1874.png",
+          "version": "20261204160735",
+          "bundle_hash": "704e1859906c2b47e87c38c94ff30913",
+          "original_png_sha256": "41d78579d78ec2fe6902aec3acd12f268642ae79b288d3a84541f835a348e4d2"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "c1669b78142cb203e27071635eeee4119ad362e598fd58519c82eb6beb0e39ae",
+        "official_portrait_bundle_hash": "704e1859906c2b47e87c38c94ff30913",
+        "model_bundle_hashes": [
+          "d5d6550f9bd53147a7e8b00854c37104",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1873,
+        "asset": "Assets/Pets/1873.prefab",
+        "hashes": [
+          "d5d6550f9bd53147a7e8b00854c37104",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 99,
+        "left": 604.0,
+        "top": 499.0,
+        "official_mirror": true,
+        "pixels_sha256": "cab8336666064d8e37b3a67f39553b52de63c45f85cb7f642aad9e02b61c8e72"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 1874,
+      "name": "拉美西斯",
+      "replacement": {
+        "path": "portraits/1874.png",
+        "sha256": "78c1b205d3392d6eb63226dc28083f6d72b4582b0e9a99165f4e1c8a280682a1",
+        "pixels_sha256": "c1669b78142cb203e27071635eeee4119ad362e598fd58519c82eb6beb0e39ae",
+        "source_id": 1873,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/1873.png",
+          "version": "20261204160735",
+          "bundle_hash": "704e1859906c2b47e87c38c94ff30913",
+          "original_png_sha256": "78c1b205d3392d6eb63226dc28083f6d72b4582b0e9a99165f4e1c8a280682a1"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "cab8336666064d8e37b3a67f39553b52de63c45f85cb7f642aad9e02b61c8e72",
+        "official_portrait_bundle_hash": "704e1859906c2b47e87c38c94ff30913",
+        "model_bundle_hashes": [
+          "5f64a8e76eb5d807e6df59351951a72a",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1874,
+        "asset": "Assets/Pets/1874.prefab",
+        "hashes": [
+          "5f64a8e76eb5d807e6df59351951a72a",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 188,
+        "left": 564.7662447186004,
+        "top": 338.5896983172763,
+        "official_mirror": true,
+        "pixels_sha256": "c1669b78142cb203e27071635eeee4119ad362e598fd58519c82eb6beb0e39ae"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 1947,
+      "name": "古德奈特",
+      "replacement": {
+        "path": "portraits/1947.png",
+        "sha256": "780008c7d9af86fcb410fce5763d2637e0b452fd9b263aad21833553a58bb20b",
+        "pixels_sha256": "381382d1dd10d534d2208dad7a3bb863469980fd9a72a23e7f5b28333c8b1276",
+        "source_id": 1947,
+        "type": "official_legacy_own_id",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/1947.png",
+          "original_png_sha256": "780008c7d9af86fcb410fce5763d2637e0b452fd9b263aad21833553a58bb20b"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "c9aa12ea1916d1bdc399bbe5bf3abbaf68b780f0f69df89d4ba456e6dbf2012a",
+        "official_portrait_bundle_hash": "9020fb535b0e6d98ec4e976609cc47af",
+        "model_bundle_hashes": [
+          "17052fc79208a76c29ee52256b6fc610",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 1947,
+        "asset": "Assets/Pets/1947.prefab",
+        "hashes": [
+          "17052fc79208a76c29ee52256b6fc610",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 272,
+        "left": 503.2537055726119,
+        "top": 264.0618767992219,
+        "official_mirror": false,
+        "pixels_sha256": "381382d1dd10d534d2208dad7a3bb863469980fd9a72a23e7f5b28333c8b1276"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 2973,
+      "name": "仙女龙",
+      "replacement": {
+        "path": "portraits/2973.png",
+        "sha256": "8c1eb3e6272e66b1bde80e9712b7f5c695ad8d60d69bd353db0859dda1b5e674",
+        "pixels_sha256": "d6f14bc105a0e0446cdc24a1b5d9173f79802d7e5c71ce79d0783f63dfbe0252",
+        "source_id": 2974,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/2974.png",
+          "version": "20261204160735",
+          "bundle_hash": "159d75d0c1e1d5af1cd419b48de3ff2f",
+          "original_png_sha256": "8c1eb3e6272e66b1bde80e9712b7f5c695ad8d60d69bd353db0859dda1b5e674"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "26dc0641357a9ab553abf0cb8a4b4cf69f7a2128f0588d170d023d5cec4895a5",
+        "official_portrait_bundle_hash": "159d75d0c1e1d5af1cd419b48de3ff2f",
+        "model_bundle_hashes": [
+          "9125f2b2e8bbd70f5474fd511dca0d69",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 2973,
+        "asset": "Assets/Pets/2973.prefab",
+        "hashes": [
+          "9125f2b2e8bbd70f5474fd511dca0d69",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 162,
+        "left": 560.6963759107706,
+        "top": 393.31787434025614,
+        "official_mirror": true,
+        "pixels_sha256": "d6f14bc105a0e0446cdc24a1b5d9173f79802d7e5c71ce79d0783f63dfbe0252"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 2974,
+      "name": "仙化灵龙",
+      "replacement": {
+        "path": "portraits/2974.png",
+        "sha256": "b283e94b9158607d5aab61dae3eac12343f94d8007412049333ad86dbf8b5741",
+        "pixels_sha256": "26dc0641357a9ab553abf0cb8a4b4cf69f7a2128f0588d170d023d5cec4895a5",
+        "source_id": 2973,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/2973.png",
+          "version": "20261204160735",
+          "bundle_hash": "159d75d0c1e1d5af1cd419b48de3ff2f",
+          "original_png_sha256": "b283e94b9158607d5aab61dae3eac12343f94d8007412049333ad86dbf8b5741"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "d6f14bc105a0e0446cdc24a1b5d9173f79802d7e5c71ce79d0783f63dfbe0252",
+        "official_portrait_bundle_hash": "159d75d0c1e1d5af1cd419b48de3ff2f",
+        "model_bundle_hashes": [
+          "adee57cdf7057e4bad45ea70e4e3bd82",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "official_model": {
+        "id": 2974,
+        "asset": "Assets/Pets/2974.prefab",
+        "hashes": [
+          "adee57cdf7057e4bad45ea70e4e3bd82",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "projection": {
+        "width": 411,
+        "left": 476.6040209087304,
+        "top": 289.28485432920684,
+        "official_mirror": true,
+        "pixels_sha256": "26dc0641357a9ab553abf0cb8a4b4cf69f7a2128f0588d170d023d5cec4895a5"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 3692,
+      "name": "滑皮瓜",
+      "replacement": {
+        "path": "portraits/3692.png",
+        "sha256": "6dcc884edefa36d3a4a26606db1114d4758a9ac873640eb78bcaf05a764b9bba",
+        "pixels_sha256": "87abbfdbfdc774956aa02e4268bb665707073e57313f514e458585c9898b5ab1",
+        "source_id": 3692,
+        "type": "official_legacy_own_id",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/3692.png",
+          "original_png_sha256": "6dcc884edefa36d3a4a26606db1114d4758a9ac873640eb78bcaf05a764b9bba"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "58797fb0240cb77ce2cd781167f16129b9b4d34c3998abcedc7b18b9df389ed4",
+        "official_portrait_bundle_hash": "a815a67ad6843d0a8e3807f6fa8c5dd9",
+        "model_bundle_hashes": [
+          "6b02682a840984de08be4c57837636fa",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "official_model": {
+        "id": 3692,
+        "asset": "Assets/Pets/3692.prefab",
+        "hashes": [
+          "6b02682a840984de08be4c57837636fa",
+          "05951c207e6dc9d73b1094394eb54048",
+          "b9a969aa82208674095ee2bad6e7bd0f"
+        ]
+      },
+      "projection": {
+        "width": 209,
+        "left": 541.0,
+        "top": 402.54938271604937,
+        "official_mirror": false,
+        "pixels_sha256": "87abbfdbfdc774956aa02e4268bb665707073e57313f514e458585c9898b5ab1"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    },
+    {
+      "id": 4026,
+      "name": "科恩",
+      "replacement": {
+        "path": "portraits/4026.png",
+        "sha256": "cb22775261d1d029c8882e4f619a655dc624b1a9afdf1fc4d32d827895f199f2",
+        "pixels_sha256": "ab8a72bb7cfa565012eda5eebc76e83a1ba8ae8c5613fbad5201bbbb021b5fe9",
+        "source_id": 4036,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/4036.png",
+          "version": "20261204160735",
+          "bundle_hash": "1b23608276a177fc4570be62a031fe73",
+          "original_png_sha256": "cb22775261d1d029c8882e4f619a655dc624b1a9afdf1fc4d32d827895f199f2"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "44002e65e90dea5b2758cbebad5b0a6489b9455de8cc2d306c3d338ed949df5b",
+        "official_portrait_bundle_hash": "1b23608276a177fc4570be62a031fe73",
+        "model_bundle_hashes": [
+          "1937b1e179475e9094dee6683617f412",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 4026,
+        "asset": "Assets/Pets/4026.prefab",
+        "hashes": [
+          "1937b1e179475e9094dee6683617f412",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 295,
+        "left": 500.1141225658907,
+        "top": 250.49845181642024,
+        "official_mirror": true,
+        "pixels_sha256": "ab8a72bb7cfa565012eda5eebc76e83a1ba8ae8c5613fbad5201bbbb021b5fe9"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 4036,
+      "name": "科艾",
+      "replacement": {
+        "path": "portraits/4036.png",
+        "sha256": "fd91e9605ab4e1ddb9f141023c535b3d4d6c2403faf82ce97170a7431e142fb7",
+        "pixels_sha256": "44002e65e90dea5b2758cbebad5b0a6489b9455de8cc2d306c3d338ed949df5b",
+        "source_id": 4026,
+        "type": "desktop_reciprocal_swap",
+        "source": {
+          "package": "DefaultPackage",
+          "asset": "Assets/Art/Ui/assets/pet/body/4026.png",
+          "version": "20261204160735",
+          "bundle_hash": "1b23608276a177fc4570be62a031fe73",
+          "original_png_sha256": "fd91e9605ab4e1ddb9f141023c535b3d4d6c2403faf82ce97170a7431e142fb7"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "ab8a72bb7cfa565012eda5eebc76e83a1ba8ae8c5613fbad5201bbbb021b5fe9",
+        "official_portrait_bundle_hash": "1b23608276a177fc4570be62a031fe73",
+        "model_bundle_hashes": [
+          "d27ec6acc920975199cf431cc258d35c",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 4036,
+        "asset": "Assets/Pets/4036.prefab",
+        "hashes": [
+          "d27ec6acc920975199cf431cc258d35c",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 217,
+        "left": 544.6260869441093,
+        "top": 336.68845035896203,
+        "official_mirror": true,
+        "pixels_sha256": "44002e65e90dea5b2758cbebad5b0a6489b9455de8cc2d306c3d338ed949df5b"
+      },
+      "projection_evidence": "calculator_offline_replay"
+    },
+    {
+      "id": 15829,
+      "name": "雷伊",
+      "replacement": {
+        "path": "portraits/15829.png",
+        "sha256": "79af04fd7402a0a1cf46e4f6ffe24c09db55f26b91910880ba9c8d75958ca7cb",
+        "pixels_sha256": "9b0d4174b4ba26550e9112c6a1c5d94f72d64113253c848aaa13b288d9f504fe",
+        "source_id": 70,
+        "type": "official_legacy_shared_model",
+        "source": {
+          "url": "https://seerh5.61.com/resource/assets/fightResource/pet/70.png",
+          "original_png_sha256": "79af04fd7402a0a1cf46e4f6ffe24c09db55f26b91910880ba9c8d75958ca7cb"
+        }
+      },
+      "apply_if": {
+        "official_portrait_pixels_sha256": "ce2424385fa35067a63c20a20e5c3050fc4b3e366ee87c344ecde9b0d91a495d",
+        "official_portrait_bundle_hash": "e73d52e0e924dbfba95e2ff53b68df08",
+        "model_bundle_hashes": [
+          "455c66ff461d4188dd53cbd9fff4944e",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "official_model": {
+        "id": 70,
+        "asset": "Assets/Pets/70.prefab",
+        "hashes": [
+          "455c66ff461d4188dd53cbd9fff4944e",
+          "b9a969aa82208674095ee2bad6e7bd0f",
+          "05951c207e6dc9d73b1094394eb54048"
+        ]
+      },
+      "projection": {
+        "width": 153,
+        "left": 569.0,
+        "top": 298.0,
+        "official_mirror": false,
+        "pixels_sha256": "9b0d4174b4ba26550e9112c6a1c5d94f72d64113253c848aaa13b288d9f504fe"
+      },
+      "projection_evidence": "first_frame_alpha_and_color"
+    }
+  ],
+  "patch_version": "20261207-v1"
+}
