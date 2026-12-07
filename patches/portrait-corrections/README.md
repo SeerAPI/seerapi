@@ -1,26 +1,28 @@
 # Temporary Seer portrait corrections / 临时立绘修正
 
-This optional supplement does not change the SeerAPI database, defaults, or
-release workflow. It uses the calculator's existing portrait ZIP v3 contract.
+This optional patch does not change the SeerAPI database or release workflow.
 
-- [立绘错误报告](REPORT.md)
-- [逐项证据与指纹](entries.md) · [结构化记录](evidence.json)
-- [对照图索引与复现步骤](REPORT.md)
-- [修正规则](manifest.json) · [按需打包脚本](build.py)
+- [立绘错误报告及对照图索引](REPORT.md)
+- [逐项证据与指纹](entries.md) · [结构化证据](evidence.json)
+- [来源清单](manifest.json) · [按需导出脚本](build.py)
 
-## Build and import / 打包与导入
+## Export and use / 导出与使用
 
-Use Python 3.10+ with Pillow. Collect the original source PNG files in the
-layout documented in [the report](REPORT.md), then build outside the checkout:
+Use Python 3.10+ with Pillow. Collect the source PNG files as documented in
+[the report](REPORT.md), then export to an empty directory outside the checkout:
 
 ```sh
 python patches/portrait-corrections/build.py --assets /path/to/official-portrait-audit --output /path/to/output
 ```
 
-The script emits a ZIP and a SHA256 sidecar. Verify the sidecar, then use
-**数据管理 → 导入立绘补充包** in a calculator version supporting portrait
-patch v3. No extraction is needed. The existing import installs the complete
-package; `--id` can build a package for selected display IDs, but this does
-not make repeated imports additive. For remote import, a future calculator
-can fetch the same ZIP and checksum from a separately hosted immutable
-release asset. This PR provides no official API endpoint or download hosting.
+The output is a provider-neutral `seer-portrait-corrections` v1
+`manifest.json`, 31 flat `portrait-<display-id>.png` assets, and `SHA256SUMS`.
+The source manifest in Git is build input, not a downloadable patch source.
+Neither PNG nor ZIP is committed. Use a new output directory to export a subset
+with repeated `--id` arguments.
+
+A compatible calculator can open the generated directory or fetch
+`manifest.json` over HTTPS and resolve each PNG relative to it. The manifest
+carries file and decoded-pixel hashes and the official input fingerprints.
+Any HTTPS publisher can host the same layout. The calculator need not
+call SeerAPI; applying a subset is a consumer operation.

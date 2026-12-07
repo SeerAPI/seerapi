@@ -1,4 +1,4 @@
-"""Build a deterministic calculator portrait supplement from verified local inputs."""
+"""Build a provider-neutral portrait directory from verified official inputs."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from PIL import Image
 
@@ -39,7 +38,7 @@ def verified_png(root: Path, record: dict) -> bytes:
     return data
 
 
-def build(assets: Path, selected: set[int]) -> tuple[str, bytes]:
+def build(assets: Path, selected: set[int]) -> dict[str, bytes]:
     manifest = json.loads((ROOT / 'manifest.json').read_bytes())
     evidence = json.loads((ROOT / 'evidence.json').read_bytes())
     sources = {row['id']: row for row in evidence['verified']}
@@ -58,12 +57,12 @@ def build(assets: Path, selected: set[int]) -> tuple[str, bytes]:
         expected = row['apply_if']
         original = proof['original']
         replacement = row['replacement']
-        path = f'portraits/{ident}.png'
+        path = f'portrait-{ident}.png'
         if (
             original['pixels_sha256'] != expected['official_portrait_pixels_sha256']
             or original['bundle_hash'] != expected['official_portrait_bundle_hash']
             or row['official_model']['hashes'] != expected['model_bundle_hashes']
-            or replacement['path'] != path
+            or replacement['path'] != f'portraits/{ident}.png'
             or row['projection']['pixels_sha256'] != replacement['pixels_sha256']
         ):
             msg = f'Inconsistent evidence for display ID {ident}'
@@ -72,18 +71,21 @@ def build(assets: Path, selected: set[int]) -> tuple[str, bytes]:
         images[path] = verified_png(
             assets, {**replacement, 'path': proof['replacement']['input_path']}
         )
+        replacement['path'] = path
+    manifest['format'] = 'seer-portrait-corrections'
+    manifest['version'] = 1
     manifest['corrections'] = [rows[ident] for ident in sorted(selected)]
-    encoded = json.dumps(manifest, ensure_ascii=False, indent=2).encode('utf-8')
+    encoded = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode(
+        'utf-8'
+    )
     if len(encoded) + sum(map(len, images.values())) > LIMIT:
         msg = 'Package exceeds the calculator uncompressed size limit'
         raise ValueError(msg)
-    data = BytesIO()
-    with ZipFile(data, 'w') as archive:
-        for name, payload in [('manifest.json', encoded), *images.items()]:
-            archive.writestr(ZipInfo(name), payload, compress_type=ZIP_DEFLATED)
-    version = manifest['patch_version']
-    suffix = '' if selected == rows.keys() else '-' + digest(encoded)[:12]
-    return f'seer-portrait-corrections-{version}{suffix}.zip', data.getvalue()
+    files = {'manifest.json': encoded, **images}
+    files['SHA256SUMS'] = ''.join(
+        f'{digest(payload)}  {name}\n' for name, payload in sorted(files.items())
+    ).encode('ascii')
+    return files
 
 
 def main() -> None:
@@ -92,12 +94,12 @@ def main() -> None:
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--id', type=int, action='append', default=[])
     args = parser.parse_args()
-    name, data = build(args.assets.resolve(), set(args.id))
+    files = build(args.assets.resolve(), set(args.id))
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / name).write_bytes(data)
-    (args.output / (name + '.sha256')).write_text(
-        f'{digest(data)}  {name}\n', encoding='ascii'
-    )
+    if any(args.output.iterdir()):
+        parser.error('--output must be an empty directory')
+    for name, data in files.items():
+        (args.output / name).write_bytes(data)
 
 
 if __name__ == '__main__':
