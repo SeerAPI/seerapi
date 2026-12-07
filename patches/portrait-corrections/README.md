@@ -5,6 +5,7 @@ This optional patch does not change the SeerAPI database or release workflow.
 - [立绘错误报告及对照图索引](REPORT.md)
 - [逐项证据与指纹](entries.md) · [结构化证据](evidence.json)
 - [来源清单](manifest.json) · [按需导出脚本](build.py)
+- [正式 Release 和 API 共用发布索引](PUBLICATION.md)
 
 ## Export and use / 导出与使用
 
