@@ -1,5 +1,11 @@
 # SeerAPI Assets Backend
 
+[![SeerAPI v2](https://img.shields.io/badge/SeerAPI-v2-FF5722?labelColor=3F51B5&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTAuNSAyTDEzIDkuNUwyMC41IDEyTDEzIDE0LjVMMTAuNSAyMkw4IDE0LjVMMC41IDEyTDggOS41WiIvPjxwYXRoIGQ9Ik0xOSAxLjVMMjAgNEwyMi41IDVMMjAgNkwxOSA4LjVMMTggNkwxNS41IDVMMTggNFoiLz48L3N2Zz4%3D)](https://github.com/SeerAPI/seerapi)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+
 独立的赛尔号静态图片服务。
 
 基于 FastAPI 与共享路径契约包 `seerapi-assets` 构建，直接读取本地资源仓库中的 PNG 文件并对外提供统一的公开访问路径。不依赖数据库或主 API 服务，可单独部署。
@@ -139,14 +145,4 @@ docker compose up --build -d
 from seerapi_assets_backend import create_app
 
 app = create_app('/path/to/seer-unity-assets')
-```
-
-## 测试与检查
-
-在 monorepo 根目录执行（契约测试依赖 workspace 中的 `seerapi-models` 与 `seerapi-backend`）：
-
-```bash
-uv sync
-uv run pytest services/assets-backend/tests
-uv run ruff check services/assets-backend
 ```

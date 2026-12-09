@@ -1,5 +1,12 @@
 # SeerAPI Python 客户端
 
+[![SeerAPI v2](https://img.shields.io/badge/SeerAPI-v2-FF5722?labelColor=3F51B5&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTAuNSAyTDEzIDkuNUwyMC41IDEyTDEzIDE0LjVMMTAuNSAyMkw4IDE0LjVMMC41IDEyTDggOS41WiIvPjxwYXRoIGQ9Ik0xOSAxLjVMMjAgNEwyMi41IDVMMjAgNkwxOSA4LjVMMTggNkwxNS41IDVMMTggNFoiLz48L3N2Zz4%3D)](https://github.com/SeerAPI/seerapi)
+[![PyPI](https://img.shields.io/pypi/v/seerapi2?logo=pypi&logoColor=white)](https://pypi.org/project/seerapi2/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Free-Threaded](https://img.shields.io/badge/Free--Threaded-Beta-4B8BBE?logo=python&logoColor=white)](https://py-free-threading.github.io/)
+[![Docs](https://img.shields.io/badge/Docs-docs.seerapi.com-3F51B5)](https://docs.seerapi.com)
+[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+
 [SeerAPI](https://github.com/SeerAPI) 是一个提供赛尔号游戏数据的开放 API 平台。本项目是 SeerAPI 的官方 Python 客户端库，提供了简洁易用的异步接口，支持获取精灵、技能、装备、刻印等 50+ 种游戏资源数据，并内置图片与 Flash 素材获取能力。
 
 ## 特性
@@ -341,45 +348,6 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 ```
 
 若仅在当前项目中使用，去掉 `-g` 即可。Skill 源文件位于仓库的 `skills/seerapi-cli/`。
-
-## 开发环境设置
-
-### 环境要求
-
-- Python >= 3.11
-- uv（推荐）或 pip
-
-### 安装开发依赖
-
-```bash
-# 克隆 monorepo
-git clone https://github.com/SeerAPI/seerapi.git
-cd seerapi
-
-# 使用 uv 安装依赖（推荐）
-uv sync
-
-# 从当前 OpenAPI 契约生成 SDK 代码
-uv run python sdks/python/scripts/generate_sdk.py
-
-# 运行测试
-uv run --package seerapi2 pytest
-```
-
-### 代码风格
-
-项目使用 Ruff 进行代码格式化和检查：
-
-```bash
-# 格式化代码
-uv run ruff format .
-
-# 检查代码
-uv run ruff check .
-
-# 自动修复问题
-uv run ruff check --fix .
-```
 
 ## 许可证
 

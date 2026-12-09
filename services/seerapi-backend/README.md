@@ -1,5 +1,12 @@
 # SeerAPI Backend
 
+[![SeerAPI v2](https://img.shields.io/badge/SeerAPI-v2-FF5722?labelColor=3F51B5&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTAuNSAyTDEzIDkuNUwyMC41IDEyTDEzIDE0LjVMMTAuNSAyMkw4IDE0LjVMMC41IDEyTDggOS41WiIvPjxwYXRoIGQ9Ik0xOSAxLjVMMjAgNEwyMi41IDVMMjAgNkwxOSA4LjVMMTggNkwxNS41IDVMMTggNFoiLz48L3N2Zz4%3D)](https://github.com/SeerAPI/seerapi)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Database](https://img.shields.io/badge/Database-SQLite%20%26%20PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+
 SeerAPI V2 只读游戏数据 API 服务。
 
 基于 FastAPI 与 `seerapi-models` 构建，自动根据模型发布声明生成 `/v2/` 列表、详情接口与 OpenAPI 文档。服务直接读取由 Solaris 生成的只读数据库快照，不负责建表、迁移或托管图片文件。
@@ -222,26 +229,3 @@ def filter_error_code(
 - **不要重复定义** `ids`、`offset`、`limit`（也不要用字段别名占用它们）；ID 筛选、排序、分页和 `to_api()` 转换均由通用路由统一处理。
 - 筛选函数必须是**同步函数**，只负责追加条件并返回 `SelectOfScalar[ORM]`，不要在函数内执行 SQL；涉及一对多/多对多关联时优先使用 `EXISTS`，避免 JOIN 造成分页重复。
 - 自定义查询模块必须在调用 `create_app()` 之前被导入；同一资源不可重复注册（修改已有资源请直接编辑 `seerapi_backend/filters.py`）。
-
-### 生成查询样板
-
-新增模型后，可运行脚本为所有已发布资源生成 `XQuery` + `@resource_query` 样板代码（无需连接数据库）：
-
-```bash
-# 输出到终端
-uv run --package seerapi-backend python services/seerapi-backend/scripts/generate_queries.py
-
-# 写入文件（覆盖已有文件需加 --force）
-uv run --package seerapi-backend python services/seerapi-backend/scripts/generate_queries.py --output query_templates.py
-```
-
-将需要的片段合入 `seerapi_backend/filters.py` 并补充业务条件即可。
-
-## 测试与检查
-
-在 monorepo 根目录执行：
-
-```bash
-uv run --package seerapi-backend --group dev pytest services/seerapi-backend/tests
-uv run ruff check services/seerapi-backend
-```

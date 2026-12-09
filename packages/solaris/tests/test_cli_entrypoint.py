@@ -13,15 +13,17 @@ def test_root_lists_direct_commands(args):
 
     assert result.exit_code == 0
     commands = result.output.split('Commands:')[1]
-    assert all(name in commands for name in ('data', 'schemas', 'openapi'))
-    assert 'analyze' not in commands
-    assert 'parse' not in commands
+    assert 'data' in commands
+    for legacy_command in ('analyze', 'parse', 'schemas', 'openapi'):
+        assert legacy_command not in commands
 
 
-@pytest.mark.parametrize('command', ['data', 'schemas', 'openapi'])
-def test_direct_command_help(command):
-    result = CliRunner().invoke(cli_main, [command, '--help'], catch_exceptions=False)
+def test_data_command_help():
+    result = CliRunner().invoke(cli_main, ['data', '--help'], catch_exceptions=False)
+
     assert result.exit_code == 0
+    assert '--db-url' in result.output
+    assert '--api-url' in result.output
     assert '--api-version' in result.output
 
 

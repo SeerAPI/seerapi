@@ -17,7 +17,7 @@ datetime，而 ``ActivityAnalyzer`` / ``PeakSeasonAnalyzer`` 原先直接用
 
 1. ``parse_unity_datetime`` 始终返回带 ``CN_TZ`` 时区的 datetime；
 2. ``24:00:00``（当天结束）能正确解析为次日 ``00:00:00``；
-3. 上述分析器的输出可直接写入数据库（``to_orm`` + flush 不报时区错误）。
+3. 上述分析器的输出可直接写入数据库（写入 ORM + commit 不报时区错误）。
 """
 
 from datetime import datetime, timedelta
@@ -155,10 +155,22 @@ class TestParseUnityDatetime:
 class TestActivityAnalyzerDatetime:
     """活动开始/结束时间必须带时区，且可写入数据库"""
 
-    def test_times_are_timezone_aware(self):
-        result, _ = _make_analyzer(ActivityAnalyzer, ACTIVITY_CENTER_DATA).analyze()
+    def _analyze_activities(self) -> dict[int, ActivityORM]:
+        engine = create_engine('sqlite://')
+        try:
+            SQLModel.metadata.create_all(engine)
+            with Session(engine) as session:
+                _make_analyzer(ActivityAnalyzer, ACTIVITY_CENTER_DATA).analyze(session)
+                return {
+                    obj.id: obj for obj in session.new if isinstance(obj, ActivityORM)
+                }
+        finally:
+            engine.dispose()
 
-        timed_activity = result.data[2]
+    def test_times_are_timezone_aware(self):
+        activities = self._analyze_activities()
+
+        timed_activity = activities[2]
         assert timed_activity.start_time == datetime(2023, 1, 13, tzinfo=CN_TZ)
         assert timed_activity.end_time == datetime(2023, 2, 10, tzinfo=CN_TZ)
         assert timed_activity.start_time is not None
@@ -167,60 +179,72 @@ class TestActivityAnalyzerDatetime:
         assert timed_activity.end_time.utcoffset() == timedelta(hours=8)
 
     def test_permanent_activity_has_no_time(self):
-        result, _ = _make_analyzer(ActivityAnalyzer, ACTIVITY_CENTER_DATA).analyze()
+        activities = self._analyze_activities()
 
-        permanent_activity = result.data[3]
+        permanent_activity = activities[3]
         assert permanent_activity.start_time is None
         assert permanent_activity.end_time is None
 
     def test_end_of_day_ending_is_next_day(self):
-        result, _ = _make_analyzer(ActivityAnalyzer, ACTIVITY_CENTER_DATA).analyze()
+        activities = self._analyze_activities()
 
-        activity = result.data[592]
+        activity = activities[592]
         assert activity.start_time == datetime(2026, 10, 16, 10, tzinfo=CN_TZ)
         assert activity.end_time == datetime(2026, 11, 6, tzinfo=CN_TZ)
 
     def test_orm_write_succeeds(self, tmp_path):
         engine = _make_engine(tmp_path)
-        result, _ = _make_analyzer(ActivityAnalyzer, ACTIVITY_CENTER_DATA).analyze()
+        try:
+            with Session(engine) as session:
+                _make_analyzer(ActivityAnalyzer, ACTIVITY_CENTER_DATA).analyze(session)
+                session.commit()
 
-        with Session(engine) as session:
-            session.add(result.data[2].to_orm())
-            session.add(result.data[3].to_orm())
-            session.commit()
+                orm_objs = {
+                    obj.id: obj for obj in session.exec(select(ActivityORM)).all()
+                }
 
-            orm_objs = {obj.id: obj for obj in session.exec(select(ActivityORM)).all()}
-
-        assert set(orm_objs) == {2, 3}
-        assert orm_objs[2].start_time is not None
-        assert orm_objs[3].start_time is None
+            assert set(orm_objs) == {2, 3, 592}
+            assert orm_objs[2].start_time is not None
+            assert orm_objs[3].start_time is None
+            assert orm_objs[592].end_time is not None
+        finally:
+            engine.dispose()
 
 
 class TestPeakSeasonAnalyzerDatetime:
     """赛季开始/结束时间必须带时区，且可写入数据库"""
 
     def test_times_are_timezone_aware(self):
-        (result,) = _make_analyzer(
-            PeakSeasonAnalyzer, ACTIVITY_TIME_UPDATE_CONFIG_DATA
-        ).analyze()
+        engine = create_engine('sqlite://')
+        try:
+            SQLModel.metadata.create_all(engine)
+            with Session(engine) as session:
+                _make_analyzer(
+                    PeakSeasonAnalyzer, ACTIVITY_TIME_UPDATE_CONFIG_DATA
+                ).analyze(session)
+                (season,) = [
+                    obj for obj in session.new if isinstance(obj, PeakSeasonORM)
+                ]
 
-        season = result.data[1]
-        assert season.start_time == datetime(2024, 1, 1, tzinfo=CN_TZ)
-        assert season.end_time == datetime(2024, 2, 1, tzinfo=CN_TZ)
-        assert season.start_time.utcoffset() == timedelta(hours=8)
-        assert season.end_time.utcoffset() == timedelta(hours=8)
+            assert season.start_time == datetime(2024, 1, 1, tzinfo=CN_TZ)
+            assert season.end_time == datetime(2024, 2, 1, tzinfo=CN_TZ)
+            assert season.start_time.utcoffset() == timedelta(hours=8)
+            assert season.end_time.utcoffset() == timedelta(hours=8)
+        finally:
+            engine.dispose()
 
     def test_orm_write_succeeds(self, tmp_path):
         engine = _make_engine(tmp_path)
-        (result,) = _make_analyzer(
-            PeakSeasonAnalyzer, ACTIVITY_TIME_UPDATE_CONFIG_DATA
-        ).analyze()
+        try:
+            with Session(engine) as session:
+                _make_analyzer(
+                    PeakSeasonAnalyzer, ACTIVITY_TIME_UPDATE_CONFIG_DATA
+                ).analyze(session)
+                session.commit()
 
-        with Session(engine) as session:
-            session.add(result.data[1].to_orm())
-            session.commit()
+                orm_obj = session.exec(select(PeakSeasonORM)).one()
 
-            orm_obj = session.exec(select(PeakSeasonORM)).one()
-
-        assert orm_obj.start_time is not None
-        assert orm_obj.end_time is not None
+            assert orm_obj.start_time is not None
+            assert orm_obj.end_time is not None
+        finally:
+            engine.dispose()

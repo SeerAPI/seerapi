@@ -106,3 +106,15 @@ known-first-party = ["seerapi2", "seerapi_models", "seerapi_assets", "solaris"]
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = false
 mark-parentheses = false
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+testpaths = [
+    "packages/seer-config-parser/tests",
+    "packages/seerapi-assets/tests",
+    "packages/seerapi-models/tests",
+    "packages/solaris/tests",
+    "sdks/python/tests",
+    "services/assets-backend/tests",
+    "services/seerapi-backend/tests",
+]

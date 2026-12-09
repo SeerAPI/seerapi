@@ -1,11 +1,18 @@
 # seer-config-parser
 
+[![SeerAPI v2](https://img.shields.io/badge/SeerAPI-v2-FF5722?labelColor=3F51B5&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTAuNSAyTDEzIDkuNUwyMC41IDEyTDEzIDE0LjVMMTAuNSAyMkw4IDE0LjVMMC41IDEyTDggOS41WiIvPjxwYXRoIGQ9Ik0xOSAxLjVMMjAgNEwyMi41IDVMMjAgNkwxOSA4LjVMMTggNkwxNS41IDVMMTggNFoiLz48L3N2Zz4%3D)](https://github.com/SeerAPI/seerapi)
+[![PyPI](https://img.shields.io/pypi/v/seer-config-parser?logo=pypi&logoColor=white)](https://pypi.org/project/seer-config-parser/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Free-Threaded](https://img.shields.io/badge/Free--Threaded-Beta-4B8BBE?logo=python&logoColor=white)](https://py-free-threading.github.io/)
+[![Versioning](https://img.shields.io/badge/Versioning-CalVer-4B8BBE)](https://calver.org/)
+[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+
 赛尔号 Unity 客户端二进制配置解析器，提供解析结果的 TypedDict 类型定义。
-本包独立于 Solaris，运行时仅依赖 Click 和 typing-extensions。
+本包独立于 Solaris，运行时仅依赖 Click。
 
 ## 安装与使用
 
-需要 Python >= 3.10。
+需要 Python >= 3.11。
 
 ```bash
 pip install seer-config-parser
@@ -65,14 +72,6 @@ def monster_name(monster: MonsterItem) -> str:
 使用独立标签 `seer-config-parser/v2026.10.21` 触发 Python 发布流程。
 仓库的统一 `v*` 标签不发布本包，统一 SemVer 升级脚本也不修改本包版本。
 同一天的改动合并为同一个日版本，不重复上传已发布版本。
-
-## 开发
-
-```bash
-uv sync
-uv run pytest packages/seer-config-parser/tests
-uv run ruff check packages/seer-config-parser
-```
 
 ## 许可证
 

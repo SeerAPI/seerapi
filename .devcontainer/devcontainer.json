@@ -12,9 +12,7 @@
 			"upgradePackages": true,
 			"username": "devcontainer"
 		},
-		"ghcr.io/jsburckhardt/devcontainer-features/uv:1": {},
-		"ghcr.io/devcontainers/features/node:1": {},
-		"ghcr.io/devcontainers-extra/features/pnpm": {},
+		"ghcr.io/devcontainers-extra/features/mise:1": {},
 		"ghcr.io/devcontainers/features/github-cli": {}
 	},
 	"customizations": {
@@ -22,9 +20,13 @@
 			"extensions": [
 				"charliermarsh.ruff",
 				"mechatroner.rainbow-csv",
-				"detachhead.basedpyright"
+				"detachhead.basedpyright",
+				"hverlin.mise-vscode"
 			]
 		}
 	},
-	"postCreateCommand": "uv python install 3.10 && uv sync && pnpm i"
+	"remoteEnv": {
+		"PATH": "${containerEnv:PATH}:${containerEnv:HOME}/.local/share/mise/shims"
+	},
+	"postCreateCommand": "mise trust && mise install && mise exec -- sh -c 'uv python install && uv sync && pnpm install'"
 }
