@@ -16,6 +16,7 @@ from seerapi_models.pet.pet import (
     YieldingEvORM,
 )
 from solaris.analyze.base import DataImportConfig
+from solaris.analyze.bulk_sqlite import build_record
 from solaris.utils import get_nested_value, split_string_arg
 
 from ._general import BasePetAnalyzer
@@ -27,13 +28,25 @@ if TYPE_CHECKING:
     from seer_config_parser.parsers.pvp_vote import PvpVoteConfig
 
 
-def parse_yielding_ev(value: str | int) -> SixAttributes:
+def _parse_hp_first_six_attrs(value: str | int) -> tuple[int, int, int, int, int, int]:
+    """解析以体力开头的六维数值，返回 (atk, def_, sp_atk, sp_def, spd, hp)。"""
     if isinstance(value, str):
-        if len(value) <= 6:
-            value = ' '.join(value)
-        return SixAttributes.from_string(value, hp_first=True)
-    return SixAttributes.from_list(
-        [int(s) for s in str(value).rjust(6, '0')], hp_first=True
+        parts = (
+            list(value) if len(value) <= 6 and ' ' not in value else value.split(' ')
+        )
+        if len(parts) < 6:
+            raise ValueError('无效的属性字符串')
+        hp, atk, def_, sp_atk, sp_def, spd = (int(p) for p in parts[:6])
+        return atk, def_, sp_atk, sp_def, spd, hp
+    digits = [int(s) for s in str(value).rjust(6, '0')]
+    hp, atk, def_, sp_atk, sp_def, spd = digits[:6]
+    return atk, def_, sp_atk, sp_def, spd, hp
+
+
+def parse_yielding_ev(value: str | int) -> SixAttributes:
+    atk, def_, sp_atk, sp_def, spd, hp = _parse_hp_first_six_attrs(value)
+    return SixAttributes(
+        atk=atk, def_=def_, sp_atk=sp_atk, sp_def=sp_def, spd=spd, hp=hp
     )
 
 
@@ -58,11 +71,11 @@ class PetAnalyzer(BasePetAnalyzer):
         class_counts: dict[int, int] = defaultdict(int)
         memberships = self._collect_peak_memberships()
         for pet_id, item in self.pet_origin_data.items():
-            pet = self._create_pet(pet_id, item, memberships.get(pet_id, {}))
+            pet = self._create_pet(session, pet_id, item, memberships.get(pet_id, {}))
             if pet.pet_class_id is not None:
                 if pet.pet_class_id not in classes:
                     classes[pet.pet_class_id] = self._create_pet_class(
-                        pet.pet_class_id, item, pet.vipbuff_id
+                        session, pet.pet_class_id, item, pet.vipbuff_id
                     )
                 # 同一族系的出场顺序就是进化顺序，不能按名称或资源 ID 重排。
                 pet.evolution_chain_index = class_counts[pet.pet_class_id]
@@ -82,11 +95,29 @@ class PetAnalyzer(BasePetAnalyzer):
         is_special: bool = False,
         is_advanced: bool = False,
         is_fifth: bool = False,
+        session: Session | None = None,
     ) -> list[SkillInPetORM]:
         if not skills_data:
             return []
         if isinstance(skills_data, dict):
             skills_data = [skills_data]
+        if session is not None:
+            return [
+                build_record(
+                    session,
+                    SkillInPetORM,
+                    pet_id=pet_id,
+                    skill_id=item['id'],
+                    learning_level=item.get('learning_lv'),
+                    is_special=is_special,
+                    is_advanced=is_advanced,
+                    is_fifth=is_fifth,
+                    skill_activation_item_id=self.get_skill_activation_item(
+                        item['id'], pet_id
+                    ),
+                )
+                for item in skills_data
+            ]
         return [
             SkillInPetORM(
                 pet_id=pet_id,
@@ -103,7 +134,7 @@ class PetAnalyzer(BasePetAnalyzer):
         ]
 
     def _create_skill_links(
-        self, pet_id: int, item: dict[str, Any]
+        self, session: Session, pet_id: int, item: dict[str, Any]
     ) -> list[SkillInPetORM]:
         skills: list[SkillInPetORM] = []
         moves = item.get('learnable_moves') or item.get('move') or {}
@@ -113,13 +144,16 @@ class PetAnalyzer(BasePetAnalyzer):
             ('adv_move', {'is_advanced': True}),
         ):
             skills.extend(
-                self.extract_skills_from_list(pet_id, moves.get(field), **flags)
+                self.extract_skills_from_list(
+                    pet_id, moves.get(field), session=session, **flags
+                )
             )
         skills.extend(
             self.extract_skills_from_list(
                 pet_id,
                 get_nested_value(item, 'extra_moves.move'),
                 is_fifth=True,
+                session=session,
             )
         )
         # 特训第五技能与神谕第五技能共用源字段，需要用觉醒配置区分。
@@ -132,6 +166,7 @@ class PetAnalyzer(BasePetAnalyzer):
                     is_fifth=True,
                     is_advanced=advanced,
                     is_special=not advanced,
+                    session=session,
                 )
             )
         skills.extend(
@@ -140,6 +175,7 @@ class PetAnalyzer(BasePetAnalyzer):
                 get_nested_value(item, 'show_extra_moves.move'),
                 is_fifth=True,
                 is_special=True,
+                session=session,
             )
         )
         return _deduplicate_pet_skills_by_id(skills)
@@ -191,10 +227,18 @@ class PetAnalyzer(BasePetAnalyzer):
             )
 
     def _create_pet(
-        self, pet_id: int, item: dict[str, Any], membership: dict[str, int]
+        self,
+        session: Session,
+        pet_id: int,
+        item: dict[str, Any],
+        membership: dict[str, int],
     ) -> PetORM:
-        yielding_ev = parse_yielding_ev(item['YieldingEV'])
-        return PetORM(
+        atk, def_, sp_atk, sp_def, spd, hp = _parse_hp_first_six_attrs(
+            item['YieldingEV']
+        )
+        return build_record(
+            session,
+            PetORM,
             id=pet_id,
             name=item['def_name'],
             type_id=item['type'],
@@ -213,13 +257,22 @@ class PetAnalyzer(BasePetAnalyzer):
             resource_id=item.get('real_id') or pet_id,
             enemy_resource_id=self.pet_left_and_right_data.get(pet_id),
             base_stats_id=pet_id,
-            base_stats=self._create_base_stats(pet_id, item),
+            base_stats=self._create_base_stats(session, pet_id, item),
             yielding_ev_id=pet_id,
-            yielding_ev=YieldingEvORM(
-                id=pet_id, **yielding_ev.model_dump(exclude={'total'})
+            yielding_ev=build_record(
+                session,
+                YieldingEvORM,
+                id=pet_id,
+                atk=atk,
+                def_=def_,
+                sp_atk=sp_atk,
+                sp_def=sp_def,
+                spd=spd,
+                hp=hp,
+                percent=False,
             ),
-            diy_stats=self._create_diy_stats(pet_id, item),
-            skill_links=self._create_skill_links(pet_id, item),
+            diy_stats=self._create_diy_stats(session, pet_id, item),
+            skill_links=self._create_skill_links(session, pet_id, item),
             peak_pool_id=membership.get('peak_pool_id'),
             peak_expert_pool_id=membership.get('peak_expert_pool_id'),
             peak_pool_vote_id=membership.get('peak_pool_vote_id'),
@@ -249,9 +302,11 @@ class PetAnalyzer(BasePetAnalyzer):
 
     @staticmethod
     def _create_pet_class(
-        class_id: int, item: dict[str, Any], vip_buff_id: int
+        session: Session, class_id: int, item: dict[str, Any], vip_buff_id: int
     ) -> PetClassORM:
-        return PetClassORM(
+        return build_record(
+            session,
+            PetClassORM,
             id=class_id,
             is_rare_pet=bool(item.get('IsRareMon')),
             is_variant_pet=bool(item.get('IsAbilityMon')),
@@ -262,8 +317,12 @@ class PetAnalyzer(BasePetAnalyzer):
         )
 
     @staticmethod
-    def _create_base_stats(pet_id: int, item: dict[str, Any]) -> BaseStatORM:
-        return BaseStatORM(
+    def _create_base_stats(
+        session: Session, pet_id: int, item: dict[str, Any]
+    ) -> BaseStatORM:
+        return build_record(
+            session,
+            BaseStatORM,
             id=pet_id,
             hp=item['hp'],
             atk=item['atk'],
@@ -274,15 +333,31 @@ class PetAnalyzer(BasePetAnalyzer):
         )
 
     @staticmethod
-    def _create_diy_stats(pet_id: int, item: dict[str, Any]) -> DiyStatsRangeORM | None:
+    def _create_diy_stats(
+        session: Session, pet_id: int, item: dict[str, Any]
+    ) -> DiyStatsRangeORM | None:
         if not item.get('DiyRaceMin') or not item.get('DiyRaceMax'):
             return None
-        minimum = SixAttributes.from_string(item['DiyRaceMin'], hp_first=True)
-        maximum = SixAttributes.from_string(item['DiyRaceMax'], hp_first=True)
-        # 客户端以体力开头保存六项属性；模型的防御属性使用 def_ 避开关键字。
-        bounds = {
-            f'{name}_{bound}': getattr(stats, 'def_' if name == 'def' else name)
-            for bound, stats in (('min', minimum), ('max', maximum))
-            for name in ('atk', 'def', 'sp_atk', 'sp_def', 'spd', 'hp')
-        }
-        return DiyStatsRangeORM(id=pet_id, **bounds)
+        mn_atk, mn_def, mn_sp_atk, mn_sp_def, mn_spd, mn_hp = _parse_hp_first_six_attrs(
+            item['DiyRaceMin']
+        )
+        mx_atk, mx_def, mx_sp_atk, mx_sp_def, mx_spd, mx_hp = _parse_hp_first_six_attrs(
+            item['DiyRaceMax']
+        )
+        return build_record(
+            session,
+            DiyStatsRangeORM,
+            id=pet_id,
+            atk_min=mn_atk,
+            def_min=mn_def,
+            sp_atk_min=mn_sp_atk,
+            sp_def_min=mn_sp_def,
+            spd_min=mn_spd,
+            hp_min=mn_hp,
+            atk_max=mx_atk,
+            def_max=mx_def,
+            sp_atk_max=mx_sp_atk,
+            sp_def_max=mx_sp_def,
+            spd_max=mx_spd,
+            hp_max=mx_hp,
+        )

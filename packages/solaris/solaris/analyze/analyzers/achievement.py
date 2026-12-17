@@ -12,6 +12,7 @@ from seerapi_models.achievement import (
 )
 from seerapi_models.common import SixAttributes
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
+from solaris.analyze.bulk_sqlite import build_record
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.achievements import (
@@ -115,8 +116,12 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
         category: 'AchievementTypeItem',
         branches: dict[int, 'AchievementBranchItem'],
     ) -> None:
-        category_record = AchievementTypeORM(
-            id=category['id'], name=category['desc'], point_total=0
+        category_record = build_record(
+            session,
+            AchievementTypeORM,
+            id=category['id'],
+            name=category['desc'],
+            point_total=0,
         )
         for group in category['branches']:
             for branch in group['branch']:
@@ -130,7 +135,9 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
         branch: 'AchievementBranchItem',
         category: AchievementTypeORM,
     ) -> None:
-        branch_record = AchievementBranchORM(
+        branch_record = build_record(
+            session,
+            AchievementBranchORM,
             id=branch['id'],
             type_id=category.id,
             name=branch['desc'],
@@ -141,11 +148,11 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
         previous = None
         # 系列成就按规则 ID 升序连接；独立成就即使同属分支也不形成升级链。
         for rule in sorted(branch['rule'], key=lambda item: item['id']):
-            achievement = self._create_achievement(rule, branch_record)
+            achievement = self._create_achievement(session, rule, branch_record)
             if branch_record.is_series and previous is not None:
                 previous.next_level_achievement_id = achievement.id
             previous = achievement
-            achievement.title_part = self._create_title(rule, achievement)
+            achievement.title_part = self._create_title(session, rule, achievement)
             branch_record.point_total += achievement.point
             session.add(achievement)
         category.point_total += branch_record.point_total
@@ -153,12 +160,16 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
 
     @staticmethod
     def _create_achievement(
-        rule: 'AchievementRuleItem', branch: AchievementBranchORM
+        session: Session,
+        rule: 'AchievementRuleItem',
+        branch: AchievementBranchORM,
     ) -> AchievementORM:
         name = rule['ach_name']
         if not name and rule['hide'] != 1:
             name = branch.name
-        return AchievementORM(
+        return build_record(
+            session,
+            AchievementORM,
             id=build_achievement_id(branch.type_id, branch.id, rule['id']),
             name=name,
             proicon=rule['proicon'],
@@ -175,20 +186,28 @@ class AchievementAnalyzer(BaseDataSourceAnalyzer):
 
     @staticmethod
     def _create_title(
-        rule: 'AchievementRuleItem', achievement: AchievementORM
+        session: Session,
+        rule: 'AchievementRuleItem',
+        achievement: AchievementORM,
     ) -> TitlePartORM | None:
         title_id = rule['spe_name_bonus']
         if not title_id:
             return None
         title_id = TITLE_ID_OVERRIDES.get((title_id, achievement.name), title_id)
         attributes = parse_title_attributes(rule['abtext'])
-        return TitlePartORM(
+        return build_record(
+            session,
+            TitlePartORM,
             id=title_id,
             achievement_id=achievement.id,
             name=rule['title'].replace('|', ''),
             original_name=rule['title'],
             ability_desc=rule['abtext'] or None,
-            attr_bonus=TitleAttrBonusORM(**attributes.model_dump(exclude={'total'}))
+            attr_bonus=build_record(
+                session,
+                TitleAttrBonusORM,
+                **attributes.model_dump(exclude={'total'}),
+            )
             if attributes
             else None,
         )

@@ -11,6 +11,7 @@ from seerapi_models.pet.soulmark import (
     SoulmarkTagLink,
     SoulmarkTagORM,
 )
+from solaris.analyze.bulk_sqlite import build_record
 from solaris.analyze.effects import build_eid_effect
 from solaris.utils import split_string_arg
 
@@ -31,7 +32,9 @@ class SoulmarkAnalyzer(BasePetAnalyzer):
     def analyze(self, session: Session) -> None:
         effect_tag_config: 'EffectTagConfig' = self._get_data('unity', 'effectag.json')
         for item in effect_tag_config['data']:
-            session.add(SoulmarkTagORM(id=item['id'], name=item['tag']))
+            session.add(
+                build_record(session, SoulmarkTagORM, id=item['id'], name=item['tag'])
+            )
         effect_icon_config: 'EffectIconConfig' = self._get_data(
             'unity', 'effectIcon.json'
         )
@@ -42,7 +45,14 @@ class SoulmarkAnalyzer(BasePetAnalyzer):
             self._add_pet_links(session, item)
             for tag_id in dict.fromkeys(item.get('kind') or []):
                 # effectIcon 的 kind 从 0 起，而 effectag 字典 ID 从 1 起。
-                session.add(SoulmarkTagLink(soulmark_id=item['id'], tag_id=tag_id + 1))
+                session.add(
+                    build_record(
+                        session,
+                        SoulmarkTagLink,
+                        soulmark_id=item['id'],
+                        tag_id=tag_id + 1,
+                    )
+                )
 
     @cached_property
     def descriptions(self) -> dict[int, 'PetEffectIconInfo']:
@@ -59,7 +69,9 @@ class SoulmarkAnalyzer(BasePetAnalyzer):
         if description := self.descriptions.get(item['id']):
             description_adjustment = description['Desc']
             pve_effective = bool(description['affectedBoss'])
-        return SoulmarkORM(
+        return build_record(
+            session,
+            SoulmarkORM,
             id=item['id'],
             icon_id=item['icon_id'],
             desc=item['tips'],
@@ -101,4 +113,8 @@ class SoulmarkAnalyzer(BasePetAnalyzer):
                     '魂印 %s 引用未定义的精灵 %s，忽略该关联', item['id'], pet_id
                 )
                 continue
-            session.add(PetSoulmarkLink(pet_id=pet_id, soulmark_id=item['id']))
+            session.add(
+                build_record(
+                    session, PetSoulmarkLink, pet_id=pet_id, soulmark_id=item['id']
+                )
+            )

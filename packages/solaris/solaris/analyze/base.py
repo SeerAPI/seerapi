@@ -1,16 +1,19 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import KW_ONLY, dataclass, field
-import json
+import math
 from pathlib import Path
 from typing import Any, ClassVar, cast
+import xml.etree.ElementTree as ET
 
+from pydantic_core import from_json as _pydantic_from_json
 from sqlmodel import Session
-import xmltodict
 
 from solaris.analyze.settings import DataSourceDirSettings
 from solaris.typing import JSON, Paths
-from solaris.utils import convert_to_number, get_nested_value
+from solaris.utils import get_nested_value
 
 from .typing_ import (
     AnalyzeData,
@@ -19,13 +22,98 @@ from .typing_ import (
     Patch,
 )
 
+_NUM_START_CHARS = frozenset('0123456789-+.')
+# 单次 run_all_analyzer 执行期间共享已解析的只读源文件，避免跨分析器重复读盘和反序列化。
+_SOURCE_CACHE: ContextVar[dict[Path, JSONObject] | None] = ContextVar(
+    'solaris_source_cache', default=None
+)
 
-def _convert_xml_attr_to_number(_, key, value):
+
+@contextmanager
+def source_cache_scope() -> Iterator[dict[Path, JSONObject]]:
+    """在当前上下文中启用源文件解析缓存，退出时自动释放。"""
+    cache: dict[Path, JSONObject] = {}
+    token = _SOURCE_CACHE.set(cache)
     try:
-        return key, round(convert_to_number(value), 3)
-    except (TypeError, ValueError):
-        # XML 节点也包含文本或空值，无法解析为数值时保留原内容。
-        return key, value
+        yield cache
+    finally:
+        _SOURCE_CACHE.reset(token)
+
+
+def _loads_json_bytes(raw: bytes) -> Any:
+    return _pydantic_from_json(raw)
+
+
+def _fast_convert_xml_value(value: str) -> Any:
+    """将 XML 属性或文本尽可能转为 int/float（保留 3 位小数），非数值原样返回。"""
+    if not value:
+        return value
+    stripped = value.strip()
+    if not stripped or stripped[0] not in _NUM_START_CHARS:
+        return value
+    if stripped.isdigit():
+        return int(stripped)
+    try:
+        float_value = float(stripped)
+    except ValueError:
+        return value
+    if not math.isfinite(float_value):
+        return value
+    return int(float_value) if float_value.is_integer() else round(float_value, 3)
+
+
+def _xml_element_to_dict(elem: ET.Element) -> Any:
+    """将 ElementTree 节点转为与 xmltodict 兼容的嵌套字典结构。"""
+    result: dict[str, Any] = {}
+    if elem.attrib:
+        for key, value in elem.attrib.items():
+            result[key] = _fast_convert_xml_value(value)
+    for child in elem:
+        tag = child.tag
+        child_val = _xml_element_to_dict(child)
+        existing = result.get(tag)
+        if existing is None:
+            result[tag] = child_val
+        elif isinstance(existing, list):
+            existing.append(child_val)
+        else:
+            result[tag] = [existing, child_val]
+    if elem.text and (stripped := elem.text.strip()):
+        converted = _fast_convert_xml_value(stripped)
+        if result:
+            result['#text'] = converted
+        else:
+            return converted
+    return result if result else None
+
+
+def _parse_xml_bytes(raw: bytes) -> JSONObject:
+    root = ET.fromstring(raw)
+    return {root.tag: _xml_element_to_dict(root)}
+
+
+def _clone_path_for_mutation(data: Any, path: str | list[str]) -> Any:
+    """仅沿 patch['path'] 浅拷贝目标路径上的容器，避免修改共享源文件缓存。"""
+    parts = path.split('.') if isinstance(path, str) else list(path)
+    if not parts or not isinstance(data, dict):
+        return data
+    new_root = dict(data)
+    current: dict[str, Any] = new_root
+    for key in parts[:-1]:
+        nxt = current.get(key)
+        if not isinstance(nxt, dict):
+            return new_root
+        nxt_copy = dict(nxt)
+        current[key] = nxt_copy
+        current = nxt_copy
+    leaf_key = parts[-1]
+    if leaf_key in current:
+        leaf = current[leaf_key]
+        if isinstance(leaf, list):
+            current[leaf_key] = list(leaf)
+        elif isinstance(leaf, dict):
+            current[leaf_key] = dict(leaf)
+    return new_root
 
 
 @dataclass
@@ -109,10 +197,13 @@ class DataLoader(ABC):
             source_data[target] = content  # type: ignore[assignment]
             return
 
-        for path, original_data in source_data.items():
+        for path, original_data in list(source_data.items()):
             if path != target:
                 continue
-            origin = get_nested_value(cast(dict, original_data), patch['path'])
+            # 沿补丁路径浅拷贝后再就地合并，避免污染跨分析器共享的源文件缓存。
+            cloned = _clone_path_for_mutation(original_data, patch['path'])
+            source_data[path] = cloned
+            origin = get_nested_value(cast(dict, cloned), patch['path'])
             if origin is None:
                 continue
             if not isinstance(origin, type(content)):
@@ -139,17 +230,27 @@ class DataLoader(ABC):
 
     @classmethod
     def _load_data(cls, path: str | Path) -> JSONObject:
-        """加载数据，优先尝试以JSON格式加载，如果失败则尝试以XML格式加载"""
-        data = Path(path).read_text(encoding='utf-8')
-        try:
-            return json.loads(data)
-        except json.JSONDecodeError:
-            return xmltodict.parse(
-                data,
-                encoding='utf-8',
-                attr_prefix='',
-                postprocessor=_convert_xml_attr_to_number,  # pyright: ignore
-            )
+        """加载数据，按内容首字节分流 JSON / XML，并在导入作用域内复用只读缓存。"""
+        resolved = Path(path).resolve()
+        cache = _SOURCE_CACHE.get()
+        if cache is not None and resolved in cache:
+            return cache[resolved]
+
+        raw = resolved.read_bytes()
+        # 部分 .xml 后缀文件实际内容为 JSON（如 PetLeftAndRightXmlInfo_petClass.xml），
+        # 因此按去除空白与 UTF-8 BOM 后的首字节区分格式。
+        stripped = raw.lstrip(b' \t\r\n\xef\xbb\xbf')
+        if stripped.startswith(b'<'):
+            parsed = _parse_xml_bytes(raw)
+        else:
+            try:
+                parsed = cast(JSONObject, _loads_json_bytes(raw))
+            except ValueError:
+                parsed = _parse_xml_bytes(raw)
+
+        if cache is not None:
+            cache[resolved] = parsed
+        return parsed
 
     @classmethod
     def _load_flash_data(cls, path: str | Path) -> JSONObject:

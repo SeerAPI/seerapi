@@ -3,6 +3,7 @@
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
+from functools import cache
 from string import Formatter
 from types import MappingProxyType
 from typing import Any, Literal, TypeAlias, TypeVar, get_args
@@ -38,6 +39,12 @@ class _AssetPath:
     value_maps: dict[str, dict[str, str]] = dataclass_field(default_factory=dict)
 
 
+def _empty_list() -> list[str]:
+    # 避免使用内置 list 作为 default_factory：Pydantic 对内置类型调用 inspect.signature 会触发词法分析与编译。
+    return []
+
+
+@cache
 def _template_fields(template: str) -> tuple[str, ...]:
     names = []
     for _, name, format_spec, conversion in Formatter().parse(template):
@@ -93,7 +100,7 @@ def AssetPathField(
         }
     return Field(
         **(
-            {'default_factory': list, 'sa_type': JSON}
+            {'default_factory': _empty_list, 'sa_type': JSON}
             if multiple
             else {'default': None}
         ),
@@ -104,11 +111,33 @@ def AssetPathField(
     )
 
 
+@cache
+def _asset_field_names(model_cls: type[BaseModel]) -> tuple[str, ...]:
+    """按模型类缓存声明了资源路径的字段名，避免对无资源字段的模型重复遍历。"""
+    return tuple(
+        name
+        for name, field in model_cls.model_fields.items()
+        if isinstance(field.json_schema_extra, dict)
+        and _ASSET_PATH_KEY in field.json_schema_extra
+    )
+
+
+def _asset_fields_for_type(
+    model_cls: type[BaseModel],
+) -> tuple[tuple[str, _AssetPath], ...]:
+    names = _asset_field_names(model_cls)
+    if not names:
+        return ()
+    # 实时读取 json_schema_extra 字典，允许测试在运行时 monkeypatch 声明属性。
+    model_fields = model_cls.model_fields
+    return tuple(
+        (name, _AssetPath(**model_fields[name].json_schema_extra[_ASSET_PATH_KEY]))  # type: ignore[index]
+        for name in names
+    )
+
+
 def _asset_fields(model: BaseModel) -> Iterator[tuple[str, _AssetPath]]:
-    for name, field in type(model).model_fields.items():
-        extra = field.json_schema_extra
-        if isinstance(extra, dict) and _ASSET_PATH_KEY in extra:
-            yield name, _AssetPath(**extra[_ASSET_PATH_KEY])
+    yield from _asset_fields_for_type(type(model))
 
 
 def _validate_path(path: str) -> None:
@@ -170,9 +199,12 @@ def populate_asset_paths(model: BaseModel) -> None:
     此函数修改传入对象。模板依赖字段变化后，调用方需要显式更新路径，
     不会在读取 ORM 对象时重新计算或覆盖已保存的资源位置。
     """
+    asset_fields = _asset_fields_for_type(type(model))
+    if not asset_fields:
+        return
     state = inspect(model, raiseerr=False)
     can_generate = state is None or state.transient or state.pending
-    for name, declaration in _asset_fields(model):
+    for name, declaration in asset_fields:
         path = getattr(model, name)
         if (
             can_generate

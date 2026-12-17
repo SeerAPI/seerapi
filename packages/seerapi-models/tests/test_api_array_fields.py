@@ -134,7 +134,8 @@ def test_buff_icon_paths_required_on_api_and_populated_on_orm():
     assert isinstance(api_field.json_schema_extra, dict)
     assert api_field.json_schema_extra[_ASSET_PATH_KEY]['multiple'] is True
 
-    assert orm_field.default_factory is list
+    assert orm_field.default_factory is not None
+    assert orm_field.default_factory() == []
     record = BuffORM(id=1, desc='测试', tag='buff', buff_type=1, icon=[18, 2])
     assert record.icon_paths == []
     populate_asset_paths(record)

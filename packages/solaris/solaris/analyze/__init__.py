@@ -1,9 +1,12 @@
 """将客户端配置解析为数据库中的完整数据快照。"""
 
 from collections.abc import Sequence
+from pathlib import Path
 from sqlite3 import Connection
+from typing import cast
 
 from sqlalchemy import Engine, event, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.schema import sort_tables_and_constraints
 from sqlmodel import Session, SQLModel, create_engine
 from tqdm import tqdm
@@ -12,7 +15,8 @@ from seerapi_models.core.assets import populate_asset_paths
 from seerapi_models.metadata import ApiMetadataBase, ApiMetadataORM
 from solaris.utils import import_all_classes
 
-from .base import BaseAnalyzer
+from .base import BaseAnalyzer, source_cache_scope
+from .bulk_sqlite import BulkSQLiteSession
 
 ANALYZER_DEFAULT_PACKAGE_NAME = 'solaris.analyze.analyzers'
 MAX_FOREIGN_KEY_ERRORS = 20
@@ -31,6 +35,18 @@ def import_analyzer_classes(
     )
 
 
+def _resolve_sqlite_file_path(db_url: str) -> Path | None:
+    """判断 db_url 是否指向本地 SQLite 文件；内存库与非 SQLite 返回 None。"""
+    url = make_url(db_url)
+    if url.get_backend_name() != 'sqlite':
+        return None
+    if not url.database or url.database == ':memory:':
+        return None
+    if url.query.get('mode') == 'memory':
+        return None
+    return Path(url.database)
+
+
 def run_all_analyzer(
     analyzers: Sequence[type[BaseAnalyzer]],
     *,
@@ -44,12 +60,22 @@ def run_all_analyzer(
     """
     if not analyzers:
         raise ValueError('没有可执行的分析器，数据库未修改')
+
+    sqlite_file = _resolve_sqlite_file_path(db_url)
+    if sqlite_file is not None:
+        _run_all_analyzer_sqlite_bulk(analyzers, db_path=sqlite_file, metadata=metadata)
+        return
+
     engine = _create_import_engine(db_url)
     try:
         SQLModel.metadata.create_all(engine)
         # 删除旧快照与写入新快照必须处于同一事务；任一步失败都恢复旧数据。
         # 关闭自动 flush，避免跨分析器的外键目标尚未添加时提前执行 INSERT。
-        with Session(engine, autoflush=False) as session, session.begin():
+        with (
+            source_cache_scope(),
+            Session(engine, autoflush=False) as session,
+            session.begin(),
+        ):
             _clear_snapshot(session)
             _run_analyzers(session, analyzers)
             for record in session.new:
@@ -60,6 +86,26 @@ def run_all_analyzer(
             _validate_foreign_keys(session)
     finally:
         engine.dispose()
+
+
+def _run_all_analyzer_sqlite_bulk(
+    analyzers: Sequence[type[BaseAnalyzer]],
+    *,
+    db_path: Path,
+    metadata: ApiMetadataBase,
+) -> None:
+    """使用内存批量收集 + VACUUM INTO 原子替换，大幅降低 SQLite 快照写入开销。"""
+    bulk_session = BulkSQLiteSession()
+    with source_cache_scope():
+        _run_analyzers(cast(Session, bulk_session), analyzers)
+    bulk_session.add(ApiMetadataORM(**metadata.model_dump(exclude={'resources'})))
+    violations = bulk_session.write_snapshot(
+        db_path, max_foreign_key_errors=MAX_FOREIGN_KEY_ERRORS
+    )
+    if violations:
+        raise AnalyzerExecutionError(
+            f'数据库存在无效外键（最多显示 {MAX_FOREIGN_KEY_ERRORS} 条）: {violations}'
+        )
 
 
 def _create_import_engine(db_url: str) -> Engine:

@@ -7,6 +7,7 @@ from sqlmodel import Session
 
 from seerapi_models.items import ItemCategoryORM, ItemORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
+from solaris.analyze.bulk_sqlite import build_record
 from solaris.typing import JSONObject
 
 if TYPE_CHECKING:
@@ -33,11 +34,18 @@ def _range() -> range:
 
 
 def _merge_max_value(max_value: int, item_data: _ItemConfigType) -> _ItemConfigType:
-    for item in item_data['root']['items']:
-        if 'max' not in item or item['max'] == 0:
-            item['max'] = max_value
-
-    return item_data
+    items = item_data['root']['items']
+    needs_update = any('max' not in item or item['max'] == 0 for item in items)
+    if not needs_update:
+        return item_data
+    merged_items = [
+        {**item, 'max': max_value} if ('max' not in item or item['max'] == 0) else item
+        for item in items
+    ]
+    return cast(
+        _ItemConfigType,
+        {**item_data, 'root': {**item_data['root'], 'items': merged_items}},
+    )
 
 
 def _item_priority_key(
@@ -131,13 +139,19 @@ class ItemAnalyzer(BaseItemAnalyzer):
             key=lambda item: item['id'],
         ):
             session.add(
-                ItemCategoryORM(
-                    id=category['id'], name=category['name'], max=category['max']
+                build_record(
+                    session,
+                    ItemCategoryORM,
+                    id=category['id'],
+                    name=category['name'],
+                    max=category['max'],
                 )
             )
         for item_id, item in self.collect_items().items():
             tip = self.item_tip_data.get(item_id)
-            record = ItemORM(
+            record = build_record(
+                session,
+                ItemORM,
                 id=item_id,
                 name=item['name'],
                 max=item['max'],
