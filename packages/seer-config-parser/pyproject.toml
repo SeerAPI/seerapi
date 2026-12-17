@@ -4,15 +4,15 @@ build-backend = "uv_build"
 
 [project]
 name = "seer-config-parser"
-version = "2026.10.21"
+version = "2026.12.17"
 description = "赛尔号 Unity 客户端二进制配置解析器及结果类型定义"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",

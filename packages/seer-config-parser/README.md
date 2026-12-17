@@ -65,11 +65,11 @@ def monster_name(monster: MonsterItem) -> str:
 
 ## 版本与发布
 
-使用精度到日的 CalVer：`YYYY.M.D`，例如 `2026.10.21`。月份和日期不补零。
+使用精度到日的 CalVer：`YYYY.M.D`，例如 `2026.12.17`。月份和日期不补零。
 版本代表发布日期，与 Solaris、SDK 和数据模型的版本独立。
 
 发布时更新本包 `pyproject.toml` 的 `project.version` 并刷新根目录 `uv.lock`，
-使用独立标签 `seer-config-parser/v2026.10.21` 触发 Python 发布流程。
+使用独立标签 `seer-config-parser/v2026.12.17` 触发 Python 发布流程。
 仓库的统一 `v*` 标签不发布本包，统一 SemVer 升级脚本也不修改本包版本。
 同一天的改动合并为同一个日版本，不重复上传已发布版本。
 

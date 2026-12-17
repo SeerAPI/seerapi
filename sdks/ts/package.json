@@ -1,6 +1,6 @@
 {
   "name": "@seerapi/client-v2",
-  "version": "106.11.0",
+  "version": "200.0.0-beta1",
   "description": "SeerAPI TypeScript SDK, generated with @hey-api/openapi-ts",
   "license": "MIT",
   "author": "Nattsu39 <Nattsu39@outlook.com> (https://github.com/Nattsu39)",

@@ -4,13 +4,14 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi-assets"
-version = "106.11.0"
+version = "200.0.0b1"
 description = "SeerAPI 共享二进制资源路径契约"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",

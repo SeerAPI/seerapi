@@ -23,7 +23,7 @@ jobs:
         run: |
           TAG="${{ github.ref_name }}"
           if [[ "$TAG" == *"/v"* ]]; then
-            # 单包发布: seerapi-models/v200.0.1、seerapi2/v200.0.1 或 seer-config-parser/v2026.10.21
+            # 单包发布: seerapi-models/v200.0.1、seerapi2/v200.0.1 或 seer-config-parser/v2026.12.17
             PACKAGE="${TAG%%/v*}"
             VERSION="${TAG##*/v}"
             case "$PACKAGE" in

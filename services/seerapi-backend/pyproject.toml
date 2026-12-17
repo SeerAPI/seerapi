@@ -4,15 +4,16 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi-backend"
-version = "106.11.0"
+version = "200.0.0b1"
 description = "SeerAPI Backend"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["seerapi"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "seerapi-models>=106.11.0,<107.0.0",
+    "seerapi-models>=200.0.0b1,<201.0.0",
     "fastapi>=0.115,<1.0",
     "pydantic>=2.12.5",
     "sqlalchemy[asyncio]>=2.0.49",
