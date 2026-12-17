@@ -20,6 +20,7 @@ nav = [
         "tutorial/为什么需要SeerAPI.md",
         "tutorial/1. 开始食用.md",
     ] },
+    { "迁移指南" = "迁移指南.md" },
     { "API参考" = "API参考.md" },
     { "版本控制" = "版本控制.md" },
 ]
