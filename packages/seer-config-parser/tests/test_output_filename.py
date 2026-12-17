@@ -1,7 +1,5 @@
 from pathlib import Path
 
-import pytest
-
 from seer_config_parser import import_parser_classes
 from seer_config_parser.base import BaseParser, parsed_config_filename
 

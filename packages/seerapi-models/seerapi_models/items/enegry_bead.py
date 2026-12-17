@@ -1,8 +1,8 @@
 from typing import ClassVar, Optional
 
-from seerapi_assets import routes as asset_routes
 from sqlmodel import Field, Relationship
 
+from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import (
     EidEffectInUse,
