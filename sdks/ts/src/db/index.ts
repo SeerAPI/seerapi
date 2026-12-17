@@ -1,6 +1,5 @@
 import { drizzle } from 'drizzle-orm/libsql';
 import { type Client } from '@libsql/client';
-import * as schema from "./schema.js";
 import { relations } from "./relations.js";
 
 /**
@@ -9,7 +8,7 @@ import { relations } from "./relations.js";
  * @returns 数据库实例。
  */
 export function createDb(client: Client) {
-    return drizzle({ client, schema, relations });
+    return drizzle({ client, relations });
 }
 
 export type DBType = ReturnType<typeof createDb>;
