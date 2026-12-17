@@ -38,6 +38,10 @@ class OverriddenPagination(ListQuery):
     limit: int = 1000
 
 
+class OverriddenOrder(ListQuery):
+    order: str = 'desc'
+
+
 class ConflictingAlias(ListQuery):
     count: int = Field(default=0, alias='limit')
 
@@ -96,6 +100,22 @@ def test_filters_run_before_ordering_and_pagination(query_client):
         4,
         5,
     ]
+    assert [
+        row['id'] for row in query_client.get('/v2/error_code?order=desc').json()
+    ] == [
+        5,
+        4,
+        3,
+        2,
+        1,
+    ]
+    desc_paged = query_client.get(
+        '/v2/error_code?ids=2&ids=4&ids=5&order=desc&offset=1&limit=1'
+    )
+    assert desc_paged.status_code == 200
+    assert desc_paged.json() == [{'id': 4, 'name': '错误4', 'message': '说明4'}]
+    desc_filtered = query_client.get('/v2/error_code?min_id=2&max_id=4&order=desc')
+    assert [row['id'] for row in desc_filtered.json()] == [4, 3, 2]
 
 
 def test_combined_filters_alias_and_empty_result(query_client):
@@ -117,6 +137,7 @@ def test_combined_filters_alias_and_empty_result(query_client):
         'limit=0',
         'limit=101',
         'offset=-1',
+        'order=invalid',
         'unknown=1',
     ],
 )
@@ -132,6 +153,7 @@ def test_query_openapi_and_other_routes_are_isolated(query_client):
         'offset',
         'limit',
         'ids',
+        'order',
         'min_id',
         'max_id',
         'exact_name',
@@ -139,10 +161,13 @@ def test_query_openapi_and_other_routes_are_isolated(query_client):
     assert all(item['in'] == 'query' for item in parameters.values())
     assert parameters['ids']['schema']['type'] == 'array'
     assert parameters['ids']['description'] == '资源 ID 列表'
+    assert parameters['order']['schema']['enum'] == ['asc', 'desc']
+    assert parameters['order']['schema']['default'] == 'asc'
     assert parameters['limit']['schema']['maximum'] == 100
     assert 'requestBody' not in operation
     assert {item['name'] for item in paths['/v2/pet']['get']['parameters']} == {
         'ids',
+        'order',
         'offset',
         'limit',
     }
@@ -246,7 +271,8 @@ def test_async_filter_is_rejected():
     ('model', 'message'),
     [
         (BaseModel, '继承 ListQuery'),
-        (OverriddenPagination, '公共分页字段'),
+        (OverriddenPagination, '公共列表字段'),
+        (OverriddenOrder, '公共列表字段'),
         (ConflictingAlias, '名称冲突'),
         (ConflictingValidationAlias, '名称冲突'),
     ],

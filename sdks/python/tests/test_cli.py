@@ -83,6 +83,7 @@ def test_cli_offline_resources_describe_and_asset_url():
     assert 'pet' in by_name
     assert 'metadata' in by_name
     assert 'name' in by_name['pet']['filters']
+    assert 'order' not in by_name['pet']['filters']
     assert 'head' in by_name['pet']['assets']
 
     desc = runner.invoke(cli_main, ['describe', 'pet', '--fields', 'id,name'], obj=ctx)
@@ -91,6 +92,10 @@ def test_cli_offline_resources_describe_and_asset_url():
     assert desc_payload['resource'] == 'pet'
     assert set(desc_payload['schema']['properties']) == {'id', 'name'}
     assert any(f['name'] == 'type_id' for f in desc_payload['filters'])
+    assert any(
+        f['name'] == 'order' and f['enum'] == ['asc', 'desc']
+        for f in desc_payload['filters']
+    )
     assert any(
         a['name'] == 'head' and a['platform'] == 'unity' for a in desc_payload['assets']
     )
@@ -130,9 +135,11 @@ def test_cli_online_commands_and_filter_validation(tmp_path: Path):
         if request.url.path == '/v2/pet/1':
             return httpx2.Response(200, json=_pet_payload(1))
         if request.url.path == '/v2/pet':
+            order = request.url.params.get('order', 'asc')
             offset = int(request.url.params.get('offset', '0'))
             limit = int(request.url.params.get('limit', '20'))
-            all_items = [_pet_payload(i, f'精灵{i}') for i in (1, 2, 3)]
+            ids_seq = (3, 2, 1) if order == 'desc' else (1, 2, 3)
+            all_items = [_pet_payload(i, f'精灵{i}') for i in ids_seq]
             return httpx2.Response(200, json=all_items[offset : offset + limit])
         if request.url.path == '/v2/skill':
             return httpx2.Response(200, json=[])
@@ -216,6 +223,37 @@ def test_cli_online_commands_and_filter_validation(tmp_path: Path):
     )
     assert all_res.exit_code == 0, all_res.output
     assert json.loads(all_res.stdout) == [{'id': 1}, {'id': 2}]
+
+    # list --order desc (single page and --all)
+    desc_res = runner.invoke(
+        cli_main,
+        ['list', 'pet', '--order', 'desc', '--limit', '2', '--fields', 'id'],
+        obj=ctx,
+    )
+    assert desc_res.exit_code == 0, desc_res.output
+    assert 'order=desc' in recorded[-1]
+    assert json.loads(desc_res.stdout) == [{'id': 3}, {'id': 2}]
+
+    desc_all_res = runner.invoke(
+        cli_main,
+        [
+            'list',
+            'pet',
+            '--order',
+            'desc',
+            '--all',
+            '--max-items',
+            '2',
+            '--fields',
+            'id',
+        ],
+        obj=ctx,
+    )
+    assert desc_all_res.exit_code == 0, desc_all_res.output
+    assert json.loads(desc_all_res.stdout) == [{'id': 3}, {'id': 2}]
+
+    bad_order = runner.invoke(cli_main, ['list', 'pet', '--order', 'invalid'], obj=ctx)
+    assert bad_order.exit_code == 2
 
     # asset download
     dest = tmp_path / 'out' / '1.png'

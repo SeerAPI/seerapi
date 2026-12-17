@@ -196,15 +196,18 @@ def test_client_get_list_iter_get_many_resolve_and_errors():
             return httpx2.Response(404, json={'detail': '资源不存在'})
         if path == '/v2/pet':
             params = request.url.params
+            order = params.get('order', 'asc')
             if 'ids' in params:
                 req_ids = [int(v) for v in params.get_list('ids')]
+                ordered_ids = sorted(req_ids, reverse=(order == 'desc'))
                 return httpx2.Response(
                     200,
-                    json=[_pet_payload(i, name=f'精灵{i}') for i in sorted(req_ids)],
+                    json=[_pet_payload(i, name=f'精灵{i}') for i in ordered_ids],
                 )
             offset = int(params.get('offset', '0'))
             limit = int(params.get('limit', '20'))
-            all_pets = [_pet_payload(i, name=f'精灵{i}') for i in (1, 2, 3)]
+            ids_seq = (3, 2, 1) if order == 'desc' else (1, 2, 3)
+            all_pets = [_pet_payload(i, name=f'精灵{i}') for i in ids_seq]
             return httpx2.Response(200, json=all_pets[offset : offset + limit])
         if path == '/v2/skill':
             if request.url.params.get('min_power') == '200':
@@ -246,6 +249,16 @@ def test_client_get_list_iter_get_many_resolve_and_errors():
             collected = [p.id async for p in client.pet.iter(page_size=2)]
             assert collected == [1, 2, 3]
             assert len(recorded_urls) - before_iter == 2
+
+            # 倒序列表与倒序自动分页
+            desc_page = await client.pet.list(order='desc', limit=2)
+            assert [p.id for p in desc_page] == [3, 2]
+            assert 'order=desc' in recorded_urls[-1]
+
+            collected_desc = [
+                p.id async for p in client.pet.iter(order='desc', page_size=2)
+            ]
+            assert collected_desc == [3, 2, 1]
 
             # get_many：自动去重并按 chunk_size=2 分片
             before_many = len(recorded_urls)

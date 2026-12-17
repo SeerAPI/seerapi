@@ -21,7 +21,7 @@ def resources_cmd(ctx: CliContext) -> None:
             'filters': [
                 param.name
                 for param in meta.list_params
-                if param.name not in {'offset', 'limit'}
+                if param.name not in {'order', 'offset', 'limit'}
             ],
             'assets': [asset.attr_name for asset in meta.assets],
         }

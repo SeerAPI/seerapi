@@ -121,6 +121,7 @@ def client(database, builtin_queries):
         ('ids=2&ids=4&type_id=101', [4]),
         ('ids=1&type_id=101', []),
         ('ids=1&ids=3&ids=4&type_id=101&offset=1&limit=1', [4]),
+        ('ids=1&ids=3&ids=4&type_id=101&order=desc', [4, 3]),
     ],
 )
 def test_builtin_filters_with_real_conversion(client, resource, query, expected):
@@ -131,7 +132,8 @@ def test_builtin_filters_with_real_conversion(client, resource, query, expected)
 
 @pytest.mark.parametrize('resource', ['pet', 'skill'])
 @pytest.mark.parametrize(
-    'query', ['ids=bad', 'ids=1&ids=', 'type_id=bad', 'limit=0', 'unknown=1']
+    'query',
+    ['ids=bad', 'ids=1&ids=', 'type_id=bad', 'limit=0', 'order=down', 'unknown=1'],
 )
 def test_invalid_parameters(client, resource, query):
     assert client.get(f'/v2/{resource}?{query}').status_code == 422
@@ -142,7 +144,7 @@ def test_builtin_openapi_and_details(client):
     for resource in ('pet', 'skill'):
         operation = paths[f'/v2/{resource}']['get']
         parameters = {item['name']: item for item in operation['parameters']}
-        assert {'ids', 'type_id', 'name', 'offset', 'limit'} <= set(parameters)
+        assert {'ids', 'order', 'type_id', 'name', 'offset', 'limit'} <= set(parameters)
         assert all(item['in'] == 'query' for item in parameters.values())
         assert parameters['ids']['schema']['items']['type'] == 'integer'
         assert '精确匹配' in parameters['type_id']['description']

@@ -131,12 +131,13 @@ equip = await client.equip.get(50)
 meta = await client.metadata.get()
 ```
 
-##### `client.<resource>.list(*, ids=None, offset=0, limit=20, ...)`
+##### `client.<resource>.list(*, ids=None, order='asc', offset=0, limit=20, ...)`
 
 获取单页资源列表，支持按各资源对应的业务字段筛选。
 
 **参数：**
 - `ids` (`Sequence[int] | None`): 按 ID 列表精确过滤
+- `order` (`Literal['asc', 'desc']`): 按资源 ID 的排序方向，默认为 `'asc'`（支持 `'desc'` 倒序）
 - `offset` (`int`): 偏移量，默认为 `0`
 - `limit` (`int`): 单页条数，默认为 `20`（最大 `100`）
 - 其余关键字参数因资源而异（例如精灵支持 `name`、`type_id`、`skill_id`，技能支持 `name`、`min_power`、`max_power`、`must_hit` 等），在 IDE 中可直接自动补全。
@@ -157,7 +158,7 @@ skills = await client.skill.list(
 )
 ```
 
-##### `client.<resource>.iter(*, start_offset=0, page_size=100, ...)`
+##### `client.<resource>.iter(*, order='asc', start_offset=0, page_size=100, ...)`
 
 返回资源的异步迭代器，自动处理翻页；支持与 `list(...)` 相同的全部筛选参数。直接使用 `async for`，无需 `await`。
 

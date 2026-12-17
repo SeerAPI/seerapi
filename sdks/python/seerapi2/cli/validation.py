@@ -155,7 +155,7 @@ def parse_filters(
     param_map = {
         param.name: param
         for param in meta.list_params
-        if param.name not in {'offset', 'limit'}
+        if param.name not in {'order', 'offset', 'limit'}
     }
     parsed: dict[str, Any] = {}
     for entry in raw_filters:

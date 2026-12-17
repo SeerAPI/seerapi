@@ -138,9 +138,14 @@ def create_resource_router(
         ):
             return _not_modified_response(etag)
 
+        order_clause = (
+            col(source_type.id).desc()
+            if query.order == 'desc'
+            else col(source_type.id).asc()
+        )
         statement = (
             statement.order_by(None)
-            .order_by(source_type.id)
+            .order_by(order_clause)
             .offset(query.offset)
             .limit(query.limit)
         )

@@ -29,11 +29,11 @@ seerapi2 list skill -f type_id=3 -f min_power=100 -f max_power=160 -f must_hit=t
 # 按多个 ID 精确拉取精灵
 seerapi2 list pet --ids 1,2,3 --fields id,name
 
-# 按名称子串搜索
-seerapi2 list pet -f name="布布" --limit 10 --fields id,name
+# 按名称子串搜索并按 ID 倒序取最新 10 条
+seerapi2 list pet -f name="布布" --order desc --limit 10 --fields id,name
 ```
 
-V2 `list` 直接返回 JSON 数组；翻页使用 `--offset` 与 `--limit`（1–100），或用 `--all --max-items 50` 限制自动翻页上限。
+V2 `list` 直接返回 JSON 数组；支持 `--order asc|desc` 指定按 ID 排序方向，翻页使用 `--offset` 与 `--limit`（1–100），或用 `--all --max-items 50` 限制自动翻页上限。
 
 ## 4. 资源名或筛选名纠错
 

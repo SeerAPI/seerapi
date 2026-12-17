@@ -32,7 +32,7 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
    - 快照元数据 → `seerapi2 metadata [--fields]`
    - 已知 ID → `seerapi2 get <resource> <id> [--fields] [--with-asset-urls]`
    - 批量 ID → `seerapi2 list <resource> --ids 1,2,3 [--fields]`
-   - 业务条件筛选 → `seerapi2 list <resource> -f name="布布" -f type_id=1 --limit 20 [--fields]`
+   - 业务条件筛选 → `seerapi2 list <resource> -f name="布布" -f type_id=1 --order desc --limit 20 [--fields]`
    - 获取二进制资源 URL / 下载 → `seerapi2 asset url <path>` / `seerapi2 asset download <path> -o <file>`
 
 ## 硬性规则
@@ -51,7 +51,7 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 | `resources` | 离线列出全部资源、`filters` 与 `assets` |
 | `describe <r> [--fields]` | 离线查看 JSON Schema、筛选参数与二进制资源字段 |
 | `get <r> <id> [--fields] [--with-asset-urls]` | 按 ID 获取单条资源 |
-| `list <r> [--ids] [--offset] [--limit] [-f k=v] [--all] [--max-items] [--fields] [--with-asset-urls]` | 带业务筛选查询列表 |
+| `list <r> [--ids] [--order asc\|desc] [--offset] [--limit] [-f k=v] [--all] [--max-items] [--fields] [--with-asset-urls]` | 带业务筛选与排序查询列表 |
 | `asset url <path> [--platform unity\|flash\|html5]` | 解析二进制资源完整 URL |
 | `asset download <path> -o <file> [--platform ...]` | 下载二进制资源到本地 |
 

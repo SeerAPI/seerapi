@@ -23,6 +23,13 @@ from seerapi2.cli.validation import (
     default=None,
     help='Comma-separated resource IDs (e.g. --ids 1,2,3).',
 )
+@click.option(
+    '--order',
+    type=click.Choice(['asc', 'desc'], case_sensitive=False),
+    default='asc',
+    show_default=True,
+    help='Sort direction by resource ID.',
+)
 @click.option('--offset', default=0, type=int, show_default=True)
 @click.option('--limit', default=20, type=int, show_default=True)
 @click.option(
@@ -61,6 +68,7 @@ def list_cmd(
     ctx: CliContext,
     resource: str,
     raw_ids: str | None,
+    order: str,
     offset: int,
     limit: int,
     raw_filters: tuple[str, ...],
@@ -93,6 +101,9 @@ def list_cmd(
             filter_kwargs['ids'] = [*filter_kwargs['ids'], *ids]
         else:
             filter_kwargs['ids'] = ids
+
+    if any(param.name == 'order' for param in meta.list_params):
+        filter_kwargs['order'] = order.lower()
 
     field_list = [f.strip() for f in fields.split(',') if f.strip()] if fields else None
 

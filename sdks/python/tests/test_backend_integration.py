@@ -94,6 +94,7 @@ def test_end_to_end_with_real_backends(tmp_path: Path):
                 resource_id=1,
             )
             avatar = AvatarHeadORM(id=1, name='测试头像', desc='desc', icon_id=42)
+            avatar2 = AvatarHeadORM(id=2, name='测试头像2', desc='desc2', icon_id=42)
             buff = BuffORM(
                 id=1,
                 desc='测试回血效果',
@@ -101,10 +102,21 @@ def test_end_to_end_with_real_backends(tmp_path: Path):
                 buff_type=0,
                 icon=[10, 20],
             )
-            for obj in (elem, combo, gender, pet, avatar, buff):
+            for obj in (elem, combo, gender, pet, avatar, avatar2, buff):
                 populate_asset_paths(obj)
             session.add_all(
-                [meta, elem, combo, gender, vipbuff, mount_type, pet, avatar, buff]
+                [
+                    meta,
+                    elem,
+                    combo,
+                    gender,
+                    vipbuff,
+                    mount_type,
+                    pet,
+                    avatar,
+                    avatar2,
+                    buff,
+                ]
             )
             await session.commit()
 
@@ -153,6 +165,12 @@ def test_end_to_end_with_real_backends(tmp_path: Path):
                 avatar_img = await fetched_avatar.assets.icon.fetch()
                 assert avatar_img is not None
                 assert avatar_img.content == b'\x89PNG-AVATAR-42'
+
+                # 4.1 列表正序与倒序排序（真实后端执行）
+                avatars_asc = await client.avatar_head.list()
+                assert [a.id for a in avatars_asc] == [1, 2]
+                avatars_desc = await client.avatar_head.list(order='desc')
+                assert [a.id for a in avatars_desc] == [2, 1]
 
                 # 5. Buff 多值资产并发拉取
                 fetched_buff = await client.buff.get(1)

@@ -10,7 +10,7 @@ from inspect import (
     isgeneratorfunction,
     signature,
 )
-from typing import Generic, TypeVar, get_type_hints
+from typing import Generic, Literal, TypeVar, get_type_hints
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 from sqlmodel import SQLModel
@@ -25,6 +25,9 @@ class ListQuery(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
     ids: list[int] = Field(default_factory=list, description='资源 ID 列表')
+    order: Literal['asc', 'desc'] = Field(
+        default='asc', description='按资源 ID 的排序方向'
+    )
     offset: int = Field(default=0, ge=0, description='跳过的资源数量')
     limit: int = Field(default=20, ge=1, le=100, description='最多返回的资源数量')
 
@@ -67,14 +70,16 @@ def _validate_params(model: type[ListQuery]) -> None:
         if base is ListQuery:
             break
         if reserved.intersection(get_annotations(base)):
-            raise TypeError('查询模型不能重新定义公共分页字段 offset、limit')
+            raise TypeError(
+                '查询模型不能重新定义公共列表字段 ids、order、offset、limit'
+            )
     names: set[str] = set()
     for name, field in model.model_fields.items():
         if name in reserved and (
             field.alias not in (None, name)
             or field.validation_alias not in (None, name)
         ):
-            raise TypeError('查询模型不能修改公共分页字段的别名')
+            raise TypeError('查询模型不能修改公共列表字段的别名')
         aliases = {field.alias or name}
         if isinstance(field.validation_alias, str):
             aliases.add(field.validation_alias)
