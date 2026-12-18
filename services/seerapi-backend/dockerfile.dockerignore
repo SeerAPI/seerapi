@@ -6,9 +6,13 @@
 !packages/*/pyproject.toml
 !packages/seerapi-assets/**
 !packages/seerapi-models/**
+!sdks/
+!sdks/python/
+!sdks/python/pyproject.toml
 !services/
 !services/*/
 !services/*/pyproject.toml
+!services/seerapi-backend/LICENSE
 !services/seerapi-backend/README.md
 !services/seerapi-backend/seerapi_backend/**
 !services/seerapi-backend/scripts/**

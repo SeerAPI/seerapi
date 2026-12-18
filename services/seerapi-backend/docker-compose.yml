@@ -5,7 +5,7 @@ services:
       context: ../..
       dockerfile: services/seerapi-backend/dockerfile
       target: server
-    image: seerapi/seerapi-backend:latest
+    image: ghcr.io/seerapi/seerapi-backend:latest
     container_name: seerapi-server
     restart: unless-stopped
     ports:
@@ -35,7 +35,7 @@ services:
       context: ../..
       dockerfile: services/seerapi-backend/dockerfile
       target: updater
-    image: seerapi/seerapi-snapshot-updater:latest
+    image: ghcr.io/seerapi/seerapi-snapshot-updater:latest
     container_name: seerapi-snapshot-updater
     restart: unless-stopped
     ports:

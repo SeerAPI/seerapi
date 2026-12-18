@@ -3,7 +3,7 @@ services:
     build:
       context: ../..
       dockerfile: services/assets-backend/dockerfile
-    image: seerapi/assets-server:latest
+    image: ghcr.io/seerapi/seerapi-assets-backend:latest
     container_name: assets-server
     restart: unless-stopped
     ports:

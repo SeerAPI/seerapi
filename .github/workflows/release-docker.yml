@@ -1,0 +1,309 @@
+name: Release Docker
+
+on:
+  push:
+    branches:
+      - main
+      - v2
+    tags:
+      - "v*"
+      - "seerapi-backend/v*"
+      - "assets-backend/v*"
+      - "seerapi-assets-backend/v*"
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "选择要发布的服务镜像"
+        type: choice
+        required: true
+        default: "all"
+        options:
+          - all
+          - seerapi-backend
+          - seerapi-assets-backend
+      tag:
+        description: "自定义镜像标签（留空则使用各服务 pyproject.toml 版本号）"
+        type: string
+        required: false
+        default: ""
+      push_latest:
+        description: "是否同时推送 latest 标签（仅手动触发时生效）"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  parse-target:
+    name: Parse release targets
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.parse.outputs.mode }}
+      version: ${{ steps.parse.outputs.version }}
+      verify_version: ${{ steps.parse.outputs.verify_version }}
+      push_latest: ${{ steps.parse.outputs.push_latest }}
+      has_targets: ${{ steps.parse.outputs.has_targets }}
+      targets: ${{ steps.parse.outputs.targets }}
+    steps:
+      - name: Checkout (for branch diff detection)
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve targets and version
+        id: parse
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          INPUT_SERVICE: ${{ inputs.service }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PUSH_LATEST: ${{ inputs.push_latest }}
+        run: |
+          set -euo pipefail
+
+          BACKEND_TARGETS='[
+            {"image": "seerapi-backend", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "server", "description": "SeerAPI V2 read-only game data API service"},
+            {"image": "seerapi-snapshot-updater", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "updater", "description": "SeerAPI V2 sidecar PostgreSQL snapshot updater"}
+          ]'
+          ASSETS_TARGETS='[
+            {"image": "seerapi-assets-backend", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "runner", "description": "SeerAPI standalone static asset service"}
+          ]'
+          ALL_TARGETS='[
+            {"image": "seerapi-backend", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "server", "description": "SeerAPI V2 read-only game data API service"},
+            {"image": "seerapi-snapshot-updater", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "updater", "description": "SeerAPI V2 sidecar PostgreSQL snapshot updater"},
+            {"image": "seerapi-assets-backend", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "runner", "description": "SeerAPI standalone static asset service"}
+          ]'
+
+          MODE=""
+          VERSION=""
+          VERIFY_VERSION="false"
+          PUSH_LATEST="false"
+          TARGETS_JSON="[]"
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            MODE="dispatch"
+            case "$INPUT_SERVICE" in
+              all)
+                TARGETS_JSON="$ALL_TARGETS"
+                ;;
+              seerapi-backend)
+                TARGETS_JSON="$BACKEND_TARGETS"
+                ;;
+              seerapi-assets-backend)
+                TARGETS_JSON="$ASSETS_TARGETS"
+                ;;
+              *)
+                echo "Error: unknown service '$INPUT_SERVICE'"
+                exit 1
+                ;;
+            esac
+            VERSION="${INPUT_TAG#v}"
+            PUSH_LATEST="$INPUT_PUSH_LATEST"
+          elif [ "$REF_TYPE" = "branch" ]; then
+            MODE="branch"
+            BUILD_BACKEND="false"
+            BUILD_ASSETS="false"
+
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              echo "No valid base commit ($BEFORE_SHA); building all service images."
+              BUILD_BACKEND="true"
+              BUILD_ASSETS="true"
+            else
+              CHANGED_FILES="$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA")"
+              echo "Changed files:"
+              echo "$CHANGED_FILES"
+              while IFS= read -r file; do
+                [ -z "$file" ] && continue
+                case "$file" in
+                  pyproject.toml|uv.lock|sdks/python/pyproject.toml|packages/seerapi-assets/*|.github/workflows/release-docker.yml)
+                    BUILD_BACKEND="true"
+                    BUILD_ASSETS="true"
+                    ;;
+                  packages/seerapi-models/*|services/seerapi-backend/*)
+                    BUILD_BACKEND="true"
+                    ;;
+                  services/assets-backend/*)
+                    BUILD_ASSETS="true"
+                    ;;
+                esac
+              done <<< "$CHANGED_FILES"
+            fi
+
+            if [ "$BUILD_BACKEND" = "true" ] && [ "$BUILD_ASSETS" = "true" ]; then
+              TARGETS_JSON="$ALL_TARGETS"
+            elif [ "$BUILD_BACKEND" = "true" ]; then
+              TARGETS_JSON="$BACKEND_TARGETS"
+            elif [ "$BUILD_ASSETS" = "true" ]; then
+              TARGETS_JSON="$ASSETS_TARGETS"
+            else
+              TARGETS_JSON="[]"
+            fi
+          else
+            MODE="tag"
+            VERIFY_VERSION="true"
+            if [[ "$REF_NAME" == *"/v"* ]]; then
+              PACKAGE="${REF_NAME%%/v*}"
+              VERSION="${REF_NAME##*/v}"
+              case "$PACKAGE" in
+                seerapi-backend)
+                  TARGETS_JSON="$BACKEND_TARGETS"
+                  ;;
+                assets-backend|seerapi-assets-backend)
+                  TARGETS_JSON="$ASSETS_TARGETS"
+                  ;;
+                *)
+                  echo "Error: unknown service '$PACKAGE' in tag '$REF_NAME'"
+                  exit 1
+                  ;;
+              esac
+            else
+              VERSION="${REF_NAME#v}"
+              TARGETS_JSON="$ALL_TARGETS"
+            fi
+          fi
+
+          COMPACT_TARGETS="$(echo "$TARGETS_JSON" | tr -d '\n' | sed 's/  */ /g')"
+          HAS_TARGETS="true"
+          if [ "$COMPACT_TARGETS" = "[]" ]; then
+            HAS_TARGETS="false"
+          fi
+
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "targets=$COMPACT_TARGETS" >> "$GITHUB_OUTPUT"
+          echo "has_targets=$HAS_TARGETS" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "verify_version=$VERIFY_VERSION" >> "$GITHUB_OUTPUT"
+          echo "push_latest=$PUSH_LATEST" >> "$GITHUB_OUTPUT"
+          echo "Mode: $MODE, has_targets=$HAS_TARGETS"
+          echo "Targets: $COMPACT_TARGETS"
+          echo "Version: ${VERSION:-<auto>}, verify_version=$VERIFY_VERSION, push_latest=$PUSH_LATEST"
+
+  release:
+    name: Build & Push ${{ matrix.target.image }}
+    needs: parse-target
+    if: needs.parse-target.outputs.has_targets == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJson(needs.parse-target.outputs.targets) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify and resolve image version
+        id: version
+        shell: bash
+        env:
+          MODE: ${{ needs.parse-target.outputs.mode }}
+          SERVICE_PATH: ${{ matrix.target.service_path }}
+          TAG_VERSION: ${{ needs.parse-target.outputs.version }}
+          VERIFY_VERSION: ${{ needs.parse-target.outputs.verify_version }}
+          FORCE_LATEST: ${{ needs.parse-target.outputs.push_latest }}
+          REF_NAME: ${{ github.ref_name }}
+          SHORT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          PROJECT_VERSION="$(python3 -c 'import os, pathlib, tomllib; print(tomllib.loads((pathlib.Path(os.environ["SERVICE_PATH"]) / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])')"
+
+          IS_STABLE="false"
+          MAJOR=""
+          MAJOR_MINOR=""
+          SHOULD_PUSH_LATEST="false"
+
+          if [ "$MODE" = "branch" ]; then
+            RESOLVED_VERSION="${REF_NAME}-${SHORT_SHA:0:7}"
+          else
+            if [ "$VERIFY_VERSION" = "true" ]; then
+              if [ "$PROJECT_VERSION" != "$TAG_VERSION" ]; then
+                echo "Error: $SERVICE_PATH/pyproject.toml version ($PROJECT_VERSION) does not match tag version ($TAG_VERSION)"
+                exit 1
+              fi
+              RESOLVED_VERSION="$TAG_VERSION"
+            elif [ -n "$TAG_VERSION" ]; then
+              RESOLVED_VERSION="$TAG_VERSION"
+            else
+              RESOLVED_VERSION="$PROJECT_VERSION"
+            fi
+
+            # 仅纯正式版 X.Y.Z（无预发布后缀）在 Tag 发布时自动生成 major/minor/latest 标签
+            if [[ "$RESOLVED_VERSION" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
+              MAJOR="${BASH_REMATCH[1]}"
+              MAJOR_MINOR="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+              if [ "$VERIFY_VERSION" = "true" ]; then
+                IS_STABLE="true"
+              fi
+            fi
+
+            if [ "$IS_STABLE" = "true" ] || [ "$FORCE_LATEST" = "true" ]; then
+              SHOULD_PUSH_LATEST="true"
+            fi
+          fi
+
+          echo "value=$RESOLVED_VERSION" >> "$GITHUB_OUTPUT"
+          echo "is_stable=$IS_STABLE" >> "$GITHUB_OUTPUT"
+          echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
+          echo "major_minor=$MAJOR_MINOR" >> "$GITHUB_OUTPUT"
+          echo "push_latest=$SHOULD_PUSH_LATEST" >> "$GITHUB_OUTPUT"
+          echo "Resolved version: $RESOLVED_VERSION (mode=$MODE, project=$PROJECT_VERSION, stable=$IS_STABLE, latest=$SHOULD_PUSH_LATEST)"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.target.image }}
+          flavor: |
+            latest=false
+          tags: |
+            type=ref,event=branch,enable=${{ needs.parse-target.outputs.mode == 'branch' }}
+            type=raw,value=${{ steps.version.outputs.value }},enable=${{ needs.parse-target.outputs.mode != 'branch' }}
+            type=raw,value=${{ steps.version.outputs.major_minor || 'unused' }},enable=${{ steps.version.outputs.is_stable == 'true' }}
+            type=raw,value=${{ steps.version.outputs.major || 'unused' }},enable=${{ steps.version.outputs.is_stable == 'true' }}
+            type=raw,value=latest,enable=${{ steps.version.outputs.push_latest == 'true' }}
+            type=sha,prefix=sha-,format=short
+          labels: |
+            org.opencontainers.image.title=${{ matrix.target.image }}
+            org.opencontainers.image.description=${{ matrix.target.description }}
+            org.opencontainers.image.version=${{ steps.version.outputs.value }}
+            org.opencontainers.image.licenses=MIT
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.target.dockerfile }}
+          target: ${{ matrix.target.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.target.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target.image }}

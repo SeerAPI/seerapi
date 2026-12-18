@@ -5,6 +5,9 @@
 !packages/*/
 !packages/*/pyproject.toml
 !packages/seerapi-assets/**
+!sdks/
+!sdks/python/
+!sdks/python/pyproject.toml
 !services/
 !services/*/
 !services/*/pyproject.toml

@@ -174,3 +174,44 @@ jobs:
           OPENAPI_INPUT: ${{ github.workspace }}/output/v2/openapi.json
           DB_FILE_NAME: file:${{ github.workspace }}/schema-only.db
         run: pnpm -r run build
+
+  build-docker:
+    name: Docker build (${{ matrix.service.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - image: seerapi-backend
+            dockerfile: services/seerapi-backend/dockerfile
+            target: server
+            smoke_cmd: python -c "import asyncpg, psycopg, seerapi_backend.app"
+          - image: seerapi-snapshot-updater
+            dockerfile: services/seerapi-backend/dockerfile
+            target: updater
+            smoke_cmd: sh -c "seerapi-updater --help >/dev/null && seerapi-publish-snapshot --help >/dev/null && python -c 'import httpx2, asyncpg'"
+          - image: seerapi-assets-backend
+            dockerfile: services/assets-backend/dockerfile
+            target: runner
+            smoke_cmd: python -c "import seerapi_assets_backend.app"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.service.dockerfile }}
+          target: ${{ matrix.service.target }}
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: ${{ matrix.service.image }}:ci
+          cache-from: type=gha,scope=ci-${{ matrix.service.image }}
+          cache-to: ${{ github.event_name == 'push' && format('type=gha,mode=max,scope=ci-{0}', matrix.service.image) || '' }}
+
+      - name: Smoke test image
+        run: docker run --rm ${{ matrix.service.image }}:ci ${{ matrix.service.smoke_cmd }}
