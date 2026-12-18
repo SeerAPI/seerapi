@@ -62,7 +62,12 @@ reportImplicitAbstractClass = "error"
 [tool.ruff]
 line-length = 88
 target-version = "py311"
-exclude = ["./scripts", "./docs"]
+exclude = [
+    "./scripts",
+    "./docs",
+    "./packages/seerapi-models/seerapi_models/core/conversion/__init__.pyi",
+]
+force-exclude = true
 
 [tool.ruff.format]
 quote-style = "single"

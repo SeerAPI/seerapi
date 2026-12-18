@@ -40,5 +40,9 @@ module-name = "seerapi_models"
 [tool.uv.sources]
 seerapi-assets = { workspace = true }
 
+[tool.ruff]
+extend = "../../pyproject.toml"
+extend-exclude = ["./seerapi_models/core/conversion/__init__.pyi"]
+
 [dependency-groups]
 dev = ["aiosqlite>=0.20.0", "pytest>=9.0.1", "pytest-asyncio>=1.0.0"]
