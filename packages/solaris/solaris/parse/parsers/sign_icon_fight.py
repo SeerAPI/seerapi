@@ -19,6 +19,7 @@ class ItemItem(TypedDict):
     sp_icon: list[str]
     sp_tips: list[str]
     tips: str
+    args_type: int
     id: int
     is_show_num: int
     show_monster: list[str]
@@ -66,6 +67,7 @@ class SignIconFightParser(BaseParser[_SignIconFightConfig]):
                 # 按照 C# 代码的顺序严格读取字段
                 des = reader.ReadUTFBytesWithLength()
                 num_des = reader.ReadUTFBytesWithLength()
+                args_type = reader.ReadSignedInt()
                 class_name = reader.ReadUTFBytesWithLength()
                 dec = reader.ReadUTFBytesWithLength()
 
@@ -131,6 +133,7 @@ class SignIconFightParser(BaseParser[_SignIconFightConfig]):
                     'sp_icon': sp_icon,
                     'sp_tips': sp_tips,
                     'tips': tips,
+                    'args_type': args_type,
                     'id': item_id,
                     'is_show_num': is_show_num,
                     'show_monster': show_monster,
