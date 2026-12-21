@@ -1574,7 +1574,7 @@ wheels = [
 
 [[package]]
 name = "seer-config-parser"
-version = "2026.12.17"
+version = "2026.12.18"
 source = { editable = "packages/seer-config-parser" }
 dependencies = [
     { name = "click" },
