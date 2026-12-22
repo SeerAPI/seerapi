@@ -8,6 +8,7 @@ from seerapi_models.glossary import (
     GlossaryEntryORM,
     PetGlossaryEntryLink,
 )
+from solaris.analyze.analyzers.pet._general import MAX_PET_ID
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.utils import split_string_arg
 
@@ -28,7 +29,7 @@ class GlossaryAnalyzer(BaseDataSourceAnalyzer):
         pet_ids = {
             item['id']
             for item in monsters_config['monsters']['monster']
-            if item['id'] <= 9999
+            if item['id'] <= MAX_PET_ID
         }
         effect_des_config: 'EffectDesConfig' = self._get_data('unity', 'effectDes.json')
         for item in effect_des_config['root']['item']:

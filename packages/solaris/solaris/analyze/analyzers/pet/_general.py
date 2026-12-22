@@ -36,6 +36,9 @@ from typing import TypeVar
 
 T = TypeVar('T', bound=Hashable)
 
+# monsters 混有皮肤资源，精灵 ID 上限为 20000。
+MAX_PET_ID = 20000
+
 
 def merge_dict_item(
     target: MutableMapping[T, Any], source: Mapping[T, Any], key: T
@@ -108,7 +111,7 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
         for pet in unity_data:
             pet_id = pet['id']
             # monsters 混有皮肤资源且未按 ID 排序，过滤单条记录后仍须继续遍历。
-            if pet_id > 9999:
+            if pet_id > MAX_PET_ID:
                 continue
 
             # Flash 补齐 Unity 未提供的字段；复制后合并，避免污染共享源数据。
