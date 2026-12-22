@@ -7,7 +7,9 @@ from seerapi_models.metadata import ApiMetadataBase
 from solaris.settings import ENV_PREFIX, SETTINGS_CONFIG, BaseSettings
 
 
-class ApiMetadataSettings(ApiMetadataBase, BaseSettings): ...  # pyright: ignore[reportIncompatibleMethodOverride]
+# BaseSettings 必须排在 ApiMetadataBase (SQLModel) 之前，否则 SQLModel.__init__
+# 会覆盖 pydantic_settings.BaseSettings.__init__，导致 SOLARIS_* 环境变量无法生效。
+class ApiMetadataSettings(BaseSettings, ApiMetadataBase): ...  # pyright: ignore[reportIncompatibleMethodOverride]
 
 
 class DataSourceDirSettings(BaseSettings):
