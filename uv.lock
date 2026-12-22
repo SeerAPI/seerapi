@@ -1777,7 +1777,7 @@ tests = [{ name = "pytest", specifier = ">=9.0.1" }]
 
 [[package]]
 name = "seerapi-solaris"
-version = "200.0.0b1"
+version = "200.0.0b2"
 source = { editable = "packages/solaris" }
 dependencies = [
     { name = "anycrc" },

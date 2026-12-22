@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi-solaris"
-version = "200.0.0b1"
+version = "200.0.0b2"
 description = "赛尔号客户端数据分析与整理工具"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 readme = "README.md"
