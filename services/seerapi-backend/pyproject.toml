@@ -20,6 +20,7 @@ dependencies = [
     "sqlmodel>=0.0.45",
     "aiosqlite>=0.20.0",
     "uvicorn>=0.30,<1.0",
+    "scalar-fastapi>=1.15.0",
 ]
 
 [project.optional-dependencies]

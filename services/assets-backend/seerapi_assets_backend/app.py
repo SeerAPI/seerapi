@@ -10,6 +10,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi import Path as PathParameter
 from fastapi.staticfiles import StaticFiles
+from scalar_fastapi import add_scalar_reference
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from seerapi_assets import AssetRoute
@@ -116,6 +117,8 @@ def create_app(asset_root: str | Path) -> FastAPI:
             methods=['HEAD'],
             include_in_schema=False,
         )
+
+    add_scalar_reference(app, route='docs')
     return app
 
 

@@ -12,6 +12,7 @@ dependencies = [
     "seerapi-assets>=200.0.0b1,<201.0.0",
     "fastapi>=0.162,<1.0",
     "uvicorn>=0.30,<1.0",
+    "scalar-fastapi>=1.15.0",
 ]
 
 [dependency-groups]

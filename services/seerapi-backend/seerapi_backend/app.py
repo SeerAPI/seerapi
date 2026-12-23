@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 import os
 
 from fastapi import FastAPI
+from scalar_fastapi import add_scalar_reference
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from seerapi_models.core.api import ResourceSpec
@@ -92,6 +93,8 @@ def create_app(
             ),
             prefix='/v2',
         )
+
+    add_scalar_reference(app, route='docs')
     return app
 
 
