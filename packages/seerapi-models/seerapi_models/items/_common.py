@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING, Optional
 
+from sqlalchemy import BigInteger
 from sqlmodel import Field, Relationship
 
 from seerapi_assets import routes as asset_routes
@@ -26,7 +27,7 @@ class ItemBase(BaseResModel):
     desc: str | None = Field(
         default=None, description='物品描述，可能为空（在游戏内显示为默认描述）'
     )
-    max: int = Field(description='物品最大数量')
+    max: int = Field(description='物品最大数量', sa_type=BigInteger)
 
     @classmethod
     def resource_name(cls) -> str:
@@ -65,7 +66,7 @@ class ItemORM(ItemBase, table=True):
 
 class ItemCategory(BaseResModel):
     name: str = Field(description='物品分类名称')
-    max: int = Field(description='物品最大数量')
+    max: int = Field(description='物品最大数量', sa_type=BigInteger)
 
     @classmethod
     def resource_name(cls) -> str:

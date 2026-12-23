@@ -317,6 +317,14 @@ def test_publisher_ddl_and_sqlite_import_skips_computed_columns(tmp_path):
             if constraint.__class__.__name__ == 'ForeignKeyConstraint':
                 str(AddConstraint(constraint).compile(dialect=pg_dialect))
 
+    for table_name in ('slot_b.item', 'slot_b.item_category'):
+        ddl = str(
+            CreateTable(
+                cloned.tables[table_name], include_foreign_key_constraints=[]
+            ).compile(dialect=pg_dialect)
+        )
+        assert 'max BIGINT NOT NULL' in ddl
+
     # 2. 用 SQLite 模拟源库与目标库，验证 UTCDateTime + 计算列 + 跳过 resource_hash。
     src_path = tmp_path / 'source.db'
     dst_path = tmp_path / 'target.db'
