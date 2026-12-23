@@ -16,6 +16,10 @@ from sqlalchemy import (
     select,
     text,
 )
+from sqlalchemy import (
+    Enum as SAEnum,
+)
+from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, async_sessionmaker
 from sqlalchemy.schema import AddConstraint, CreateIndex, CreateTable
 from sqlmodel import SQLModel
@@ -168,11 +172,40 @@ async def _recreate_slot_schema(
     await conn.execute(text(f'CREATE SCHEMA "{schema}"'))
 
 
+def _create_native_enum_types(
+    sync_conn: Connection,
+    target_metadata: MetaData,
+) -> None:
+    """在支持原生 ENUM 的方言（如 PostgreSQL）上提前创建枚举类型。
+
+    直接执行 CreateTable 不会触发 MetaData.create_all 的 before_create 事件，
+    必须在建表前显式创建。
+    """
+    if not sync_conn.dialect.supports_native_enum:
+        return
+    seen: set[tuple[str | None, str | None]] = set()
+    for table in target_metadata.tables.values():
+        for column in table.columns:
+            col_type = column.type
+            if not (
+                isinstance(col_type, SAEnum)
+                and col_type.native_enum
+                and col_type.create_type
+            ):
+                continue
+            key = (col_type.schema, col_type.name)
+            if col_type.name is not None and key in seen:
+                continue
+            seen.add(key)
+            col_type.create(sync_conn, checkfirst=True)
+
+
 async def _create_tables_without_fks(
     conn: AsyncConnection,
     target_metadata: MetaData,
 ) -> list[ForeignKeyConstraint]:
     """先建不含外键的表以便无特权高速批量导入，同时收集全部外键稍后统一校验添加。"""
+    await conn.run_sync(_create_native_enum_types, target_metadata)
     foreign_keys: list[ForeignKeyConstraint] = []
     for table in target_metadata.tables.values():
         table_fks = [
