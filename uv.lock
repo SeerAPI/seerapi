@@ -1701,7 +1701,7 @@ dev = [
 
 [[package]]
 name = "seerapi-models"
-version = "200.0.0b1"
+version = "200.0.0b2"
 source = { editable = "packages/seerapi-models" }
 dependencies = [
     { name = "pydantic" },
