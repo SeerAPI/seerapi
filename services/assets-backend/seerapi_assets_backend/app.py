@@ -72,8 +72,8 @@ def create_app(asset_root: str | Path) -> FastAPI:
         title='SeerAPI 二进制资源访问接口',
         version='2',
         description='按公开资源路径返回 PNG 图片。支持 HEAD、条件请求和字节范围请求。',
-        openapi_url='/doc',
-        docs_url='/openapi',
+        openapi_url='/docs/v2/openapi.json',
+        docs_url=None,
         redoc_url=None,
     )
     for route in ASSET_ROUTES:
@@ -118,7 +118,7 @@ def create_app(asset_root: str | Path) -> FastAPI:
             include_in_schema=False,
         )
 
-    add_scalar_reference(app, route='docs')
+    add_scalar_reference(app, route='/docs/v2')
     return app
 
 

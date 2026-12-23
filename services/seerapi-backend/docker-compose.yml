@@ -24,7 +24,7 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3)"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/docs/v2/openapi.json', timeout=3)"
       interval: 30s
       timeout: 5s
       retries: 3

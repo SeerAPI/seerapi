@@ -58,7 +58,7 @@ def test_pagination_validation(client, query):
 
 
 def test_openapi_has_concrete_models_and_stable_operation_ids(client):
-    schema = client.get('/openapi.json').json()
+    schema = client.get('/docs/v2/openapi.json').json()
     listing = schema['paths']['/v2/error_code']['get']
     detail = schema['paths']['/v2/error_code/{resource_id}']['get']
     assert listing['operationId'] == 'list_error_code'
@@ -92,3 +92,12 @@ def test_builtin_resource_schemas_can_be_generated_without_database():
     }
     assert 'PetGender' in schema['components']['schemas']
     assert '/v2/pet_gender' not in schema['paths']
+
+
+def test_scalar_docs_served_at_v2_path(client):
+    response = client.get('/docs/v2')
+    assert response.status_code == 200
+    assert 'Scalar.createApiReference' in response.text
+    assert '/docs/v2/openapi.json' in response.text
+    for legacy_path in ('/docs', '/openapi.json', '/redoc'):
+        assert client.get(legacy_path).status_code == 404

@@ -233,7 +233,7 @@ def test_symlink_cannot_escape_asset_root(client, tmp_path):
 
 
 def test_openapi_uses_runtime_constraints_and_binary_responses(client):
-    schema = client.get('/doc').json()
+    schema = client.get('/docs/v2/openapi.json').json()
     assert schema['info']['version'] == '2'
     paths = schema['paths']
     assert len(paths) == 29  # buff / bossbuff 共用一个枚举路径。
@@ -260,5 +260,9 @@ def test_openapi_uses_runtime_constraints_and_binary_responses(client):
     sign = paths['/effect/sign/{id}.png']['get']['parameters'][0]
     assert sign['schema']['pattern'] == r'^[0-9]+(?:_[0-9]+)?$'
     assert sign['schema']['examples'] == ['107_9']
-    assert client.get('/openapi').status_code == 200
-    assert '/doc' in client.get('/openapi').text
+    docs_response = client.get('/docs/v2')
+    assert docs_response.status_code == 200
+    assert 'Scalar.createApiReference' in docs_response.text
+    assert '/docs/v2/openapi.json' in docs_response.text
+    for legacy_path in ('/docs', '/doc', '/openapi', '/openapi.json', '/redoc'):
+        assert client.get(legacy_path).status_code == 404

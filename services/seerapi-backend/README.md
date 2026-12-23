@@ -25,8 +25,8 @@ SEERAPI_DATABASE_URL='sqlite+aiosqlite:///path/to/seerapi.db' \
 
 启动后访问：
 
-- 交互式 API 文档：http://127.0.0.1:8000/docs
-- OpenAPI Schema：http://127.0.0.1:8000/openapi.json
+- 交互式 API 文档：http://127.0.0.1:8000/docs/v2
+- OpenAPI Schema：http://127.0.0.1:8000/docs/v2/openapi.json
 
 ## 环境变量
 
@@ -131,7 +131,7 @@ docker compose up -d --build
 docker compose --profile local-pg up -d --build
 ```
 
-所有已发布资源及其完整业务查询参数请直接查看 `/docs` 或 `/openapi.json`。
+所有已发布资源及其完整业务查询参数请直接查看 `/docs/v2` 或 `/docs/v2/openapi.json`。
 
 ### 通用查询参数
 

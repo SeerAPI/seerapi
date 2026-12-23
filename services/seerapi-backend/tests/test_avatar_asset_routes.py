@@ -45,9 +45,9 @@ def test_avatar_routes_generate_urls_without_changing_database(
             )
             assert client.get('/v2/avatar_head').json() == [detail.json()]
             assert client.get('/v2/avatar_head/999').status_code == 404
-            properties = client.get('/openapi.json').json()['components']['schemas'][
-                'AvatarHead'
-            ]['properties']
+            properties = client.get('/docs/v2/openapi.json').json()['components'][
+                'schemas'
+            ]['AvatarHead']['properties']
             assert properties['icon_url']['format'] == 'uri'
             assert 'x-asset-path' in properties['icon_path']
     finally:

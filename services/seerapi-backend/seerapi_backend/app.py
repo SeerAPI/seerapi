@@ -74,7 +74,13 @@ def create_app(
     )
     runtime_fingerprint = compute_runtime_fingerprint(assets.asset_base_urls)
 
-    app = FastAPI(title='SeerAPI', version='2')
+    app = FastAPI(
+        title='SeerAPI',
+        version='2',
+        openapi_url='/docs/v2/openapi.json',
+        docs_url=None,
+        redoc_url=None,
+    )
     app.state.snapshot_manager = snapshot_manager
     app.include_router(
         create_metadata_router(
@@ -94,7 +100,7 @@ def create_app(
             prefix='/v2',
         )
 
-    add_scalar_reference(app, route='docs')
+    add_scalar_reference(app, route='/docs/v2')
     return app
 
 

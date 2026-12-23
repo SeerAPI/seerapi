@@ -146,7 +146,7 @@ def test_invalid_query_returns_422(query_client, query):
 
 
 def test_query_openapi_and_other_routes_are_isolated(query_client):
-    paths = query_client.get('/openapi.json').json()['paths']
+    paths = query_client.get('/docs/v2/openapi.json').json()['paths']
     operation = paths['/v2/error_code']['get']
     parameters = {item['name']: item for item in operation['parameters']}
     assert set(parameters) == {

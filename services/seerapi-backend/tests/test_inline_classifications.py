@@ -305,7 +305,7 @@ def test_mintmark_type_filter_combines_with_series_and_pagination(client):
 
 
 def test_dictionary_endpoints_are_absent_but_nested_schemas_remain(client):
-    schema = client.get('/openapi.json').json()
+    schema = client.get('/docs/v2/openapi.json').json()
     for name in (
         'autocard_cardtype',
         'autocard_element_type',

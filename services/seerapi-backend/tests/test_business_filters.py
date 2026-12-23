@@ -517,7 +517,7 @@ def test_removed_business_parameters_are_rejected(client, resource, parameter, v
 
 
 def test_business_fields_are_documented_in_openapi(client):
-    paths = client.get('/openapi.json').json()['paths']
+    paths = client.get('/docs/v2/openapi.json').json()['paths']
     for binding in resolve_resources():
         operation = paths[f'/v2/{binding.name}']['get']
         parameters = {

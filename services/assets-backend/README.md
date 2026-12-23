@@ -26,8 +26,8 @@ SEERAPI_ASSET_ROOT=/path/to/seer-unity-assets \
 
 - `SEERAPI_ASSET_ROOT` 指向 `seer-unity-assets` 仓库根目录，默认为当前目录下的 `assets`。
 - 服务允许启动时资源目录尚未创建；每次请求直接读取当前文件，资源更新后无需重启。
-- 交互文档：http://127.0.0.1:8099/openapi
-- OpenAPI Schema：http://127.0.0.1:8099/doc
+- 交互文档：http://127.0.0.1:8099/docs/v2
+- OpenAPI Schema：http://127.0.0.1:8099/docs/v2/openapi.json
 
 ### Docker Compose 部署
 
@@ -61,7 +61,7 @@ docker compose up --build -d
 
 ## 可用路由
 
-完整参数说明与源文件映射请查看 `/openapi` 或 `packages/seerapi-assets/seerapi_assets/routes.py`。
+完整参数说明与源文件映射请查看 `/docs/v2` 或 `packages/seerapi-assets/seerapi_assets/routes.py`。
 
 ### 精灵与属性
 

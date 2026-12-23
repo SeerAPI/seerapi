@@ -140,7 +140,7 @@ def test_invalid_parameters(client, resource, query):
 
 
 def test_builtin_openapi_and_details(client):
-    paths = client.get('/openapi.json').json()['paths']
+    paths = client.get('/docs/v2/openapi.json').json()['paths']
     for resource in ('pet', 'skill'):
         operation = paths[f'/v2/{resource}']['get']
         parameters = {item['name']: item for item in operation['parameters']}

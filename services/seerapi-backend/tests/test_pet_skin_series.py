@@ -162,7 +162,7 @@ def test_skin_search_rejects_invalid_ids(client, parameter):
 
 
 def test_openapi_exposes_embedded_models_and_filter_parameters(client):
-    schema = client.get('/openapi.json').json()
+    schema = client.get('/docs/v2/openapi.json').json()
     models = schema['components']['schemas']
     for model in ('PetSkinSeries', 'PetSkinSeriesSubType'):
         assert set(models[model]['properties']) == {'id', 'name'}
