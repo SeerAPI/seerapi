@@ -238,31 +238,37 @@ def test_filtered_resources_include_persisted_classification(
 ):
     response = client.get(f'/v2/{resource}?{query}')
     assert response.status_code == 200, response.text
-    assert len(response.json()) == 1
-    assert response.json()[0][field] == expected
+    items = response.json()['items']
+    assert len(items) == 1
+    assert items[0][field] == expected
     detail = client.get(f'/v2/{resource}/1')
     assert detail.status_code == 200
     assert detail.json()[field] == expected
     # 错误分类编号不能退化为未筛选的列表。
     parameter = query.split('=', 1)[0]
-    assert client.get(f'/v2/{resource}?{parameter}=999').json() == []
+    empty = client.get(f'/v2/{resource}?{parameter}=999').json()
+    assert empty['total'] == 0
+    assert empty['items'] == []
 
 
 def test_parameter_metadata_is_embedded_and_filter_does_not_duplicate_effects(client):
     response = client.get('/v2/skill_effect_type?tag_id=0&pve_effective=true')
     assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]['param'] == [
+    body = response.json()
+    assert body['total'] == 1
+    assert len(body['items']) == 1
+    assert body['items'][0]['param'] == [
         {'position': position, 'param': {'id': 0, 'infos': ['精灵编号']}}
         for position in (0, 1)
     ]
 
 
 def test_filters_combine_before_pagination(client):
-    assert client.get('/v2/autocard?type_id=2&element_type_id=0').json() == []
-    assert client.get('/v2/equip?part_type_id=0&occasion_id=1').json() == []
-    rows = client.get('/v2/item?category_id=0&offset=1&limit=1').json()
-    assert [row['id'] for row in rows] == [2]
+    assert client.get('/v2/autocard?type_id=2&element_type_id=0').json()['items'] == []
+    assert client.get('/v2/equip?part_type_id=0&occasion_id=1').json()['items'] == []
+    page = client.get('/v2/item?category_id=0&offset=1&limit=1').json()
+    assert page['total'] == 5
+    assert [row['id'] for row in page['items']] == [2]
 
 
 def test_nullable_classification_returns_null(client):
@@ -285,8 +291,9 @@ def test_mintmark_type_filter_preserves_dictionary_fields(
 ):
     response = client.get('/v2/mintmark', params={'type_id': type_id})
     assert response.status_code == 200, response.text
-    assert [row['id'] for row in response.json()] == [identity]
-    assert response.json()[0]['type'] == {
+    items = response.json()['items']
+    assert [row['id'] for row in items] == [identity]
+    assert items[0]['type'] == {
         'id': type_id,
         'name': name,
         'description': description,
@@ -296,11 +303,17 @@ def test_mintmark_type_filter_preserves_dictionary_fields(
 def test_mintmark_type_filter_combines_with_series_and_pagination(client):
     assert [
         row['id']
-        for row in client.get('/v2/mintmark?type_id=3&mintmark_class_id=0').json()
+        for row in client.get('/v2/mintmark?type_id=3&mintmark_class_id=0').json()[
+            'items'
+        ]
     ] == [1]
-    assert client.get('/v2/mintmark?type_id=0&mintmark_class_id=0').json() == []
-    assert client.get('/v2/mintmark?type_id=0&offset=1&limit=1').json() == []
-    assert client.get('/v2/mintmark?type_id=999').json() == []
+    assert (
+        client.get('/v2/mintmark?type_id=0&mintmark_class_id=0').json()['items'] == []
+    )
+    out_of_range = client.get('/v2/mintmark?type_id=0&offset=1&limit=1').json()
+    assert out_of_range['total'] == 1
+    assert out_of_range['items'] == []
+    assert client.get('/v2/mintmark?type_id=999').json()['items'] == []
     assert client.get('/v2/mintmark?type_id=invalid').status_code == 422
 
 
@@ -357,8 +370,9 @@ def test_dictionary_endpoints_are_absent_but_nested_schemas_remain(client):
 def test_skill_stone_classification_search(client, params, expected):
     response = client.get('/v2/skill_stone', params=params)
     assert response.status_code == 200, response.text
-    assert [item['id'] for item in response.json()] == expected
-    for item in response.json():
+    items = response.json()['items']
+    assert [item['id'] for item in items] == expected
+    for item in items:
         category = item['category']
         assert set(category) == {'id', 'name', 'type'}
         assert category['name'] == f'技能石分类{category["id"]}'

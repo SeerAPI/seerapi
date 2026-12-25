@@ -25,6 +25,37 @@ from .type_resolver import (
 RESERVED_CLIENT_ATTRS = frozenset(
     {'assets', 'base_url', 'aclose', 'resolve', 'get_resource'}
 )
+_PAGE_REQUIRED_FIELDS = frozenset({'total', 'offset', 'limit', 'items'})
+
+
+def _match_page_schema(schema: SchemaNode) -> SchemaNode | None:
+    """若 Schema 节点表示通用分页容器 ``Page[T]``，返回其 ``items`` 元素节点。"""
+    if schema.type != 'object' or not schema.properties:
+        return None
+    if set(schema.properties) != _PAGE_REQUIRED_FIELDS:
+        return None
+    if set(schema.required or ()) != _PAGE_REQUIRED_FIELDS:
+        return None
+    if any(
+        schema.properties[field].type != 'integer'
+        for field in ('total', 'offset', 'limit')
+    ):
+        return None
+    return schema.properties['items'].array_item
+
+
+def _collect_page_schemas(
+    all_schemas: Mapping[str, SchemaNode],
+) -> dict[str, SchemaNode]:
+    """收集 ``components.schemas`` 中全部 ``Page[T]`` 具体化包装 Schema。"""
+    result: dict[str, SchemaNode] = {}
+    for schema_name, schema_def in all_schemas.items():
+        if schema_name in IGNORED_SCHEMAS:
+            continue
+        item_schema = _match_page_schema(schema_def)
+        if item_schema is not None:
+            result[schema_name] = item_schema
+    return result
 
 
 @dataclass(frozen=True)
@@ -263,11 +294,17 @@ def _match_nested_bound_field(
 
 def _collect_direct_asset_fields(
     all_schemas: Mapping[str, SchemaNode],
+    *,
+    excluded_schemas: frozenset[str] = frozenset(),
 ) -> dict[str, tuple[AssetFieldIR, ...]]:
     """扫描所有含 ``x-asset-path`` 扩展字段的模型属性。"""
     direct_assets: dict[str, tuple[AssetFieldIR, ...]] = {}
     for schema_name, schema_def in sorted(all_schemas.items()):
-        if schema_name in IGNORED_SCHEMAS or not schema_def.properties:
+        if (
+            schema_name in IGNORED_SCHEMAS
+            or schema_name in excluded_schemas
+            or not schema_def.properties
+        ):
             continue
         asset_fields: list[AssetFieldIR] = []
         seen_attrs: set[str] = set()
@@ -300,6 +337,8 @@ def _expand_bound_closure(
     all_schemas: Mapping[str, SchemaNode],
     initial_names: set[str],
     resolver: TypeResolver,
+    *,
+    excluded_schemas: frozenset[str] = frozenset(),
 ) -> dict[str, str]:
     """计算包含内嵌绑定模型的父模型不动点闭包，并校验绑定类名无冲突。"""
     bound_names = set(initial_names)
@@ -314,6 +353,7 @@ def _expand_bound_closure(
         for schema_name, schema_def in sorted(all_schemas.items()):
             if (
                 schema_name in IGNORED_SCHEMAS
+                or schema_name in excluded_schemas
                 or schema_name in bound_names
                 or not schema_def.properties
             ):
@@ -370,10 +410,19 @@ def _topological_sort_bound_models(
 def _discover_bound_models(
     all_schemas: Mapping[str, SchemaNode],
     resolver: TypeResolver,
+    *,
+    excluded_schemas: frozenset[str] = frozenset(),
 ) -> tuple[BoundModelIR, ...]:
     """发现全部需要生成绑定子类的模型并按依赖顺序构建 IR。"""
-    direct_assets = _collect_direct_asset_fields(all_schemas)
-    bound_class_names = _expand_bound_closure(all_schemas, set(direct_assets), resolver)
+    direct_assets = _collect_direct_asset_fields(
+        all_schemas, excluded_schemas=excluded_schemas
+    )
+    bound_class_names = _expand_bound_closure(
+        all_schemas,
+        set(direct_assets),
+        resolver,
+        excluded_schemas=excluded_schemas,
+    )
 
     raw_models: dict[str, BoundModelIR] = {}
     deps: dict[str, set[str]] = {}
@@ -508,6 +557,7 @@ def _resolve_response_type(
     all_schemas: Mapping[str, SchemaNode],
     resolver: TypeResolver,
     bound_by_schema: Mapping[str, BoundModelIR],
+    page_schemas: Mapping[str, SchemaNode],
 ) -> _ResolvedResponse:
     """解析端点成功响应的返回类型、列表元素类型及主模型名。"""
 
@@ -516,26 +566,39 @@ def _resolve_response_type(
             return f'B.{bound_by_schema[ref_name].class_name}'
         return resolver.resolve_ref(ref_name, all_schemas).type_expr
 
-    if (item_schema := resp_schema.array_item) is not None:
+    def _resolve_item_node(item_schema: SchemaNode) -> tuple[str, str | None]:
         if (item_ref := item_schema.ref_name) is not None:
-            item_type_expr = _ref_type_expr(item_ref)
-            return _ResolvedResponse(
-                response_type_expr=f'list[{item_type_expr}]',
-                item_type_expr=item_type_expr,
-                item_schema_name=item_ref,
-                is_list=True,
-            )
+            return _ref_type_expr(item_ref), item_ref
         item_type_expr = resolver.resolve_schema_expr(
             item_schema, all_schemas, for_param=False
         )[0]
+        return item_type_expr, None
+
+    page_item_schema: SchemaNode | None = None
+    if (direct_ref := resp_schema.ref_name) is not None and direct_ref in page_schemas:
+        page_item_schema = page_schemas[direct_ref]
+    elif direct_ref is None:
+        page_item_schema = _match_page_schema(resp_schema)
+
+    if page_item_schema is not None:
+        item_type_expr, item_ref = _resolve_item_node(page_item_schema)
         return _ResolvedResponse(
-            response_type_expr=f'list[{item_type_expr}]',
+            response_type_expr=f'M.Page[{item_type_expr}]',
             item_type_expr=item_type_expr,
-            item_schema_name=None,
+            item_schema_name=item_ref,
             is_list=True,
         )
 
-    if (direct_ref := resp_schema.ref_name) is not None:
+    if (item_schema := resp_schema.array_item) is not None:
+        item_type_expr, item_ref = _resolve_item_node(item_schema)
+        return _ResolvedResponse(
+            response_type_expr=f'list[{item_type_expr}]',
+            item_type_expr=item_type_expr,
+            item_schema_name=item_ref,
+            is_list=True,
+        )
+
+    if direct_ref is not None:
         response_type_expr = _ref_type_expr(direct_ref)
         return _ResolvedResponse(
             response_type_expr=response_type_expr,
@@ -564,13 +627,14 @@ def _build_operation_ir(
     all_schemas: Mapping[str, SchemaNode],
     resolver: TypeResolver,
     bound_by_schema: Mapping[str, BoundModelIR],
+    page_schemas: Mapping[str, SchemaNode],
 ) -> tuple[str, OperationIR]:
     """将单个 OpenAPI Operation 转换为 ``(tag, OperationIR)``。"""
     tag = op.primary_tag
     operation_id = op.operation_id or ''
     resp_schema = op.ok_response_schema() or SchemaNode()
     resolved_resp = _resolve_response_type(
-        resp_schema, all_schemas, resolver, bound_by_schema
+        resp_schema, all_schemas, resolver, bound_by_schema, page_schemas
     )
 
     all_params = [*common_params, *(op.parameters or ())]
@@ -699,10 +763,15 @@ def build_spec_ir(
         else OpenAPIDocument.model_validate(openapi)
     )
     all_schemas = doc.schemas
+    page_schemas = _collect_page_schemas(all_schemas)
     prefix = _detect_version_prefix(doc.paths)
     resolver = TypeResolver(models_module=models_module)
 
-    bound_models = _discover_bound_models(all_schemas, resolver)
+    bound_models = _discover_bound_models(
+        all_schemas,
+        resolver,
+        excluded_schemas=frozenset(page_schemas),
+    )
     bound_by_schema = {model.schema_name: model for model in bound_models}
 
     ops_by_tag: dict[str, list[OperationIR]] = defaultdict(list)
@@ -718,6 +787,7 @@ def build_spec_ir(
                 all_schemas=all_schemas,
                 resolver=resolver,
                 bound_by_schema=bound_by_schema,
+                page_schemas=page_schemas,
             )
             ops_by_tag[tag].append(op_ir)
 

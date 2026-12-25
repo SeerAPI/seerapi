@@ -14,9 +14,13 @@ from typing import (
 
 from pydantic import (
     AliasChoices,
+    BaseModel,
     WithJsonSchema,
     computed_field,
     field_serializer,
+)
+from pydantic import (
+    Field as PydanticField,
 )
 from sqlalchemy.orm import column_property, declared_attr
 from sqlmodel import JSON, Column, Computed, Field, Numeric, Relationship
@@ -42,8 +46,32 @@ if TYPE_CHECKING:
 BASE_DATA_URL = 'you_should_set_this_url.example.com'
 
 
+TItem = TypeVar('TItem')
 TResModel = TypeVar('TResModel', bound=BaseAPIResource)
 _TResModelArg = TypeVar('_TResModelArg', bound=BaseAPIResource)
+
+
+class Page(BaseModel, Generic[TItem]):
+    """通用分页切片响应模型"""
+
+    total: int = PydanticField(ge=0, description='应用筛选条件后的总记录数')
+    offset: int = PydanticField(ge=0, description='当前页跳过的记录数')
+    limit: int = PydanticField(ge=1, description='当前页最大返回条数')
+    items: list[TItem] = PydanticField(description='当前页资源列表')
+
+    @classmethod
+    def schema_path(cls) -> str:
+        return 'common/page/'
+
+    @property
+    def has_next(self) -> bool:
+        """是否存在下一页"""
+        return self.offset + self.limit < self.total
+
+    @property
+    def has_prev(self) -> bool:
+        """是否存在上一页"""
+        return self.offset > 0 and self.total > 0
 
 
 class ResourceRef(BaseGeneralModel, Generic[TResModel]):
@@ -401,6 +429,7 @@ __all__ = [
     'EidEffectInUseBase',
     'EidEffectInUseORM',
     'EidEffectORM',
+    'Page',
     'ResourceRef',
     'SixAttributes',
     'SixAttributesBase',

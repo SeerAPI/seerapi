@@ -43,7 +43,12 @@ def test_avatar_routes_generate_urls_without_changing_database(
                 detail.json()['icon_url']
                 == f'https://{platform}.example.test/assets/decoration/head/123.png'
             )
-            assert client.get('/v2/avatar_head').json() == [detail.json()]
+            assert client.get('/v2/avatar_head').json() == {
+                'total': 1,
+                'offset': 0,
+                'limit': 20,
+                'items': [detail.json()],
+            }
             assert client.get('/v2/avatar_head/999').status_code == 404
             properties = client.get('/docs/v2/openapi.json').json()['components'][
                 'schemas'

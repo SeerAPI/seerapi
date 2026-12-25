@@ -127,7 +127,7 @@ def client(database, builtin_queries):
 def test_builtin_filters_with_real_conversion(client, resource, query, expected):
     response = client.get(f'/v2/{resource}?{query}')
     assert response.status_code == 200
-    assert [item['id'] for item in response.json()] == expected
+    assert [item['id'] for item in response.json()['items']] == expected
 
 
 @pytest.mark.parametrize('resource', ['pet', 'skill'])
@@ -176,4 +176,4 @@ def test_default_factory_loads_builtin_filters(database, builtin_queries, monkey
     with TestClient(create_default_app()) as client:
         response = client.get('/v2/skill?ids=1&ids=4&type_id=101')
         assert response.status_code == 200
-        assert [item['id'] for item in response.json()] == [4]
+        assert [item['id'] for item in response.json()['items']] == [4]

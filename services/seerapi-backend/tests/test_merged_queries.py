@@ -62,9 +62,17 @@ def client(tmp_path, builtin_queries):
 def test_merged_queries_filter_ids_before_pagination(client, resource):
     response = client.get(f'/v2/{resource}?ids=2&ids=0&ids=2&offset=1&limit=1')
     assert response.status_code == 200
-    assert [item['id'] for item in response.json()] == [2]
-    assert [item['id'] for item in client.get(f'/v2/{resource}').json()] == [0, 1, 2]
-    assert client.get(f'/v2/{resource}?ids=99').json() == []
+    body = response.json()
+    assert body['total'] == 2
+    assert body['offset'] == 1
+    assert body['limit'] == 1
+    assert [item['id'] for item in body['items']] == [2]
+    assert [item['id'] for item in client.get(f'/v2/{resource}').json()['items']] == [
+        0,
+        1,
+        2,
+    ]
+    assert client.get(f'/v2/{resource}?ids=99').json()['items'] == []
     assert client.get(f'/v2/{resource}/0').json()['id'] == 0
     assert client.get(f'/v2/{resource}/99').status_code == 404
     assert client.get(f'/v2/{resource}?ids=invalid').status_code == 422

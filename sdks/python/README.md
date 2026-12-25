@@ -133,7 +133,7 @@ meta = await client.metadata.get()
 
 ##### `client.<resource>.list(*, ids=None, order='asc', offset=0, limit=20, ...)`
 
-获取单页资源列表，支持按各资源对应的业务字段筛选。
+获取单页资源切片，返回 `Page[T]`（包含 `total`、`offset`、`limit`、`items` 字段以及 `has_next` / `has_prev` 只读属性），支持按各资源对应的业务字段筛选。
 
 **参数：**
 - `ids` (`Sequence[int] | None`): 按 ID 列表精确过滤
@@ -146,10 +146,13 @@ meta = await client.metadata.get()
 
 ```python
 # 按名称子串搜索精灵
-pets = await client.pet.list(name='布布', limit=10)
+page = await client.pet.list(name='布布', limit=10)
+print(f'共匹配 {page.total} 条，本页返回 {len(page.items)} 条')
+for pet in page.items:
+    print(pet.id, pet.name)
 
 # 按属性组合、威力区间与必中条件筛选技能
-skills = await client.skill.list(
+skill_page = await client.skill.list(
     type_id=3,
     min_power=100,
     max_power=160,
@@ -258,8 +261,8 @@ async def fetch_pet_list(limit: int = 10):
 
 
 # 同步调用
-pets = fetch_pet_list(limit=5)
-for pet in pets:
+page = fetch_pet_list(limit=5)
+for pet in page.items:
     print(pet.name)
 ```
 

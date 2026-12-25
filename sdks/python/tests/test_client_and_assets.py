@@ -12,6 +12,7 @@ from seerapi2 import (
     APITimeoutError,
     AssetContent,
     NotFoundError,
+    Page,
     SeerAPI,
     ServerError,
     ValidationError,
@@ -197,24 +198,43 @@ def test_client_get_list_iter_get_many_resolve_and_errors():
         if path == '/v2/pet':
             params = request.url.params
             order = params.get('order', 'asc')
-            if 'ids' in params:
-                req_ids = [int(v) for v in params.get_list('ids')]
-                ordered_ids = sorted(req_ids, reverse=(order == 'desc'))
-                return httpx2.Response(
-                    200,
-                    json=[_pet_payload(i, name=f'精灵{i}') for i in ordered_ids],
-                )
             offset = int(params.get('offset', '0'))
             limit = int(params.get('limit', '20'))
-            ids_seq = (3, 2, 1) if order == 'desc' else (1, 2, 3)
+            if 'ids' in params:
+                req_ids = [int(v) for v in params.get_list('ids')]
+                ordered_ids = sorted(set(req_ids), reverse=(order == 'desc'))
+                page_ids = ordered_ids[offset : offset + limit]
+                return httpx2.Response(
+                    200,
+                    json={
+                        'total': len(ordered_ids),
+                        'offset': offset,
+                        'limit': limit,
+                        'items': [_pet_payload(i, name=f'精灵{i}') for i in page_ids],
+                    },
+                )
+            ids_seq = (4, 3, 2, 1) if order == 'desc' else (1, 2, 3, 4)
             all_pets = [_pet_payload(i, name=f'精灵{i}') for i in ids_seq]
-            return httpx2.Response(200, json=all_pets[offset : offset + limit])
+            return httpx2.Response(
+                200,
+                json={
+                    'total': len(all_pets),
+                    'offset': offset,
+                    'limit': limit,
+                    'items': all_pets[offset : offset + limit],
+                },
+            )
         if path == '/v2/skill':
             if request.url.params.get('min_power') == '200':
                 return httpx2.Response(
                     422, json={'detail': [{'msg': 'min_power 不能大于 max_power'}]}
                 )
-            return httpx2.Response(200, json=[])
+            offset = int(request.url.params.get('offset', '0'))
+            limit = int(request.url.params.get('limit', '20'))
+            return httpx2.Response(
+                200,
+                json={'total': 0, 'offset': offset, 'limit': limit, 'items': []},
+            )
         if path == '/v2/element_type_combination/1':
             return httpx2.Response(200, json=_type_combination_payload(1))
         if path == '/v2/error_code/500':
@@ -244,21 +264,27 @@ def test_client_get_list_iter_get_many_resolve_and_errors():
             assert 'must_hit=false' in recorded_urls[-1]
             assert 'min_power=0' in recorded_urls[-1]
 
-            # 自动分页：3 条数据，page_size=2 → 恰好 2 次请求（2 条 + 1 条），不再多发第 3 次
+            # 自动分页：4 条数据，page_size=2（总数恰好整除）→ 利用 total/has_next 恰好 2 次请求，不多发空页
             before_iter = len(recorded_urls)
             collected = [p.id async for p in client.pet.iter(page_size=2)]
-            assert collected == [1, 2, 3]
+            assert collected == [1, 2, 3, 4]
             assert len(recorded_urls) - before_iter == 2
 
             # 倒序列表与倒序自动分页
             desc_page = await client.pet.list(order='desc', limit=2)
-            assert [p.id for p in desc_page] == [3, 2]
+            assert isinstance(desc_page, Page)
+            assert desc_page.total == 4
+            assert desc_page.offset == 0
+            assert desc_page.limit == 2
+            assert desc_page.has_next is True
+            assert desc_page.has_prev is False
+            assert [p.id for p in desc_page.items] == [4, 3]
             assert 'order=desc' in recorded_urls[-1]
 
             collected_desc = [
                 p.id async for p in client.pet.iter(order='desc', page_size=2)
             ]
-            assert collected_desc == [3, 2, 1]
+            assert collected_desc == [4, 3, 2, 1]
 
             # get_many：自动去重并按 chunk_size=2 分片
             before_many = len(recorded_urls)
@@ -474,6 +500,7 @@ def test_all_generated_bound_models_and_resources_build_type_adapters():
     for bound_cls in BOUND_MODEL_MAP.values():
         TypeAdapter(bound_cls)
         TypeAdapter(list[bound_cls])
+        TypeAdapter(M.Page[bound_cls])
 
     client = SeerAPI(cache=False)
     for name, meta in RESOURCE_REGISTRY.items():
@@ -482,6 +509,7 @@ def test_all_generated_bound_models_and_resources_build_type_adapters():
         if meta.bound_model is not None:
             TypeAdapter(meta.bound_model)
             TypeAdapter(list[meta.bound_model])
+            TypeAdapter(M.Page[meta.bound_model])
 
 
 def test_hishel_cache_reuses_cached_responses(tmp_path: Path):

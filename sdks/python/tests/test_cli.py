@@ -140,9 +140,22 @@ def test_cli_online_commands_and_filter_validation(tmp_path: Path):
             limit = int(request.url.params.get('limit', '20'))
             ids_seq = (3, 2, 1) if order == 'desc' else (1, 2, 3)
             all_items = [_pet_payload(i, f'精灵{i}') for i in ids_seq]
-            return httpx2.Response(200, json=all_items[offset : offset + limit])
+            return httpx2.Response(
+                200,
+                json={
+                    'total': len(all_items),
+                    'offset': offset,
+                    'limit': limit,
+                    'items': all_items[offset : offset + limit],
+                },
+            )
         if request.url.path == '/v2/skill':
-            return httpx2.Response(200, json=[])
+            offset = int(request.url.params.get('offset', '0'))
+            limit = int(request.url.params.get('limit', '20'))
+            return httpx2.Response(
+                200,
+                json={'total': 0, 'offset': offset, 'limit': limit, 'items': []},
+            )
         return httpx2.Response(404, json={'detail': '资源不存在'})
 
     def asset_handler(request: httpx2.Request) -> httpx2.Response:
@@ -201,6 +214,12 @@ def test_cli_online_commands_and_filter_validation(tmp_path: Path):
         obj=ctx,
     )
     assert list_res.exit_code == 0, list_res.output
+    assert json.loads(list_res.stdout) == {
+        'total': 0,
+        'offset': 0,
+        'limit': 10,
+        'items': [],
+    }
     assert 'ids=10&ids=20' in recorded[-1]
     assert 'type_id=0' in recorded[-1]
     assert 'must_hit=false' in recorded[-1]
@@ -224,7 +243,7 @@ def test_cli_online_commands_and_filter_validation(tmp_path: Path):
     assert all_res.exit_code == 0, all_res.output
     assert json.loads(all_res.stdout) == [{'id': 1}, {'id': 2}]
 
-    # list --order desc (single page and --all)
+    # list --order desc (single page outputs Page object; --all outputs JSON array)
     desc_res = runner.invoke(
         cli_main,
         ['list', 'pet', '--order', 'desc', '--limit', '2', '--fields', 'id'],
@@ -232,7 +251,12 @@ def test_cli_online_commands_and_filter_validation(tmp_path: Path):
     )
     assert desc_res.exit_code == 0, desc_res.output
     assert 'order=desc' in recorded[-1]
-    assert json.loads(desc_res.stdout) == [{'id': 3}, {'id': 2}]
+    assert json.loads(desc_res.stdout) == {
+        'total': 3,
+        'offset': 0,
+        'limit': 2,
+        'items': [{'id': 3}, {'id': 2}],
+    }
 
     desc_all_res = runner.invoke(
         cli_main,

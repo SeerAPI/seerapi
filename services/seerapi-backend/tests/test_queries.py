@@ -92,8 +92,15 @@ def query_client(tmp_path):
 def test_filters_run_before_ordering_and_pagination(query_client):
     response = query_client.get('/v2/error_code?ids=2&ids=4&ids=5&offset=1&limit=1')
     assert response.status_code == 200
-    assert response.json() == [{'id': 4, 'name': '错误4', 'message': '说明4'}]
-    assert [row['id'] for row in query_client.get('/v2/error_code').json()] == [
+    assert response.json() == {
+        'total': 3,
+        'offset': 1,
+        'limit': 1,
+        'items': [{'id': 4, 'name': '错误4', 'message': '说明4'}],
+    }
+    assert [
+        row['id'] for row in query_client.get('/v2/error_code').json()['items']
+    ] == [
         1,
         2,
         3,
@@ -101,7 +108,8 @@ def test_filters_run_before_ordering_and_pagination(query_client):
         5,
     ]
     assert [
-        row['id'] for row in query_client.get('/v2/error_code?order=desc').json()
+        row['id']
+        for row in query_client.get('/v2/error_code?order=desc').json()['items']
     ] == [
         5,
         4,
@@ -113,17 +121,27 @@ def test_filters_run_before_ordering_and_pagination(query_client):
         '/v2/error_code?ids=2&ids=4&ids=5&order=desc&offset=1&limit=1'
     )
     assert desc_paged.status_code == 200
-    assert desc_paged.json() == [{'id': 4, 'name': '错误4', 'message': '说明4'}]
+    assert desc_paged.json() == {
+        'total': 3,
+        'offset': 1,
+        'limit': 1,
+        'items': [{'id': 4, 'name': '错误4', 'message': '说明4'}],
+    }
     desc_filtered = query_client.get('/v2/error_code?min_id=2&max_id=4&order=desc')
-    assert [row['id'] for row in desc_filtered.json()] == [4, 3, 2]
+    assert desc_filtered.json()['total'] == 3
+    assert [row['id'] for row in desc_filtered.json()['items']] == [4, 3, 2]
 
 
 def test_combined_filters_alias_and_empty_result(query_client):
     response = query_client.get('/v2/error_code?ids=1&ids=3&min_id=2&max_id=4')
-    assert [row['id'] for row in response.json()] == [3]
+    assert response.json()['total'] == 1
+    assert [row['id'] for row in response.json()['items']] == [3]
     response = query_client.get('/v2/error_code', params={'exact_name': '错误2'})
-    assert [row['id'] for row in response.json()] == [2]
-    assert query_client.get('/v2/error_code?ids=100').json() == []
+    assert response.json()['total'] == 1
+    assert [row['id'] for row in response.json()['items']] == [2]
+    empty = query_client.get('/v2/error_code?ids=100')
+    assert empty.json() == {'total': 0, 'offset': 0, 'limit': 20, 'items': []}
+    assert 'Link' not in empty.headers
     assert query_client.get('/v2/error_code/1').json()['id'] == 1
 
 

@@ -463,7 +463,7 @@ def client(database, builtin_queries):
 def test_business_filters_against_database(client, resource, params, expected):
     response = client.get(f'/v2/{resource}', params=params)
     assert response.status_code == 200, response.text
-    assert [row['id'] for row in response.json()] == expected
+    assert [row['id'] for row in response.json()['items']] == expected
 
 
 @pytest.mark.parametrize(

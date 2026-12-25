@@ -40,13 +40,35 @@ def client(tmp_path):
 def test_list_and_detail_use_actual_database_and_conversion(client):
     response = client.get('/v2/error_code?offset=1&limit=1')
     assert response.status_code == 200
-    assert response.json() == [{'id': 2, 'name': '第二条', 'message': '消息二'}]
+    assert response.json() == {
+        'total': 3,
+        'offset': 1,
+        'limit': 1,
+        'items': [{'id': 2, 'name': '第二条', 'message': '消息二'}],
+    }
+    assert response.headers['Link'] == (
+        '</v2/error_code?offset=0&limit=1>; rel="first", '
+        '</v2/error_code?offset=0&limit=1>; rel="prev", '
+        '</v2/error_code?offset=2&limit=1>; rel="next", '
+        '</v2/error_code?offset=2&limit=1>; rel="last"'
+    )
     assert client.get('/v2/error_code/1').json() == {
         'id': 1,
         'name': '第一条',
         'message': '消息一',
     }
-    assert client.get('/v2/error_code?offset=3').json() == []
+    out_of_range = client.get('/v2/error_code?offset=3')
+    assert out_of_range.json() == {
+        'total': 3,
+        'offset': 3,
+        'limit': 20,
+        'items': [],
+    }
+    assert out_of_range.headers['Link'] == (
+        '</v2/error_code?offset=0&limit=20>; rel="first", '
+        '</v2/error_code?offset=0&limit=20>; rel="prev", '
+        '</v2/error_code?offset=0&limit=20>; rel="last"'
+    )
     assert client.get('/v2/error_code/999').status_code == 404
     assert client.post('/v2/error_code').status_code == 405
     assert client.get('/v2/pet_gender').status_code == 404
@@ -63,9 +85,18 @@ def test_openapi_has_concrete_models_and_stable_operation_ids(client):
     detail = schema['paths']['/v2/error_code/{resource_id}']['get']
     assert listing['operationId'] == 'list_error_code'
     assert detail['operationId'] == 'get_error_code'
-    response = listing['responses']['200']['content']['application/json']['schema']
-    assert response['type'] == 'array'
-    assert response['items']['$ref'] == '#/components/schemas/ErrorCode'
+    ok_response = listing['responses']['200']
+    assert 'Link' in ok_response['headers']
+    assert ok_response['headers']['Link']['schema'] == {'type': 'string'}
+    response = ok_response['content']['application/json']['schema']
+    assert response['$ref'] == '#/components/schemas/Page_ErrorCode_'
+    page_schema = schema['components']['schemas']['Page_ErrorCode_']
+    assert set(page_schema['properties']) == {'total', 'offset', 'limit', 'items'}
+    assert page_schema['properties']['items']['type'] == 'array'
+    assert (
+        page_schema['properties']['items']['items']['$ref']
+        == '#/components/schemas/ErrorCode'
+    )
     assert set(schema['components']['schemas']['ErrorCode']['properties']) == {
         'id',
         'name',

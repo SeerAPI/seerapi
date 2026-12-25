@@ -42,7 +42,7 @@ from .autocard import (
     AutocardRole,
     AutocardRoleORM,
 )
-from .common import EidEffect, SkillEffectInUse
+from .common import EidEffect, Page, SkillEffectInUse
 from .decoration import (
     AvatarFrame,
     AvatarFrameORM,
@@ -349,6 +349,7 @@ __all__ = [
     'NatureORM',
     'NicknameBackground',
     'NicknameBackgroundORM',
+    'Page',
     'PeakCostPool',
     'PeakCostPoolORM',
     'PeakExpertPool',

@@ -33,7 +33,7 @@ seerapi2 list pet --ids 1,2,3 --fields id,name
 seerapi2 list pet -f name="布布" --order desc --limit 10 --fields id,name
 ```
 
-V2 `list` 直接返回 JSON 数组；支持 `--order asc|desc` 指定按 ID 排序方向，翻页使用 `--offset` 与 `--limit`（1–100），或用 `--all --max-items 50` 限制自动翻页上限。
+V2 `list` 单页查询返回分页对象 `{"total", "offset", "limit", "items"}`（其中 `total` 为筛选后的总匹配条数）；支持 `--order asc|desc` 指定按 ID 排序方向，翻页使用 `--offset` 与 `--limit`（1–100）。启用 `--all --max-items 50` 自动聚合多页时输出 JSON 数组。
 
 ## 4. 资源名或筛选名纠错
 

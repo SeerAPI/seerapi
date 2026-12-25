@@ -12,7 +12,7 @@ seerapi_backend_app = pytest.importorskip('seerapi_backend.app')
 assets_backend_app = pytest.importorskip('seerapi_assets_backend.app')
 pytest.importorskip('aiosqlite')
 
-from seerapi2 import NotFoundError, SeerAPI, ValidationError
+from seerapi2 import NotFoundError, Page, SeerAPI, ValidationError
 from seerapi_models import (
     ApiMetadataORM,
     AvatarHeadORM,
@@ -150,9 +150,19 @@ def test_end_to_end_with_real_backends(tmp_path: Path):
                 assert gender_icon is not None
                 assert gender_icon.content == b'\x89PNG-SEX-MALE'
 
-                # 3. 列表筛选与 ResourceRef 解析
+                # 3. 列表筛选（返回 Page[B.Pet]）与 ResourceRef 解析
                 pets = await client.pet.list(name='布布', type_id=1)
-                assert [p.id for p in pets] == [1]
+                assert isinstance(pets, Page)
+                assert pets.total == 1
+                assert pets.offset == 0
+                assert pets.limit == 20
+                assert pets.has_next is False
+                assert pets.has_prev is False
+                assert [p.id for p in pets.items] == [1]
+                # 确认 Page.items 内的 BoundModel 已自动绑定 AssetClient
+                list_head = await pets.items[0].assets.head.fetch()
+                assert list_head is not None
+                assert list_head.content == b'\x89PNG-PET-HEAD-1'
                 resolved_combo = await client.resolve(fetched_pet.type)
                 assert resolved_combo.name == '草'
 
@@ -166,11 +176,20 @@ def test_end_to_end_with_real_backends(tmp_path: Path):
                 assert avatar_img is not None
                 assert avatar_img.content == b'\x89PNG-AVATAR-42'
 
-                # 4.1 列表正序与倒序排序（真实后端执行）
-                avatars_asc = await client.avatar_head.list()
-                assert [a.id for a in avatars_asc] == [1, 2]
+                # 4.1 列表正序、倒序、分页切片与 iter（真实后端执行）
+                avatars_asc = await client.avatar_head.list(limit=1)
+                assert avatars_asc.total == 2
+                assert avatars_asc.has_next is True
+                assert avatars_asc.has_prev is False
+                assert [a.id for a in avatars_asc.items] == [1]
                 avatars_desc = await client.avatar_head.list(order='desc')
-                assert [a.id for a in avatars_desc] == [2, 1]
+                assert avatars_desc.total == 2
+                assert avatars_desc.has_next is False
+                assert [a.id for a in avatars_desc.items] == [2, 1]
+                iter_ids = [a.id async for a in client.avatar_head.iter(page_size=1)]
+                assert iter_ids == [1, 2]
+                many_avatars = await client.avatar_head.get_many([2, 1, 2])
+                assert [a.id for a in many_avatars] == [1, 2]
 
                 # 5. Buff 多值资产并发拉取
                 fetched_buff = await client.buff.get(1)

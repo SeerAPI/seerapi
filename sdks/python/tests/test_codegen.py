@@ -92,10 +92,7 @@ def _synthetic_openapi() -> dict:
                             'description': 'OK',
                             'content': {
                                 'application/json': {
-                                    'schema': {
-                                        'type': 'array',
-                                        'items': {'$ref': '#/components/schemas/Pet'},
-                                    }
+                                    'schema': {'$ref': '#/components/schemas/Page_Pet_'}
                                 }
                             },
                         }
@@ -165,6 +162,19 @@ def _synthetic_openapi() -> dict:
                                 'platform': 'unity',
                                 'template': 'pet/gender/{id}.png',
                             },
+                        },
+                    },
+                },
+                'Page_Pet_': {
+                    'type': 'object',
+                    'required': ['total', 'offset', 'limit', 'items'],
+                    'properties': {
+                        'total': {'type': 'integer', 'minimum': 0},
+                        'offset': {'type': 'integer', 'minimum': 0},
+                        'limit': {'type': 'integer', 'minimum': 1},
+                        'items': {
+                            'type': 'array',
+                            'items': {'$ref': '#/components/schemas/Pet'},
                         },
                     },
                 },
@@ -259,9 +269,13 @@ def test_build_spec_ir_resolves_bound_models_and_fallbacks():
     pet_list_op = next(
         op for op in by_tag['pet'].operations if op.method_name == 'list'
     )
+    assert pet_list_op.response_type_expr == 'M.Page[B.Pet]'
+    assert pet_list_op.item_type_expr == 'B.Pet'
     assert pet_list_op.has_pagination is True
     assert pet_list_op.has_ids is True
     assert pet_list_op.max_limit == 50
+    assert 'Page_Pet_' not in {m.schema_name for m in spec.bound_models}
+    assert 'Page_Pet_' not in {m.schema_name for m in spec.fallback_models}
 
     outputs = render_all(
         spec,
@@ -280,6 +294,8 @@ def test_build_spec_ir_resolves_bound_models_and_fallbacks():
     assert 'class CustomLevel(StrEnum):' in models_code
     assert 'class CustomSummaryDTO(BaseModel):' in models_code
     resources_code = outputs['_resources.py'].decode('utf-8')
+    assert '-> M.Page[B.Pet]:' in resources_code
+    assert 'response_type=M.Page[B.Pet],' in resources_code
     assert 'async def get_summary(self) -> _models.CustomSummaryDTO:' in resources_code
     assert 'page_size: int = 50' in resources_code
 

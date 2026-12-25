@@ -133,13 +133,14 @@ def client(database, builtin_queries):
 def test_skin_search_by_series_and_sub_type(client, params, expected):
     response = client.get('/v2/pet_skin', params=params)
     assert response.status_code == 200, response.text
-    assert [item['id'] for item in response.json()] == expected
+    assert [item['id'] for item in response.json()['items']] == expected
 
 
 def test_list_and_detail_embed_persisted_classification_names(client):
     listing = client.get('/v2/pet_skin?series_id=1&sub_type_id=1001')
     assert listing.status_code == 200
-    for item in listing.json():
+    assert listing.json()['total'] == 2
+    for item in listing.json()['items']:
         detail = client.get(f'/v2/pet_skin/{item["id"]}')
         assert detail.status_code == 200
         assert detail.json() == item

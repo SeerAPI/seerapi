@@ -124,14 +124,19 @@ def list_cmd(
             return items
 
         page = await sub.list(**filter_kwargs, offset=offset, limit=limit)
-        return [
-            dump_model_item(
-                item,
-                fields=field_list,
-                with_asset_urls=with_asset_urls,
-            )
-            for item in page
-        ]
+        return {
+            'total': page.total,
+            'offset': page.offset,
+            'limit': page.limit,
+            'items': [
+                dump_model_item(
+                    item,
+                    fields=field_list,
+                    with_asset_urls=with_asset_urls,
+                )
+                for item in page.items
+            ],
+        }
 
     try:
         payload = run_async(with_client(ctx, _list))

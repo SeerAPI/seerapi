@@ -39,7 +39,7 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 
 1. **禁止猜测** resource 名和筛选参数名；先查 `resources` / `describe`，出错时读 stderr 的 `did_you_mean` 或 `available_filters`
 2. `describe` 完全离线，输出模型 `schema` + 列表 `filters` + 二进制 `assets`
-3. `list` 默认单页 `limit=20`（最大 100），直接返回 JSON 数组；尽量避免无上限 `--all`，如需自动翻页必须配合 `--max-items`
+3. `list` 默认单页 `limit=20`（最大 100），输出分页对象 `{"total","offset","limit","items"}`；启用 `--all` 聚合翻页时输出 JSON 数组，尽量避免无上限 `--all`，需配合 `--max-items`
 4. 大对象优先加 `--fields`；仅人类阅读时加 `--pretty`
 5. 含空格或中文的筛选值加引号：`seerapi2 list skill -f name="虚妄幻境"`
 

@@ -3,13 +3,15 @@
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from typing import TypeVar
 
+from seerapi_models.common import Page
+
 T = TypeVar('T')
 
 DEFAULT_MAX_PAGE_SIZE = 100
 
 
 async def iter_offset_pages(
-    fetch_page: Callable[[int, int], Awaitable[list[T]]],
+    fetch_page: Callable[[int, int], Awaitable[Page[T] | list[T]]],
     *,
     start_offset: int = 0,
     page_size: int = DEFAULT_MAX_PAGE_SIZE,
@@ -17,7 +19,9 @@ async def iter_offset_pages(
 ) -> AsyncIterator[T]:
     """按 offset/limit 自动翻页遍历列表端点。
 
-    当某页返回条数小于 page_size 时立即停止，避免额外空页请求。
+    对 ``Page[T]`` 响应利用 ``has_next`` / ``total`` 精确判断是否还有下一页，
+    避免总数恰好为 ``page_size`` 整数倍时发出多余的空页请求；
+    对裸数组响应在返回条数小于 ``page_size`` 时立即停止。
     """
     if start_offset < 0:
         raise ValueError('start_offset 必须大于等于 0')
@@ -27,15 +31,22 @@ async def iter_offset_pages(
     offset = start_offset
     while True:
         page = await fetch_page(offset, page_size)
-        for item in page:
-            yield item
-        if len(page) < page_size:
-            break
-        offset += page_size
+        if isinstance(page, Page):
+            for item in page.items:
+                yield item
+            if not page.has_next or not page.items:
+                break
+            offset = page.offset + len(page.items)
+        else:
+            for item in page:
+                yield item
+            if len(page) < page_size:
+                break
+            offset += page_size
 
 
 async def fetch_many_by_ids(
-    fetch_chunk: Callable[[list[int]], Awaitable[list[T]]],
+    fetch_chunk: Callable[[list[int]], Awaitable[Page[T] | list[T]]],
     ids: Sequence[int],
     *,
     chunk_size: int = DEFAULT_MAX_PAGE_SIZE,
@@ -52,5 +63,6 @@ async def fetch_many_by_ids(
     results: list[T] = []
     for start in range(0, len(unique_ids), chunk_size):
         chunk = unique_ids[start : start + chunk_size]
-        results.extend(await fetch_chunk(chunk))
+        batch = await fetch_chunk(chunk)
+        results.extend(batch.items if isinstance(batch, Page) else batch)
     return results

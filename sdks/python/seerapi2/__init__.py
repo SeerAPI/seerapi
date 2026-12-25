@@ -5,6 +5,8 @@ from collections.abc import Callable, Coroutine
 from functools import wraps
 from typing import Any, ParamSpec, TypeVar
 
+from seerapi_models.common import Page
+
 from ._client import SeerAPI
 from ._runtime.assets import (
     AssetClient,
@@ -63,6 +65,7 @@ __all__ = [
     'AssetHandleList',
     'AssetsView',
     'NotFoundError',
+    'Page',
     'SeerAPI',
     'SeerAPIError',
     'ServerError',

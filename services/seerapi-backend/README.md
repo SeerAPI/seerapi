@@ -50,7 +50,7 @@ SEERAPI_DATABASE_URL='sqlite+aiosqlite:///path/to/seerapi.db' \
 | 路径 | 说明 |
 | --- | --- |
 | `GET /v2/metadata` | 返回当前数据快照的元数据（含 `snapshot_hash` 与各端点的 `resources[name].{hash, count}`）；无元数据时返回 `404` |
-| `GET /v2/{resource}` | 返回按 ID 排序（默认升序，支持 `order=desc` 倒序）的资源列表；存在端点哈希时下发弱 `ETag`，命中 `If-None-Match` 直接返回 `304` |
+| `GET /v2/{resource}` | 返回按 ID 排序（默认升序，支持 `order=desc` 倒序）的分页切片对象 `Page[T]`（`{total, offset, limit, items}`），并按需下发 RFC 8288 `Link` 头；存在端点哈希时下发弱 `ETag`，命中 `If-None-Match` 直接返回 `304` |
 | `GET /v2/{resource}/{resource_id}` | 返回单个资源详情；存在端点哈希时下发弱 `ETag`，命中 `If-None-Match` 直接返回 `304`；不存在时返回 `404` |
 
 ### PostgreSQL 双槽位发布
@@ -143,6 +143,28 @@ docker compose --profile local-pg up -d --build
 | `order` | `'asc' \| 'desc'` | `'asc'` | 按资源 ID 的排序方向（`asc` 升序，`desc` 倒序） |
 | `offset` | `int` | `0` | 跳过的记录数（`>= 0`） |
 | `limit` | `int` | `20` | 返回上限（`1–100`） |
+
+### 分页响应与 RFC 8288 `Link` 头
+
+所有列表接口统一返回 `Page[T]` 分页对象：
+
+```json
+{
+  "total": 55,
+  "offset": 20,
+  "limit": 20,
+  "items": [...]
+}
+```
+
+同时响应头按 RFC 8288 下发相对 URI-Reference 导航链接（完整保留当前筛选参数、重复 `ids`、`order` 与 `limit`）：
+
+```http
+Link: </v2/pet?offset=0&limit=20>; rel="first", </v2/pet?offset=0&limit=20>; rel="prev", </v2/pet?offset=40&limit=20>; rel="next", </v2/pet?offset=40&limit=20>; rel="last"
+```
+
+- **按需下发规则**：空结果（`total == 0`）或首页即全部（`offset == 0` 且 `total <= limit`）时不返回 `Link` 头；首页仅包含 `next` / `last`，末页仅包含 `first` / `prev`；越界页（`offset >= total > 0`）返回 `first` / `prev` / `last` 并将 `prev` 钳制到有效末页。
+- **缓存与跨域提示**：命中 `If-None-Match` 返回 `304 Not Modified` 时走快速路径不下发 `Link` 头；如浏览器前端需跨域读取 `Link` 头，请在反向代理/网关层配置 `Access-Control-Expose-Headers: Link`。
 
 ### 查询约定
 
