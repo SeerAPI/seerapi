@@ -8,10 +8,9 @@ class PvpCostModeVoteInfo(TypedDict):
     adjust: int
     id: int
     officialsetpet: str
-    previousresultpet: str
-    previousresultshowtime: int
     ranklimit1: int
     ranklimit2: int
+    resultpet: str
     subkey: int
     time1: int
     time2: int
@@ -42,10 +41,9 @@ class PvpCostModeVoteParser(BaseParser[PvpCostModeVoteConfig]):
                 'adjust': reader.ReadSignedInt(),
                 'id': reader.ReadSignedInt(),
                 'officialsetpet': reader.ReadUTFBytesWithLength(),
-                'previousresultpet': reader.ReadUTFBytesWithLength(),
-                'previousresultshowtime': reader.ReadSignedInt(),
                 'ranklimit1': reader.ReadSignedInt(),
                 'ranklimit2': reader.ReadSignedInt(),
+                'resultpet': reader.ReadUTFBytesWithLength(),
                 'subkey': reader.ReadSignedInt(),
                 'time1': reader.ReadSignedInt(),
                 'time2': reader.ReadSignedInt(),
