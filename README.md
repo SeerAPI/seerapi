@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Docs](https://img.shields.io/badge/Docs-docs.seerapi.com-3F51B5)](https://docs.seerapi.com)
-[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)
 
 SeerAPI 项目 monorepo — 赛尔号游戏数据开放 API 平台。
 
@@ -171,4 +171,4 @@ pnpm add @seerapi/client-v2
 
 ## 许可证
 
-MIT
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（源码可用，非 OSI 开源）

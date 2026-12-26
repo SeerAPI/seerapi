@@ -293,7 +293,7 @@ jobs:
             org.opencontainers.image.title=${{ matrix.target.image }}
             org.opencontainers.image.description=${{ matrix.target.description }}
             org.opencontainers.image.version=${{ steps.version.outputs.value }}
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=LicenseRef-MITNC-1.0
 
       - name: Build and push
         uses: docker/build-push-action@v6

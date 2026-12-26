@@ -7,7 +7,7 @@ name = "seerapi-backend"
 version = "200.0.0b1"
 description = "SeerAPI Backend"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
 keywords = ["seerapi"]
 readme = "README.md"

@@ -4,7 +4,7 @@
 [![npm](https://img.shields.io/npm/v/@seerapi/client-v2?logo=npm&logoColor=white)](https://www.npmjs.com/package/@seerapi/client-v2)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
-[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)
 
 这是 SeerAPI 的官方 TypeScript SDK，由 `@hey-api/openapi-ts` 自动生成。它提供了与 SeerAPI 交互的类型安全客户端，并集成了 Drizzle ORM 以支持本地 SQLite 数据库操作。
 
@@ -65,7 +65,7 @@ async function queryDb() {
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（源码可用，非 OSI 开源）
 
 ## 相关链接
 

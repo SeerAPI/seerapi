@@ -4,7 +4,7 @@
 [![PyPI](https://img.shields.io/pypi/v/seerapi-assets?logo=pypi&logoColor=white)](https://pypi.org/project/seerapi-assets/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Free-Threaded](https://img.shields.io/badge/Free--Threaded-Beta-4B8BBE?logo=python&logoColor=white)](https://py-free-threading.github.io/)
-[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)
 
 SeerAPI 二进制资源路径的共享契约（模块名 `seerapi_assets`）。数据模型通过它声明资源相对路径模板，图片与资源服务通过它定位底层源文件。本包零运行时依赖，不依赖 ORM、Web 框架或网络。
 
@@ -60,4 +60,4 @@ for route in routes.ASSET_ROUTES:
 
 ## 许可证
 
-本项目基于 MIT License 开源。
+本项目基于 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) 发布（源码可用，非 OSI 开源）。

@@ -2,7 +2,7 @@
   "name": "@seerapi/client-v2",
   "version": "200.0.0-beta1",
   "description": "SeerAPI TypeScript SDK, generated with @hey-api/openapi-ts",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "Nattsu39 <Nattsu39@outlook.com> (https://github.com/Nattsu39)",
   "repository": "https://github.com/SeerAPI/seerapi.git",
   "homepage": "https://docs.seerapi.com",

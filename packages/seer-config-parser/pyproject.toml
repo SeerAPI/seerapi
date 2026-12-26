@@ -8,7 +8,7 @@ version = "2026.12.25"
 description = "赛尔号 Unity 客户端二进制配置解析器及结果类型定义"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
 classifiers = [
     "Operating System :: OS Independent",

@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Free-Threaded](https://img.shields.io/badge/Free--Threaded-Beta-4B8BBE?logo=python&logoColor=white)](https://py-free-threading.github.io/)
 [![Versioning](https://img.shields.io/badge/Versioning-CalVer-4B8BBE)](https://calver.org/)
-[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/SeerAPI/seerapi/blob/main/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)
 
 赛尔号 Unity 客户端二进制配置解析器，提供解析结果的 TypedDict 类型定义。
 本包独立于 Solaris，运行时仅依赖 Click。
@@ -75,5 +75,5 @@ def monster_name(monster: MonsterItem) -> str:
 
 ## 许可证
 
-[MIT License](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（源码可用，非 OSI 开源）
 
