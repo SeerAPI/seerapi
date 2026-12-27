@@ -2,7 +2,7 @@
 
 **所有你需要的赛尔号数据，尽在此处。** ~~（如果不在此处，请提交 issue 或 PR😋）~~
 
-**项目源码** https://github.com/SeerAPI/seerapi
+**项目源码** [https://github.com/SeerAPI/seerapi](https://github.com/SeerAPI/seerapi)
 
 ## 项目简介
 
