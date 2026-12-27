@@ -35,8 +35,9 @@ from seerapi_models.metadata import ApiMetadataBase
 from solaris.analyze import run_all_analyzer
 from solaris.analyze.analyzers.achievement import AchievementAnalyzer
 from solaris.analyze.analyzers.factor_design import DesignAnalyzer
-from solaris.analyze.base import BaseAnalyzer, DataImportConfig
+from solaris.analyze.base import BaseAnalyzer
 from solaris.analyze.settings import DataSourceDirSettings
+from solaris.analyze.store import SourceStore
 
 
 @pytest.fixture
@@ -162,17 +163,13 @@ def design_item():
 
 
 def _make_analyzer(items, achievement_data) -> DesignAnalyzer:
-    analyzer = object.__new__(DesignAnalyzer)
-    analyzer.data = {
-        'unity': {
+    store = SourceStore.from_memory(
+        unity={
             'new_super_design.json': {'root': {'design': items}},
             'achievements.json': achievement_data,
         },
-        'html5': {},
-        'flash': {},
-        'patch': {},
-    }
-    return analyzer
+    )
+    return DesignAnalyzer(store)
 
 
 def _run_design_analyzer(
@@ -307,7 +304,7 @@ def test_empty_design_list(achievement_data):
 
 
 def test_runs_with_achievement_in_snapshot_pipeline(
-    tmp_path, monkeypatch, design_item, achievement_data
+    tmp_path, design_item, achievement_data
 ):
     unity_dir = tmp_path / 'unity'
     unity_dir.mkdir()
@@ -317,11 +314,6 @@ def test_runs_with_achievement_in_snapshot_pipeline(
     (unity_dir / 'new_super_design.json').write_text(
         json.dumps({'root': {'design': [design_item]}}),
         encoding='utf-8',
-    )
-    monkeypatch.setattr(
-        DataImportConfig,
-        'SOURCE_DIR_SETTINGS',
-        DataSourceDirSettings(BASE_DIR=tmp_path),
     )
 
     class _FixtureReferenceAnalyzer(BaseAnalyzer):
@@ -404,6 +396,7 @@ def test_runs_with_achievement_in_snapshot_pipeline(
         [DesignAnalyzer, AchievementAnalyzer, _FixtureReferenceAnalyzer],
         db_url=db_url,
         metadata=metadata,
+        source_dir_settings=DataSourceDirSettings(BASE_DIR=tmp_path),
     )
 
     engine = create_engine(db_url)

@@ -89,6 +89,7 @@ solaris -w ./source data \
 | `--data-version` | 环境变量 `SOLARIS_DATA_VERSION` | 数据源版本（可选） |
 | `--patch-source` | 环境变量 `SOLARIS_PATCH_SOURCE` | 补丁源地址（可选） |
 | `--patch-version` | 环境变量 `SOLARIS_PATCH_VERSION` | 补丁源版本（可选） |
+| `--strict-patches` | `False` | 启用严格补丁校验，目标文件、路径或前置断言异常时立即失败 |
 
 ## 环境变量
 
@@ -160,6 +161,7 @@ packages/solaris/
 │   │   ├── base.py       # BaseAnalyzer / BaseDataSourceAnalyzer / DataImportConfig
 │   │   ├── effects.py    # 共享 EID 效果构建
 │   │   ├── settings.py   # 数据源目录与元数据配置
+│   │   ├── store.py      # SourceStore 统一数据源仓储与透明补丁引擎
 │   │   └── __init__.py   # run_all_analyzer 事务调度
 │   ├── cli/              # Click CLI 入口
 │   ├── settings.py       # 环境变量配置基类

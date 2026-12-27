@@ -45,5 +45,6 @@ def test_data_command_exposes_metadata_options():
         '--data-version',
         '--patch-source',
         '--patch-version',
+        '--strict-patches',
     ):
         assert option in result.output

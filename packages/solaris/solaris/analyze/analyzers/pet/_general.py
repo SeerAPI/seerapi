@@ -76,12 +76,6 @@ class BasePetAnalyzer(BaseDataSourceAnalyzer, ABC):
                 'config.xml.PetBookXMLInfo.xml',
                 'config.xml.PetLeftAndRightXmlInfo_petClass.xml',
             ),
-            patch_paths=(
-                'pet_gender.json',
-                'pet_mount_type.json',
-                'pet_vipbuff.json',
-                'pet_archive_story_book.json',
-            ),
         )
 
     @cached_property

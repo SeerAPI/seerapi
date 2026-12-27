@@ -13,13 +13,34 @@ from tqdm import tqdm
 
 from seerapi_models.core.assets import populate_asset_paths
 from seerapi_models.metadata import ApiMetadataBase, ApiMetadataORM
+from solaris.analyze.settings import DataSourceDirSettings
 from solaris.utils import import_all_classes
 
-from .base import BaseAnalyzer, source_cache_scope
+from .base import BaseAnalyzer, BaseDataSourceAnalyzer, DataImportConfig
 from .bulk_sqlite import BulkSQLiteSession
+from .store import (
+    PatchApplication,
+    PatchIssue,
+    PatchReport,
+    SourcePatchError,
+    SourceStore,
+)
 
 ANALYZER_DEFAULT_PACKAGE_NAME = 'solaris.analyze.analyzers'
 MAX_FOREIGN_KEY_ERRORS = 20
+
+__all__ = [
+    'ANALYZER_DEFAULT_PACKAGE_NAME',
+    'MAX_FOREIGN_KEY_ERRORS',
+    'AnalyzerExecutionError',
+    'PatchApplication',
+    'PatchIssue',
+    'PatchReport',
+    'SourcePatchError',
+    'SourceStore',
+    'import_analyzer_classes',
+    'run_all_analyzer',
+]
 
 
 class AnalyzerExecutionError(RuntimeError):
@@ -47,23 +68,52 @@ def _resolve_sqlite_file_path(db_url: str) -> Path | None:
     return Path(url.database)
 
 
+def _resolve_source_store(
+    analyzers: Sequence[type[BaseAnalyzer]],
+    *,
+    source_store: SourceStore | None,
+    source_dir_settings: DataSourceDirSettings | None,
+    strict_patches: bool,
+) -> SourceStore | None:
+    if source_store is not None:
+        return source_store
+    if not any(issubclass(cls, BaseDataSourceAnalyzer) for cls in analyzers):
+        return None
+    return SourceStore(
+        source_dir_settings or DataImportConfig.SOURCE_DIR_SETTINGS,
+        strict_patches=strict_patches,
+    )
+
+
 def run_all_analyzer(
     analyzers: Sequence[type[BaseAnalyzer]],
     *,
     db_url: str,
     metadata: ApiMetadataBase,
+    source_store: SourceStore | None = None,
+    source_dir_settings: DataSourceDirSettings | None = None,
+    strict_patches: bool = False,
 ) -> None:
     """在一个事务中替换数据快照，失败时保留上次成功写入的数据。
 
-    所有分析器共享会话，仅添加记录，不提交事务。跨资源关系使用外键，
+    所有分析器共享会话与 ``SourceStore``，仅添加记录，不提交事务。跨资源关系使用外键，
     不传递分析器结果；SQLite 在事务末尾检查外键，以允许资源循环引用。
     """
     if not analyzers:
         raise ValueError('没有可执行的分析器，数据库未修改')
 
+    store = _resolve_source_store(
+        analyzers,
+        source_store=source_store,
+        source_dir_settings=source_dir_settings,
+        strict_patches=strict_patches,
+    )
+
     sqlite_file = _resolve_sqlite_file_path(db_url)
     if sqlite_file is not None:
-        _run_all_analyzer_sqlite_bulk(analyzers, db_path=sqlite_file, metadata=metadata)
+        _run_all_analyzer_sqlite_bulk(
+            analyzers, db_path=sqlite_file, metadata=metadata, source_store=store
+        )
         return
 
     engine = _create_import_engine(db_url)
@@ -71,13 +121,9 @@ def run_all_analyzer(
         SQLModel.metadata.create_all(engine)
         # 删除旧快照与写入新快照必须处于同一事务；任一步失败都恢复旧数据。
         # 关闭自动 flush，避免跨分析器的外键目标尚未添加时提前执行 INSERT。
-        with (
-            source_cache_scope(),
-            Session(engine, autoflush=False) as session,
-            session.begin(),
-        ):
+        with Session(engine, autoflush=False) as session, session.begin():
             _clear_snapshot(session)
-            _run_analyzers(session, analyzers)
+            _run_analyzers(session, analyzers, source_store=store)
             for record in session.new:
                 if isinstance(record, SQLModel):
                     populate_asset_paths(record)
@@ -93,11 +139,11 @@ def _run_all_analyzer_sqlite_bulk(
     *,
     db_path: Path,
     metadata: ApiMetadataBase,
+    source_store: SourceStore | None,
 ) -> None:
     """使用内存批量收集 + VACUUM INTO 原子替换，大幅降低 SQLite 快照写入开销。"""
     bulk_session = BulkSQLiteSession()
-    with source_cache_scope():
-        _run_analyzers(cast(Session, bulk_session), analyzers)
+    _run_analyzers(cast(Session, bulk_session), analyzers, source_store=source_store)
     bulk_session.add(ApiMetadataORM(**metadata.model_dump(exclude={'resources'})))
     violations = bulk_session.write_snapshot(
         db_path, max_foreign_key_errors=MAX_FOREIGN_KEY_ERRORS
@@ -130,12 +176,32 @@ def _clear_snapshot(session: Session) -> None:
             session.execute(table.delete())
 
 
-def _run_analyzers(session: Session, analyzers: Sequence[type[BaseAnalyzer]]) -> None:
+def _instantiate_analyzer(
+    analyzer_class: type[BaseAnalyzer],
+    source_store: SourceStore | None,
+) -> BaseAnalyzer:
+    if issubclass(analyzer_class, BaseDataSourceAnalyzer):
+        return analyzer_class(source_store)
+    return analyzer_class()
+
+
+def _run_analyzers(
+    session: Session,
+    analyzers: Sequence[type[BaseAnalyzer]],
+    *,
+    source_store: SourceStore | None = None,
+) -> None:
+    store = source_store
+    if store is None and any(
+        issubclass(cls, BaseDataSourceAnalyzer) for cls in analyzers
+    ):
+        store = SourceStore(DataImportConfig.SOURCE_DIR_SETTINGS)
+
     with tqdm(list(dict.fromkeys(analyzers)), leave=False) as progress:
         for analyzer_class in progress:
             progress.set_description(analyzer_class.__name__)
             try:
-                analyzer_class().analyze(session)
+                _instantiate_analyzer(analyzer_class, store).analyze(session)
             except Exception as exc:
                 # 在调度边界补充分析器名称，保留原异常链以定位具体配置或字段。
                 raise AnalyzerExecutionError(

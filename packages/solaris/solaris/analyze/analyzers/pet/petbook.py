@@ -8,6 +8,7 @@ from seerapi_models.pet.petbook import (
     PetArchiveStoryEntryORM,
     PetEncyclopediaEntryORM,
 )
+from solaris.analyze.base import DataImportConfig
 
 from ._general import BasePetAnalyzer
 
@@ -45,6 +46,12 @@ class PetEncyclopediaAnalyzer(BasePetAnalyzer):
 
 
 class PetArchiveStoryAnalyzer(BasePetAnalyzer):
+    @classmethod
+    def get_data_import_config(cls) -> DataImportConfig:
+        return super().get_data_import_config() + DataImportConfig(
+            patch_paths=('pet_archive_story_book.json',),
+        )
+
     def analyze(self, session: Session) -> None:
         for item in self._get_data('patch', 'pet_archive_story_book.json').values():
             session.add(PetArchiveStoryBookORM.model_validate(item))

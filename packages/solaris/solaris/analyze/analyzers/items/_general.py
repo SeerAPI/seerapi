@@ -8,7 +8,6 @@ from sqlmodel import Session
 from seerapi_models.items import ItemCategoryORM, ItemORM
 from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.bulk_sqlite import build_record
-from solaris.typing import JSONObject
 
 if TYPE_CHECKING:
     from seer_config_parser.parsers.items_optimize.base_item import (
@@ -62,24 +61,6 @@ def _item_priority_key(
 
 
 class BaseItemAnalyzer(BaseDataSourceAnalyzer, ABC):
-    def __init__(self) -> None:
-        super().__init__()
-        if 'unity' not in self.data:
-            return
-        _range_ = _range()
-        for cat in sorted(
-            self.item_category_data['root']['cats'],
-            key=lambda item: item['id'],
-        ):
-            if cat['id'] not in _range_:
-                continue
-
-            key = f'itemsOptimizeCatItems{cat["id"]}.json'
-            item_data = self.get_category_items(cat['id'])
-            self.data['unity'][key] = cast(
-                JSONObject, _merge_max_value(cat['max'], item_data)
-            )
-
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         unity_paths = [f'itemsOptimizeCatItems{i}.json' for i in _range()]
@@ -95,14 +76,35 @@ class BaseItemAnalyzer(BaseDataSourceAnalyzer, ABC):
         return items_optimize_cat_config
 
     @cached_property
+    def _category_max_map(self) -> dict[int, int]:
+        return {
+            cat['id']: cat['max']
+            for cat in sorted(
+                self.item_category_data['root']['cats'],
+                key=lambda item: item['id'],
+            )
+            if cat['id'] in _range()
+        }
+
+    @cached_property
+    def _merged_category_items(self) -> dict[int, _ItemConfigType]:
+        return {}
+
+    @cached_property
     def item_tip_data(self) -> dict[int, 'ItemTipItem']:
         items_tip_config: 'ItemsTipConfig' = self._get_data('unity', 'itemsTip.json')
         return {data['id']: data for data in items_tip_config['root']['item']}
 
     def get_category_items(self, category_id: int) -> _ItemConfigType:
+        if category_id in self._merged_category_items:
+            return self._merged_category_items[category_id]
         config: '_ItemConfigType' = self._get_data(
             'unity', f'itemsOptimizeCatItems{category_id}.json'
         )
+        max_value = self._category_max_map.get(category_id)
+        if max_value is not None:
+            config = _merge_max_value(max_value, config)
+        self._merged_category_items[category_id] = config
         return config
 
     def collect_items(

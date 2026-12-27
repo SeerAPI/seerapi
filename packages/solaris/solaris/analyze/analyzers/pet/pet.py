@@ -1,4 +1,5 @@
 from collections import defaultdict
+from enum import IntEnum
 from typing import TYPE_CHECKING, Any
 
 from sqlmodel import Session
@@ -26,6 +27,45 @@ if TYPE_CHECKING:
     from seer_config_parser.parsers.pvp_ban_expert import PvpBanExpertConfig
     from seer_config_parser.parsers.pvp_cost_mode_cost import PvpCostModeCostConfig
     from seer_config_parser.parsers.pvp_vote import PvpVoteConfig
+
+
+class PetGenderId(IntEnum):
+    GENDERLESS = 0
+    MALE = 1
+    FEMALE = 2
+
+
+PET_GENDERS: tuple[tuple[PetGenderId, str, str], ...] = (
+    (PetGenderId.GENDERLESS, 'genderless', '无性别'),
+    (PetGenderId.MALE, 'male', '雄性'),
+    (PetGenderId.FEMALE, 'female', '雌性'),
+)
+
+
+class PetVipBuffId(IntEnum):
+    NONE = 0
+    SHINE = 1
+    DARK = 2
+
+
+PET_VIP_BUFFS: tuple[tuple[PetVipBuffId, str, str], ...] = (
+    (PetVipBuffId.NONE, 'none', '无VIP加成'),
+    (PetVipBuffId.SHINE, 'shine', '闪光加成'),
+    (PetVipBuffId.DARK, 'dark', '暗黑加成'),
+)
+
+
+class PetMountTypeId(IntEnum):
+    NONE = 0
+    RIDE = 1
+    FLY = 2
+
+
+PET_MOUNT_TYPES: tuple[tuple[PetMountTypeId, str, str], ...] = (
+    (PetMountTypeId.NONE, 'none', '不支持坐骑'),
+    (PetMountTypeId.RIDE, 'ride', '骑乘'),
+    (PetMountTypeId.FLY, 'fly', '飞行'),
+)
 
 
 def _parse_hp_first_six_attrs(value: str | int) -> tuple[int, int, int, int, int, int]:
@@ -216,14 +256,19 @@ class PetAnalyzer(BasePetAnalyzer):
         return memberships
 
     def _add_dictionaries(self, session: Session) -> None:
-        for filename, model in (
-            ('pet_gender.json', PetGenderORM),
-            ('pet_vipbuff.json', PetVipBuffORM),
-            ('pet_mount_type.json', PetMountTypeORM),
-        ):
-            session.add_all(
-                model.model_validate(item)
-                for item in self._get_data('patch', filename).values()
+        for gender_id, name, description in PET_GENDERS:
+            session.add(
+                PetGenderORM(id=int(gender_id), name=name, description=description)
+            )
+        for vip_buff_id, name, description in PET_VIP_BUFFS:
+            session.add(
+                PetVipBuffORM(id=int(vip_buff_id), name=name, description=description)
+            )
+        for mount_type_id, name, description in PET_MOUNT_TYPES:
+            session.add(
+                PetMountTypeORM(
+                    id=int(mount_type_id), name=name, description=description
+                )
             )
 
     def _create_pet(
@@ -281,24 +326,30 @@ class PetAnalyzer(BasePetAnalyzer):
 
     @staticmethod
     def _resolve_gender_id(item: dict[str, Any]) -> int:
-        gender_id = item.get('gender', 0)
+        gender_id = item.get('gender', PetGenderId.GENDERLESS)
         # 客户端额外性别标记没有对应字典，沿用无性别分类。
-        return 0 if gender_id > 2 else gender_id
+        return (
+            int(PetGenderId.GENDERLESS) if gender_id > PetGenderId.FEMALE else gender_id
+        )
 
     @staticmethod
     def _resolve_vip_buff_id(item: dict[str, Any]) -> int:
-        vip_buff_id = int(item.get('VipBtlAdj', 0))
-        if vip_buff_id not in (0, 1, 2):
+        vip_buff_id = int(item.get('VipBtlAdj', PetVipBuffId.NONE))
+        if vip_buff_id not in (
+            PetVipBuffId.NONE,
+            PetVipBuffId.SHINE,
+            PetVipBuffId.DARK,
+        ):
             raise ValueError(f'Unknown VIP buff ID: {vip_buff_id}')
         return vip_buff_id
 
     @staticmethod
     def _resolve_mount_type_id(item: dict[str, Any]) -> int:
         if item.get('is_ride_pet'):
-            return 1
+            return int(PetMountTypeId.RIDE)
         if item.get('is_fly_pet'):
-            return 2
-        return 0
+            return int(PetMountTypeId.FLY)
+        return int(PetMountTypeId.NONE)
 
     @staticmethod
     def _create_pet_class(
@@ -312,8 +363,8 @@ class PetAnalyzer(BasePetAnalyzer):
             is_variant_pet=bool(item.get('IsAbilityMon')),
             is_breeding_pet=bool(item.get('BreedingMon')),
             is_fusion_pet=bool(item.get('IsFuseMon')),
-            is_shine_pet=vip_buff_id == 1,
-            is_dark_pet=vip_buff_id == 2,
+            is_shine_pet=vip_buff_id == PetVipBuffId.SHINE,
+            is_dark_pet=vip_buff_id == PetVipBuffId.DARK,
         )
 
     @staticmethod

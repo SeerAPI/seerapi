@@ -27,7 +27,6 @@ class BaseAutocardAnalyzer(BaseDataSourceAnalyzer, ABC):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
-            patch_paths=('autocard_type.json',),
             unity_paths=(
                 'autocardContent.json',
                 'autocardNature.json',

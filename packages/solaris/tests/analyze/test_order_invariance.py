@@ -26,17 +26,16 @@ from solaris.analyze.analyzers.items.skill_activation_item import (
 )
 from solaris.analyze.analyzers.pet.pet import PetAnalyzer
 from solaris.analyze.analyzers.pet.pet_skin import PetSkinAnalyzer
+from solaris.analyze.store import SourceStore
 
 
 def _make_analyzer(analyzer_cls, *, unity=None, flash=None, patch=None):
-    analyzer = object.__new__(analyzer_cls)
-    analyzer.data = {
-        'unity': deepcopy(unity or {}),
-        'html5': {},
-        'flash': deepcopy(flash or {}),
-        'patch': deepcopy(patch or {}),
-    }
-    return analyzer
+    store = SourceStore.from_memory(
+        unity=deepcopy(unity or {}),
+        flash=deepcopy(flash or {}),
+        patch=deepcopy(patch or {}),
+    )
+    return analyzer_cls(store)
 
 
 def _make_session() -> Session:

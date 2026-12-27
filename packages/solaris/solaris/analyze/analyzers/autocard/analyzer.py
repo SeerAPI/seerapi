@@ -1,3 +1,5 @@
+from enum import IntEnum
+
 from sqlmodel import Session
 
 from seerapi_models.autocard.card import AutocardCardTypeORM, AutocardORM, card_is_spell
@@ -8,7 +10,25 @@ from seerapi_models.autocard.role import AutocardRoleORM
 from ._general import BaseAutocardAnalyzer
 
 NEUTRAL_ELEMENT_TYPE_ID = 999
-TOKEN_CARD_TYPE_IDS = (3, 4)
+
+
+class AutocardCardTypeId(IntEnum):
+    PET = 1
+    SPELL = 2
+    TOKEN_PET = 3
+    TOKEN_SPELL = 4
+
+
+AUTOCARD_CARD_TYPES: tuple[tuple[AutocardCardTypeId, str], ...] = (
+    (AutocardCardTypeId.PET, '精灵卡'),
+    (AutocardCardTypeId.SPELL, '魔法卡'),
+    (AutocardCardTypeId.TOKEN_PET, '衍生精灵卡'),
+    (AutocardCardTypeId.TOKEN_SPELL, '衍生魔法卡'),
+)
+TOKEN_CARD_TYPE_IDS = (
+    AutocardCardTypeId.TOKEN_PET,
+    AutocardCardTypeId.TOKEN_SPELL,
+)
 
 
 class AutocardCardAnalyzer(BaseAutocardAnalyzer):
@@ -19,8 +39,8 @@ class AutocardCardAnalyzer(BaseAutocardAnalyzer):
         self._add_fields(session)
 
     def _add_dictionaries(self, session: Session) -> None:
-        for item in self._get_data('patch', 'autocard_type.json').values():
-            session.add(AutocardCardTypeORM(id=item['id'], name=item['name']))
+        for type_id, name in AUTOCARD_CARD_TYPES:
+            session.add(AutocardCardTypeORM(id=int(type_id), name=name))
         for item in self.autocard_nature_data.values():
             session.add(AutocardElementTypeORM(id=item['id'], name=item['name']))
 

@@ -30,6 +30,7 @@ from seerapi_models.activity import ActivityORM
 from seerapi_models.peak import PeakSeasonORM
 from solaris.analyze.analyzers.activity import ActivityAnalyzer
 from solaris.analyze.analyzers.peak import PeakSeasonAnalyzer
+from solaris.analyze.store import SourceStore
 from solaris.utils import CN_TZ, parse_unity_datetime
 
 # --- 分析器输入数据（结构同 parser 输出的 JSON） ---
@@ -115,15 +116,8 @@ ACTIVITY_TIME_UPDATE_CONFIG_DATA = {
 
 
 def _make_analyzer(analyzer_cls, unity_data):
-    """构造分析器实例，直接注入 unity 数据以跳过文件读取。"""
-    analyzer = object.__new__(analyzer_cls)
-    analyzer.data = {
-        'unity': unity_data,
-        'html5': {},
-        'flash': {},
-        'patch': {},
-    }
-    return analyzer
+    """构造分析器实例，直接注入内存 SourceStore 以跳过文件读取。"""
+    return analyzer_cls(SourceStore.from_memory(unity=unity_data))
 
 
 def _make_engine(tmp_path):

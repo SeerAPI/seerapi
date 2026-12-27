@@ -54,11 +54,11 @@ from solaris.analyze.base import (
     BaseAnalyzer,
     BaseDataSourceAnalyzer,
     DataImportConfig,
-    source_cache_scope,
 )
 from solaris.analyze.bulk_sqlite import build_record
 from solaris.analyze.effects import build_eid_effect
 from solaris.analyze.settings import DataSourceDirSettings
+from solaris.analyze.store import SourceStore
 
 
 def _metadata() -> ApiMetadataBase:
@@ -427,7 +427,9 @@ def test_failed_bulk_run_preserves_existing_snapshot_and_leaves_no_tmp(tmp_path:
     assert list(tmp_path.glob('*.tmp')) == []
 
 
-def test_source_cache_isolates_append_patch_and_deduplicates_reads(tmp_path: Path):
+def test_source_store_applies_patch_transparently_and_deduplicates_reads(
+    tmp_path: Path,
+):
     unity_dir = tmp_path / 'unity'
     flash_dir = tmp_path / 'flash'
     patch_dir = tmp_path / 'patch'
@@ -456,19 +458,18 @@ def test_source_cache_isolates_append_patch_and_deduplicates_reads(tmp_path: Pat
         '<Root><Item ID="1" Rate="1.5" Name="测试" /></Root>', encoding='utf-8'
     )
 
-    class _PatchedLoader(BaseDataSourceAnalyzer):
+    class _LoaderA(BaseDataSourceAnalyzer):
         @classmethod
         def get_data_import_config(cls) -> DataImportConfig:
             return DataImportConfig(
                 unity_paths=('sample.json',),
-                patch_paths=('sample_patch.json',),
                 flash_paths=('fake_json.xml', 'real.xml'),
             )
 
         def analyze(self, session: Session) -> None:
             return None
 
-    class _PlainLoader(BaseDataSourceAnalyzer):
+    class _LoaderB(BaseDataSourceAnalyzer):
         @classmethod
         def get_data_import_config(cls) -> DataImportConfig:
             return DataImportConfig(unity_paths=('sample.json',))
@@ -476,43 +477,34 @@ def test_source_cache_isolates_append_patch_and_deduplicates_reads(tmp_path: Pat
         def analyze(self, session: Session) -> None:
             return None
 
-    old_settings = DataImportConfig.SOURCE_DIR_SETTINGS
-    DataImportConfig.set_source_dir(
-        DataSourceDirSettings(
-            BASE_DIR=tmp_path,
-            UNITY_DIR=unity_dir,
-            FLASH_DIR=flash_dir,
-            HTML5_DIR=html5_dir,
-            PATCH_DIR=patch_dir,
-        )
+    settings = DataSourceDirSettings(
+        BASE_DIR=tmp_path,
+        UNITY_DIR=unity_dir,
+        FLASH_DIR=flash_dir,
+        HTML5_DIR=html5_dir,
+        PATCH_DIR=patch_dir,
     )
-    try:
-        orig_read_bytes = Path.read_bytes
-        read_count = 0
+    orig_read_bytes = Path.read_bytes
+    read_count = 0
 
-        def counting_read_bytes(self: Path) -> bytes:
-            nonlocal read_count
-            if self.name == 'sample.json':
-                read_count += 1
-            return orig_read_bytes(self)
+    def counting_read_bytes(self: Path) -> bytes:
+        nonlocal read_count
+        if self.name == 'sample.json':
+            read_count += 1
+        return orig_read_bytes(self)
 
-        with (
-            patch.object(Path, 'read_bytes', counting_read_bytes),
-            source_cache_scope(),
-        ):
-            patched = _PatchedLoader()
-            plain = _PlainLoader()
+    with patch.object(Path, 'read_bytes', counting_read_bytes):
+        store = SourceStore(settings)
+        loader_a = _LoaderA(store)
+        loader_b = _LoaderB(store)
+        data_a = loader_a._get_data('unity', 'sample.json')
+        data_b = loader_b._get_data('unity', 'sample.json')
 
-        assert read_count == 1
-        assert patched._get_data('unity', 'sample.json')['root']['items'] == [
-            {'id': 1},
-            {'id': 2},
-        ]
-        # 补丁不会污染缓存中的原始数据
-        assert plain._get_data('unity', 'sample.json')['root']['items'] == [{'id': 1}]
-        assert patched._get_data('flash', 'fake_json.xml') == {'1': 100}
-        assert patched._get_data('flash', 'real.xml') == {
-            'Root': {'Item': {'ID': 1, 'Rate': 1.5, 'Name': '测试'}}
-        }
-    finally:
-        DataImportConfig.set_source_dir(old_settings)
+    assert read_count == 1
+    # 两个分析器无需声明 patch_paths，即可共享一致的已打补丁视图。
+    assert data_a is data_b
+    assert data_a['root']['items'] == [{'id': 1}, {'id': 2}]
+    assert loader_a._get_data('flash', 'fake_json.xml') == {'1': 100}
+    assert loader_a._get_data('flash', 'real.xml') == {
+        'Root': {'Item': {'ID': 1, 'Rate': 1.5, 'Name': '测试'}}
+    }

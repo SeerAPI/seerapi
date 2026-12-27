@@ -84,6 +84,7 @@ def analyze(
         else DataSourceDirSettings()
     )
     DataImportConfig.set_source_dir(settings)
+    ctx.obj['source_dir_settings'] = settings
     # 同时指定父包与子包时，每个分析器只执行一次。
     analyzer_classes: list[type[BaseAnalyzer]] = []
     seen_analyzers: set[type[BaseAnalyzer]] = set()
@@ -98,7 +99,8 @@ def analyze(
     if list_analyzers:
         string = f'找到 {len(analyzer_classes)} 个分析器:\n'
         string += '\n'.join(
-            analyzer_class.get_list_info() for analyzer_class in analyzer_classes
+            analyzer_class.get_list_info(settings)
+            for analyzer_class in analyzer_classes
         )
         click.echo(string)
         ctx.exit()
@@ -138,6 +140,12 @@ def analyze(
     default=None,
     help='补丁源版本，可通过 SOLARIS_PATCH_VERSION 设置。',
 )
+@click.option(
+    '--strict-patches',
+    is_flag=True,
+    default=False,
+    help='启用严格补丁校验，目标文件、路径或前置断言异常时立即失败。',
+)
 @click.pass_context
 def run_command(
     ctx: click.Context,
@@ -148,6 +156,7 @@ def run_command(
     data_version: str | None,
     patch_source: str | None,
     patch_version: str | None,
+    strict_patches: bool,
 ) -> None:
     """解析客户端配置并在一个事务中写入数据库。"""
     metadata = create_settings(
@@ -166,5 +175,11 @@ def run_command(
         generator_name=solaris.__name__,
         generator_version=solaris.__version__,
     )
-    run_all_analyzer(ctx.obj['analyzer_classes'], db_url=db_url, metadata=metadata)
+    run_all_analyzer(
+        ctx.obj['analyzer_classes'],
+        db_url=db_url,
+        metadata=metadata,
+        source_dir_settings=ctx.obj['source_dir_settings'],
+        strict_patches=strict_patches,
+    )
     click.echo('数据已写入数据库')

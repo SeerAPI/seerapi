@@ -1,3 +1,4 @@
+from enum import IntEnum
 from typing import TYPE_CHECKING
 
 from sqlmodel import Session
@@ -25,6 +26,19 @@ MAX_EQUIPPABLE_MINTMARK_ID = 49999
 HURRICANE_SKILL_MINTMARK_ID = 20187
 
 
+class MintmarkTypeId(IntEnum):
+    ABILITY = 0
+    SKILL = 1
+    UNIVERSAL = 3
+
+
+MINTMARK_TYPES: tuple[tuple[MintmarkTypeId, str, str], ...] = (
+    (MintmarkTypeId.ABILITY, 'ability', '能力刻印'),
+    (MintmarkTypeId.SKILL, 'skill', '技能刻印'),
+    (MintmarkTypeId.UNIVERSAL, 'universal', '全能刻印'),
+)
+
+
 def _attribute_values(values: list[int]) -> dict[str, int | bool]:
     if len(values) < 6:
         raise ValueError('无效的属性列表')
@@ -45,14 +59,15 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
         return DataImportConfig(
             unity_paths=('mintmark.json',),
             flash_paths=('config.xml.CountermarkXMLInfo.xml',),
-            patch_paths=('mintmark_type.json',),
         )
 
     def analyze(self, session: Session) -> None:
         mintmark_config: 'MintmarkConfig' = self._get_data('unity', 'mintmark.json')
         data = mintmark_config['mint_marks']
-        for item in self._get_data('patch', 'mintmark_type.json').values():
-            session.add(MintmarkTypeORM.model_validate(item))
+        for type_id, name, description in MINTMARK_TYPES:
+            session.add(
+                MintmarkTypeORM(id=int(type_id), name=name, description=description)
+            )
         for item in data['mintmark_class']:
             session.add(
                 build_record(
@@ -90,7 +105,7 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
             rarity=item['rare'],
         )
         # 三种刻印的专属字段分别持久化，避免把不适用字段填成零或空对象。
-        if item['type'] == 0:
+        if item['type'] == MintmarkTypeId.ABILITY:
             record.ability_part = build_record(
                 session,
                 AbilityPartORM,
@@ -99,7 +114,7 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
                     session, MintmarkMaxAttrORM, **_attribute_values(item['arg'])
                 ),
             )
-        elif item['type'] == 1:
+        elif item['type'] == MintmarkTypeId.SKILL:
             # 飓风利袭的客户端 Arg 配置错误，该刻印不带增幅参数。
             arg = (
                 item['arg'][0]
@@ -113,7 +128,7 @@ class MintmarkAnalyzer(BaseDataSourceAnalyzer):
                 effect=effects[mintmark_id],
                 arg=arg,
             )
-        elif item['type'] == 3:
+        elif item['type'] == MintmarkTypeId.UNIVERSAL:
             record.universal_part = self._create_universal_part(session, item)
         else:
             raise ValueError(f'刻印 {mintmark_id} 的类型无效: {item["type"]}')

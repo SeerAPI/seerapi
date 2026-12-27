@@ -1,5 +1,6 @@
 from abc import ABC
 from dataclasses import dataclass
+from enum import IntEnum
 from functools import cache, cached_property
 from string import Formatter
 from typing import TYPE_CHECKING, Any
@@ -129,12 +130,55 @@ class _EffectTypeSpec:
     params: tuple[tuple[int, int], ...]
 
 
+class SkillCategoryId(IntEnum):
+    PHYSICAL = 1
+    SPECIAL = 2
+    ATTRIBUTE = 4
+
+
+SKILL_CATEGORIES: tuple[tuple[SkillCategoryId, str], ...] = (
+    (SkillCategoryId.PHYSICAL, '物理攻击'),
+    (SkillCategoryId.SPECIAL, '特殊攻击'),
+    (SkillCategoryId.ATTRIBUTE, '属性技能'),
+)
+
+
+@dataclass(frozen=True, slots=True)
+class SkillHideEffectSpec:
+    id: int
+    name: str
+    original: str
+    description: str
+
+
+SKILL_HIDE_EFFECTS: tuple[SkillHideEffectSpec, ...] = (
+    SkillHideEffectSpec(1, 'crit_atk_first', 'CritAtkFirst', '先出手时必定暴击'),
+    SkillHideEffectSpec(2, 'crit_atk_second', 'CritAtkSecond', '后出手时必定暴击'),
+    SkillHideEffectSpec(
+        3, 'crit_self_half_hp', 'CritSelfHalfHp', '自身体力低于一半时必定暴击'
+    ),
+    SkillHideEffectSpec(
+        4, 'crit_foe_half_hp', 'CritFoeHalfHp', '对方体力低于一半时必定暴击'
+    ),
+    SkillHideEffectSpec(5, 'dmg_bind_lv', 'DmgBindLv', '造成的伤害等于自身等级'),
+    SkillHideEffectSpec(
+        6, 'dmg_bind_hp_dv', 'DmgBindHpDv', '造成的伤害等于自身剩余体力÷2+个体值'
+    ),
+    SkillHideEffectSpec(7, 'pwr_bind_dv1', 'PwrBindDv', '威力等于自身个体值×5'),
+    SkillHideEffectSpec(
+        8, 'pwr_bind_dv2', 'PwrBindDv', '威力等于自身最大体力÷3+个体值'
+    ),
+    SkillHideEffectSpec(
+        9, 'pwr_double', 'PwrDouble', '若对方处于异常状态，则技能威力翻倍'
+    ),
+)
+
+
 class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return DataImportConfig(
             unity_paths=('effectInfo.json', 'skill_effect.json', 'skillTypes.json'),
-            patch_paths=('skill_effect.json', 'effect_info.json'),
         )
 
     @cached_property
@@ -345,11 +389,6 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
         config = DataImportConfig(
             unity_paths=('moves.json', 'awakendetail.json'),
             flash_paths=('config.xml.SkillXMLInfo.xml',),
-            patch_paths=(
-                'skill_hide_effect.json',
-                'skill_category.json',
-                'moves.json',
-            ),
         )
         return super_config + config
 
@@ -370,7 +409,7 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
             move_id = move['id']
             flash_move = flash_data_map.get(move_id) or {}
             crit_rate = None
-            if move['category'] != 4:
+            if move['category'] != SkillCategoryId.ATTRIBUTE:
                 crit_rate = calculate_crit_rate(flash_move.get('CritRate', 1))
 
             result[move_id] = {
@@ -416,18 +455,20 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
             )
 
     def _add_definitions(self, session: Session) -> None:
-        for item in self.hide_effect_data.values():
-            session.add(SkillHideEffectORM.model_validate(item))
-        for item in self._get_data('patch', 'skill_category.json').values():
-            session.add(SkillCategoryORM.model_validate(item))
+        for hide_effect in SKILL_HIDE_EFFECTS:
+            session.add(
+                SkillHideEffectORM(
+                    id=hide_effect.id,
+                    name=hide_effect.name,
+                    description=hide_effect.description,
+                )
+            )
+        for category_id, name in SKILL_CATEGORIES:
+            session.add(SkillCategoryORM(id=int(category_id), name=name))
         # 其他分析器仅引用 effect_id；技能分析器统一持久化共享定义，避免重复主键。
         session.add_all(self.effect_param_map.values())
         session.add_all(self.effect_type_tag_map.values())
         session.add_all(self.effect_type_map.values())
-
-    @cached_property
-    def hide_effect_data(self) -> dict[int, dict]:
-        return self._get_data('patch', 'skill_hide_effect.json')
 
     @cached_property
     def advances_by_skill(self) -> dict[int, int]:
@@ -446,12 +487,13 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
                 advances[advance['ex_move']['extra_moves']] = task['id']
         return advances
 
-    def _resolve_hide_effect_id(self, skill: dict[str, Any]) -> int | None:
-        for effect_id, effect in self.hide_effect_data.items():
-            value = skill.get(effect['original'])
+    @staticmethod
+    def _resolve_hide_effect_id(skill: dict[str, Any]) -> int | None:
+        for effect in SKILL_HIDE_EFFECTS:
+            value = skill.get(effect.original)
             if not value:
                 continue
-            if effect['original'] == 'PwrBindDv':
+            if effect.original == 'PwrBindDv':
                 return 7 if value == 1 else 8
-            return effect_id
+            return effect.id
         return None

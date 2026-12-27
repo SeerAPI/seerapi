@@ -17,6 +17,7 @@ from seerapi_models import (
 )
 from seerapi_models.core.conversion import to_api
 from solaris.analyze.analyzers.factor_design import DesignAnalyzer
+from solaris.analyze.store import SourceStore
 
 
 def test_design_analyzer_persists_complete_factor_design_graph():
@@ -74,16 +75,13 @@ def test_design_analyzer_persists_complete_factor_design_graph():
         'sweep': None,
     }
 
-    analyzer = object.__new__(DesignAnalyzer)
-    analyzer.data = {
-        'unity': {
+    store = SourceStore.from_memory(
+        unity={
             'new_super_design.json': {'root': {'design': [design_item]}},
             'achievements.json': {'achievement_rules': {'type': []}},
         },
-        'html5': {},
-        'flash': {},
-        'patch': {},
-    }
+    )
+    analyzer = DesignAnalyzer(store)
 
     engine = create_engine('sqlite://')
     try:

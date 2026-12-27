@@ -11,6 +11,7 @@ import seerapi_models  # noqa: F401  注册全部 SQLModel 表
 from seerapi_models import Factor, FactorDesignORM, FactorORM
 from seerapi_models.core.conversion import to_api
 from solaris.analyze.analyzers.items.factor import FactorAnalyzer
+from solaris.analyze.store import SourceStore
 
 
 @pytest.fixture
@@ -48,9 +49,8 @@ def fragments():
 
 
 def _make_analyzer(fragments, *, fragment_root=None):
-    analyzer = object.__new__(FactorAnalyzer)
-    analyzer.data = {
-        'unity': {
+    store = SourceStore.from_memory(
+        unity={
             'itemsOptimizeCat.json': {
                 'root': {
                     'cats': [
@@ -84,11 +84,8 @@ def _make_analyzer(fragments, *, fragment_root=None):
                 else fragment_root
             },
         },
-        'html5': {},
-        'flash': {},
-        'patch': {},
-    }
-    return analyzer
+    )
+    return FactorAnalyzer(store)
 
 
 def _run_factor_analyzer(
@@ -179,8 +176,7 @@ def test_empty_fragment_config(root):
     engine = create_engine('sqlite://')
     try:
         SQLModel.metadata.create_all(engine)
-        analyzer = _make_analyzer([])
-        analyzer.data['unity']['Fragment.json'] = {'root': root}
+        analyzer = _make_analyzer([], fragment_root=root)
         with Session(engine) as session:
             analyzer.analyze(session)
             session.flush()

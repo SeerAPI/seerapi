@@ -111,6 +111,23 @@ EMPTY_EQUIP_BONUS_ITEM = {
 }
 
 
+EQUIP_TYPES: tuple[tuple[int, str, str], ...] = (
+    (0, 'head', '头部'),
+    (1, 'eye', '面部'),
+    (2, 'waist', '腰部'),
+    (3, 'hand', '手部'),
+    (4, 'foot', '脚部'),
+    (5, 'bg', '背景'),
+    (6, 'mount', '星际座驾'),
+)
+
+EQUIP_EFFECTIVE_OCCASIONS: tuple[tuple[int, str], ...] = (
+    (0, '全部战斗有效'),
+    (1, '仅赛尔间对战有效'),
+    (2, '仅对Boss有效'),
+)
+
+
 class EquipAnalyzer(BaseItemAnalyzer):
     """装备数据解析器"""
 
@@ -123,7 +140,6 @@ class EquipAnalyzer(BaseItemAnalyzer):
                     'config.xml.ItemXMLInfo.xml',
                 ),
                 unity_paths=('suit.json', 'equip.json', 'clothPos.json'),
-                patch_paths=('equip_effective_occasion.json', 'equip_type.json'),
             )
             + super().get_data_import_config()
         )
@@ -334,12 +350,13 @@ class EquipAnalyzer(BaseItemAnalyzer):
         return cast('dict[int, Item1 | Item13]', self.collect_items((1, 13)))
 
     def analyze(self, session: Session) -> None:
-        types = self._get_data('patch', 'equip_type.json')
-        for item in types.values():
-            session.add(EquipTypeORM.model_validate(item))
-        for item in self._get_data('patch', 'equip_effective_occasion.json').values():
-            session.add(EquipEffectiveOccasionORM.model_validate(item))
-        type_ids = {item['name']: item['id'] for item in types.values()}
+        for type_id, name, _ in EQUIP_TYPES:
+            session.add(EquipTypeORM(id=type_id, name=name))
+        for occasion_id, description in EQUIP_EFFECTIVE_OCCASIONS:
+            session.add(
+                EquipEffectiveOccasionORM(id=occasion_id, description=description)
+            )
+        type_ids = {name: type_id for type_id, name, _ in EQUIP_TYPES}
         self._add_suits(session)
         for equip_id, item in self._get_equip_items_data().items():
             ability = self.ability_equip_map.get(equip_id)

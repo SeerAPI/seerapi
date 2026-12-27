@@ -9,26 +9,19 @@ import seerapi_models  # noqa: F401  注册全部 SQLModel 表
 from seerapi_models import FactorORM, Pet, PetORM
 from seerapi_models.core.conversion import to_api
 from solaris.analyze.analyzers.pet.pet import PetAnalyzer
+from solaris.analyze.store import SourceStore
 
 
 def _make_pet_analyzer() -> PetAnalyzer:
-    analyzer = object.__new__(PetAnalyzer)
-    category = {0: {'id': 0, 'name': 'none', 'description': '无'}}
-    analyzer.data = {
-        'unity': {
+    store = SourceStore.from_memory(
+        unity={
             'pvp_ban.json': {'data': []},
             'pvp_ban_expert.json': {'data': []},
             'pvp_vote.json': {'data': []},
             'pvpCostMode_cost.json': {'item': []},
         },
-        'html5': {},
-        'flash': {},
-        'patch': {
-            'pet_gender.json': category,
-            'pet_vipbuff.json': category,
-            'pet_mount_type.json': category,
-        },
-    }
+    )
+    analyzer = PetAnalyzer(store)
     analyzer.__dict__.update(
         pet_origin_data={
             pet_id: {
