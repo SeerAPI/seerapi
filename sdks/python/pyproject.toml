@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi2"
-version = "200.0.0b1"
+version = "200.0.0b3"
 description = "SeerAPI V2 Python Client"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 license = "LicenseRef-MITNC-1.0"
@@ -26,7 +26,7 @@ dependencies = [
     "click>=8.2.1",
     "hishel[httpx2]>=2.0.0",
     "httpx2>=2.9.1",
-    "seerapi-models>=200.0.0b1,<201.0.0",
+    "seerapi-models>=200.0.0b3,<201.0.0",
 ]
 
 [project.scripts]

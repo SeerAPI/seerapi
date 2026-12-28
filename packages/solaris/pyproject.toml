@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi-solaris"
-version = "200.0.0b2"
+version = "200.0.0b3"
 description = "赛尔号客户端数据分析与整理工具"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 readme = "README.md"
@@ -27,7 +27,7 @@ dependencies = [
     "click>=8.2.1",
     "pydantic>=2.11.7",
     "pydantic-settings>=2.10.1",
-    "seerapi-models>=200.0.0b1,<201.0.0",
+    "seerapi-models>=200.0.0b3,<201.0.0",
     "sqlmodel>=0.0.45",
     "tqdm>=4.67.1",
 ]

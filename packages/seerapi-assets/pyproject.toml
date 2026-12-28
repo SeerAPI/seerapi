@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi-assets"
-version = "200.0.0b1"
+version = "200.0.0b3"
 description = "SeerAPI 共享二进制资源路径契约"
 readme = "README.md"
 license = "LicenseRef-MITNC-1.0"

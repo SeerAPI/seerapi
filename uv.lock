@@ -1611,12 +1611,12 @@ dev = [
 
 [[package]]
 name = "seerapi-assets"
-version = "200.0.0b1"
+version = "200.0.0b3"
 source = { editable = "packages/seerapi-assets" }
 
 [[package]]
 name = "seerapi-assets-backend"
-version = "200.0.0b1"
+version = "200.0.0b3"
 source = { editable = "services/assets-backend" }
 dependencies = [
     { name = "fastapi" },
@@ -1647,7 +1647,7 @@ dev = [
 
 [[package]]
 name = "seerapi-backend"
-version = "200.0.0b1"
+version = "200.0.0b3"
 source = { editable = "services/seerapi-backend" }
 dependencies = [
     { name = "aiosqlite" },
@@ -1701,7 +1701,7 @@ dev = [
 
 [[package]]
 name = "seerapi-models"
-version = "200.0.0b2"
+version = "200.0.0b3"
 source = { editable = "packages/seerapi-models" }
 dependencies = [
     { name = "pydantic" },
@@ -1734,7 +1734,7 @@ dev = [
 
 [[package]]
 name = "seerapi-monorepo"
-version = "200.0.0b1"
+version = "200.0.0b3"
 source = { virtual = "." }
 
 [package.dev-dependencies]
@@ -1795,7 +1795,7 @@ tests = [{ name = "pytest", specifier = ">=9.0.1" }]
 
 [[package]]
 name = "seerapi-solaris"
-version = "200.0.0b2"
+version = "200.0.0b3"
 source = { editable = "packages/solaris" }
 dependencies = [
     { name = "anycrc" },
@@ -1834,7 +1834,7 @@ dev = [
 
 [[package]]
 name = "seerapi2"
-version = "200.0.0b1"
+version = "200.0.0b3"
 source = { editable = "sdks/python" }
 dependencies = [
     { name = "click" },
