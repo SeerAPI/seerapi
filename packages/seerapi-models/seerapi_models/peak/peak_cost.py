@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -22,7 +22,14 @@ class BasePeakCostPool(BaseResModel):
         return 'peak_cost_pool'
 
 
-class PeakCostPool(BasePeakCostPool, BaseAPIResource, summary='巅峰大师模式精灵池'):
+class PeakCostPool(
+    BasePeakCostPool,
+    BaseAPIResource,
+    summary='巅峰大师模式精灵池',
+    group=ResourceGroup.PEAK,
+):
+    """巅峰圣战大师模式 Cost 精灵池，记录各竞技点分档的时间区间与精灵列表，其中 `id` 与竞技点消耗 `cost` 对应。"""
+
     pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 

@@ -216,6 +216,21 @@ class PathItem(_OpenAPIModel):
                 yield method, op
 
 
+class TagObject(_OpenAPIModel):
+    """OpenAPI 顶层 Tag 对象（含 ``x-displayName`` 扩展）。"""
+
+    name: str
+    description: str | None = None
+    display_name: str | None = Field(default=None, alias='x-displayName')
+
+
+class TagGroup(_OpenAPIModel):
+    """OpenAPI ``x-tagGroups`` 顶层分组对象。"""
+
+    name: str
+    tags: list[str] = Field(default_factory=list)
+
+
 class Components(_OpenAPIModel):
     """OpenAPI Components 对象。"""
 
@@ -225,6 +240,8 @@ class Components(_OpenAPIModel):
 class OpenAPIDocument(_OpenAPIModel):
     """OpenAPI 3.1 根文档子集模型。"""
 
+    tags: list[TagObject] | None = None
+    tag_groups: list[TagGroup] | None = Field(default=None, alias='x-tagGroups')
     paths: dict[str, PathItem] = Field(default_factory=dict)
     components: Components | None = None
 

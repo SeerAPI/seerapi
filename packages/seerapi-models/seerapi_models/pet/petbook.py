@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 if TYPE_CHECKING:
     from .pet import Pet, PetORM
@@ -32,8 +32,13 @@ class PetEncyclopediaEntryBase(BaseResModel):
 
 
 class PetEncyclopediaEntry(
-    PetEncyclopediaEntryBase, BaseAPIResource, summary='精灵图鉴信息'
+    PetEncyclopediaEntryBase,
+    BaseAPIResource,
+    summary='精灵图鉴信息',
+    group=ResourceGroup.PET,
 ):
+    """精灵图鉴条目，包含身高、体重、发现地点、喜爱食物与图鉴介绍；部分字段来源于旧版图鉴。"""
+
     pet: ResourceRef['Pet'] = Field(description='精灵')
 
 
@@ -51,8 +56,13 @@ class PetArchiveStoryEntryBase(BaseResModel):
 
 
 class PetArchiveStoryEntry(
-    PetArchiveStoryEntryBase, BaseAPIResource, summary='精灵故事条目'
+    PetArchiveStoryEntryBase,
+    BaseAPIResource,
+    summary='精灵故事条目',
+    group=ResourceGroup.PET,
 ):
+    """精灵档案故事条目（如永夜纪年、莱达物语等），关联对应精灵与所属故事册。"""
+
     pet: ResourceRef['Pet'] = Field(description='精灵')
     book: ResourceRef['PetArchiveStoryBook'] = Field(description='故事系列')
 
@@ -75,8 +85,13 @@ class PetArchiveStoryBookBase(BaseResModel):
 
 
 class PetArchiveStoryBook(
-    PetArchiveStoryBookBase, BaseAPIResource, summary='精灵故事册'
+    PetArchiveStoryBookBase,
+    BaseAPIResource,
+    summary='精灵故事册',
+    group=ResourceGroup.PET,
 ):
+    """精灵档案故事系列（如永夜纪年、莱达物语等），汇总该故事册下的全部故事条目。"""
+
     entries: list[ResourceRef[PetArchiveStoryEntry]] = Field(description='故事条目')
 
 

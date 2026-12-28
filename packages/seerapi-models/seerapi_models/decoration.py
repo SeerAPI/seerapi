@@ -2,7 +2,7 @@ from sqlmodel import Field
 
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 
@@ -24,7 +24,14 @@ class AvatarHeadBase(BaseDecoration):
         return 'avatar_head'
 
 
-class AvatarHead(AvatarHeadBase, BaseAPIResource, summary='玩家头像'):
+class AvatarHead(
+    AvatarHeadBase,
+    BaseAPIResource,
+    summary='玩家头像',
+    group=ResourceGroup.DECORATION,
+):
+    """玩家头像装饰品资源，包含头像描述与图片相对路径。"""
+
     icon_url: str | None = Field(
         default=None,
         description='头像图片的完整 URL；无资源时为 null',
@@ -47,8 +54,13 @@ class AvatarFrameBase(BaseDecoration):
         return 'avatar_frame'
 
 
-class AvatarFrame(AvatarFrameBase, BaseAPIResource, summary='玩家头像框'):
-    pass
+class AvatarFrame(
+    AvatarFrameBase,
+    BaseAPIResource,
+    summary='玩家头像框',
+    group=ResourceGroup.DECORATION,
+):
+    """玩家头像框装饰品资源，包含头像框描述与图片相对路径。"""
 
 
 class AvatarFrameORM(AvatarFrameBase, table=True):
@@ -72,9 +84,12 @@ class NamecardBackgroundBase(BaseDecoration):
 
 
 class NamecardBackground(
-    NamecardBackgroundBase, BaseAPIResource, summary='玩家信息页背景'
+    NamecardBackgroundBase,
+    BaseAPIResource,
+    summary='玩家信息页背景',
+    group=ResourceGroup.DECORATION,
 ):
-    pass
+    """玩家信息页（名片）背景装饰品资源，适用于 Unity 端个人主页名片展示。"""
 
 
 class NamecardBackgroundORM(NamecardBackgroundBase, table=True):
@@ -92,8 +107,13 @@ class NicknameBackgroundBase(BaseDecoration):
         return 'nickname_background'
 
 
-class NicknameBackground(NicknameBackgroundBase, BaseAPIResource, summary='名称栏背景'):
-    pass
+class NicknameBackground(
+    NicknameBackgroundBase,
+    BaseAPIResource,
+    summary='名称栏背景',
+    group=ResourceGroup.DECORATION,
+):
+    """玩家名称栏背景（昵称框）装饰品资源。"""
 
 
 class NicknameBackgroundORM(NicknameBackgroundBase, table=True):
@@ -106,8 +126,13 @@ class HomepageBackgroundBase(BaseDecoration):
         return 'homepage_background'
 
 
-class HomepageBackground(HomepageBackgroundBase, BaseAPIResource, summary='主页背景'):
-    pass
+class HomepageBackground(
+    HomepageBackgroundBase,
+    BaseAPIResource,
+    summary='主页背景',
+    group=ResourceGroup.DECORATION,
+):
+    """玩家主页背景装饰品资源，适用于 Unity 端个人主页展示。"""
 
 
 class HomepageBackgroundORM(HomepageBackgroundBase, table=True):
@@ -125,8 +150,13 @@ class EmojiBase(BaseDecoration):
         return 'emoji'
 
 
-class Emoji(EmojiBase, BaseAPIResource, summary='表情'):
-    pass
+class Emoji(
+    EmojiBase,
+    BaseAPIResource,
+    summary='表情',
+    group=ResourceGroup.DECORATION,
+):
+    """玩家聊天与互动表情装饰品资源。"""
 
 
 class EmojiORM(EmojiBase, table=True):

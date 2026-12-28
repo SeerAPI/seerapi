@@ -2,7 +2,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 from .element_type import AutocardElementType, AutocardElementTypeORM
@@ -49,7 +49,14 @@ class BaseAutocardRole(BaseResModel):
         return 'autocard_role'
 
 
-class AutocardRole(BaseAutocardRole, BaseAPIResource, summary='群星牌角色'):
+class AutocardRole(
+    BaseAutocardRole,
+    BaseAPIResource,
+    summary='群星牌角色',
+    group=ResourceGroup.AUTOCARD,
+):
+    """群星牌可选角色资源，包含初始生命值、角色技能及对应图像路径。"""
+
     element_type: AutocardElementType = Field(description='角色元素类型')
 
 

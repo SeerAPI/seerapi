@@ -82,6 +82,10 @@ def test_cli_offline_resources_describe_and_asset_url():
     by_name = {item['name']: item for item in items}
     assert 'pet' in by_name
     assert 'metadata' in by_name
+    assert by_name['pet']['group'] == '精灵'
+    assert by_name['pet']['description']
+    assert by_name['metadata']['group'] == '系统与元数据'
+    assert by_name['metadata']['description']
     assert 'name' in by_name['pet']['filters']
     assert 'order' not in by_name['pet']['filters']
     assert 'head' in by_name['pet']['assets']
@@ -90,6 +94,8 @@ def test_cli_offline_resources_describe_and_asset_url():
     assert desc.exit_code == 0, desc.output
     desc_payload = json.loads(desc.stdout)
     assert desc_payload['resource'] == 'pet'
+    assert desc_payload['group'] == '精灵'
+    assert desc_payload['description'] == by_name['pet']['description']
     assert set(desc_payload['schema']['properties']) == {'id', 'name'}
     assert any(f['name'] == 'type_id' for f in desc_payload['filters'])
     assert any(

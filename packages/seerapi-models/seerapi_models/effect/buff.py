@@ -2,7 +2,7 @@ from sqlmodel import JSON, Field
 
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 
@@ -31,8 +31,13 @@ class BaseBuff(BaseResModel):
         return 'buff'
 
 
-class Buff(BaseBuff, BaseAPIResource, summary='通用战斗效果'):
-    pass
+class Buff(
+    BaseBuff,
+    BaseAPIResource,
+    summary='通用战斗效果',
+    group=ResourceGroup.BATTLE_EFFECT,
+):
+    """通用战斗 Buff 配置资源，描述战斗中精灵或 Boss 身上显示的增益/减益图标、标签及描述。"""
 
 
 class BuffORM(BaseBuff, table=True):

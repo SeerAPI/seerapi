@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
@@ -110,7 +110,17 @@ class PetSkinBase(BaseResModel):
         return 'pet_skin'
 
 
-class PetSkin(PetSkinBase, BaseAPIResource, summary='精灵皮肤'):
+class PetSkin(
+    PetSkinBase,
+    BaseAPIResource,
+    summary='精灵皮肤',
+    group=ResourceGroup.PET,
+):
+    """精灵皮肤资源，包含所属精灵、商店价格、图鉴收集系列与子类型以及头像/立绘相对路径。
+
+    注意：皮肤 `id` 并非头像/立绘所使用的素材编号，如需自行拼接素材路径请使用 `resource_id`。
+    """
+
     pet: ResourceRef['Pet'] = Field(description='使用该皮肤的精灵')
     category_id: int = Field(description='皮肤稀有度编号；源数据未提供名称或说明')
     series: PetSkinSeries | None = Field(

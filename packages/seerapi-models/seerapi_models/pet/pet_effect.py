@@ -7,7 +7,7 @@ from seerapi_models.common import (
     EidEffectInUse,
     EidEffectInUseORM,
 )
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class EffectSeDataBase(BaseResModel):
@@ -53,7 +53,15 @@ class PetEffectBase(EffectSeDataBase):
         return 'pet_effect'
 
 
-class PetEffect(PetEffectBase, BaseAPIResource, EffectSeData, summary='精灵特性'):
+class PetEffect(
+    PetEffectBase,
+    BaseAPIResource,
+    EffectSeData,
+    summary='精灵特性',
+    group=ResourceGroup.PET,
+):
+    """精灵特性资源，包含星级、对应 EID 效果与内嵌特性组信息；该资源的 `id` 不一定连续。"""
+
     effect_group: 'PetEffectGroup' = Field(
         description='特性组信息，同特性的不同星级属于同一组'
     )

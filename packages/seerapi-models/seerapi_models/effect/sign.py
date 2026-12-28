@@ -2,7 +2,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 
@@ -33,7 +33,14 @@ class BaseSign(BaseResModel):
         return 'sign'
 
 
-class Sign(BaseSign, BaseAPIResource, summary='特殊战斗印记'):
+class Sign(
+    BaseSign,
+    BaseAPIResource,
+    summary='特殊战斗印记',
+    group=ResourceGroup.BATTLE_EFFECT,
+):
+    """特殊战斗印记资源，包含战斗界面排序权重、计数规则及按内部 ID 映射的子项列表（`subitems`）。"""
+
     subitems: dict[int, 'SignSubitem'] = Field(
         description='子项，key为子项内部ID，value为子项对象'
     )

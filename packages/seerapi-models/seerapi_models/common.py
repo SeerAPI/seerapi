@@ -26,7 +26,7 @@ from sqlalchemy.orm import column_property, declared_attr
 from sqlmodel import JSON, Column, Computed, Field, Numeric, Relationship
 from sqlmodel._compat import SQLModelConfig
 
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.utils import move_to_last
 
 from .build_model import BaseGeneralModel, BaseResModel
@@ -162,8 +162,16 @@ class EidEffectBase(BaseResModel, BaseGeneralModel):
         return 'eid_effect'
 
 
-class EidEffect(EidEffectBase, BaseAPIResource, summary='EID 资源'):
-    pass
+class EidEffect(
+    EidEffectBase,
+    BaseAPIResource,
+    summary='EID 资源',
+    group=ResourceGroup.BATTLE_EFFECT,
+):
+    """赛尔号内部通用效果（EID）定义。
+
+    魂印、特性、装备与能量珠效果在底层均通过 EID 描述，同一 EID 效果可视作判定逻辑一致的通用效果。
+    """
 
 
 class EidEffectORM(EidEffectBase, table=True):

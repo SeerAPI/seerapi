@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlmodel import Field
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class BaseActivity(BaseResModel):
@@ -23,8 +23,13 @@ class BaseActivity(BaseResModel):
         return 'activity'
 
 
-class Activity(BaseActivity, BaseAPIResource, summary='活动'):
-    pass
+class Activity(
+    BaseActivity,
+    BaseAPIResource,
+    summary='活动',
+    group=ResourceGroup.ACTIVITY,
+):
+    """活动中心条目资源，记录活动时间、展示状态与分类编号；包含已下架的历史活动信息。"""
 
 
 class ActivityORM(BaseActivity, table=True):

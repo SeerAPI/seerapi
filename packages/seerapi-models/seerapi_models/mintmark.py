@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
@@ -117,8 +117,14 @@ class MintmarkResRefs(SQLModel):
 
 
 class AbilityMintmark(
-    MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='能力刻印'
+    MintmarkBase,
+    BaseAPIResource,
+    MintmarkResRefs,
+    summary='能力刻印',
+    group=ResourceGroup.MINTMARK,
 ):
+    """能力刻印资源，提供满级六维属性加成（`max_attr_value`）。"""
+
     max_attr_value: SixAttributes = Field(description='刻印属性值')
 
     @classmethod
@@ -126,7 +132,15 @@ class AbilityMintmark(
         return 'ability_mintmark'
 
 
-class SkillMintmark(MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='技能刻印'):
+class SkillMintmark(
+    MintmarkBase,
+    BaseAPIResource,
+    MintmarkResRefs,
+    summary='技能刻印',
+    group=ResourceGroup.MINTMARK,
+):
+    """技能刻印资源，提供特定技能的增幅效果（`effect`）与绑定技能列表（`skill`）。"""
+
     effect: SkillMintmarkEffect = Field(
         description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
@@ -138,8 +152,14 @@ class SkillMintmark(MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='技
 
 
 class UniversalMintmark(
-    MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='全能刻印'
+    MintmarkBase,
+    BaseAPIResource,
+    MintmarkResRefs,
+    summary='全能刻印',
+    group=ResourceGroup.MINTMARK,
 ):
+    """全能刻印资源，包含基础/满级/隐藏属性、所属系列、关联刻印及隐藏标记。"""
+
     mintmark_class: Optional['MintmarkClassCategory'] = Field(
         default=None, description='刻印所属系列，当该刻印是精灵专属刻印时可能为null'
     )
@@ -248,7 +268,18 @@ class UniversalPartORM(SQLModel, table=True):
     )
 
 
-class Mintmark(MintmarkBase, BaseAPIResource, MintmarkResRefs, summary='刻印'):
+class Mintmark(
+    MintmarkBase,
+    BaseAPIResource,
+    MintmarkResRefs,
+    summary='刻印',
+    group=ResourceGroup.MINTMARK,
+):
+    """刻印汇总资源，同时包含能力刻印、技能刻印与全能刻印数据，可通过内嵌的 `type` 字段区分。
+
+    如需按刻印类型获取更严格的字段结构，可使用 `ability_mintmark`、`skill_mintmark` 或 `universal_mintmark` 端点。
+    """
+
     effect: SkillMintmarkEffect | None = Field(
         default=None, description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
@@ -337,9 +368,12 @@ class MintmarkClassCategoryBase(BaseResModel):
 
 
 class MintmarkClassCategory(
-    MintmarkClassCategoryBase, BaseAPIResource, summary='刻印系列'
+    MintmarkClassCategoryBase,
+    BaseAPIResource,
+    summary='刻印系列',
+    group=ResourceGroup.MINTMARK,
 ):
-    pass
+    """全能刻印系列分类，例如圣战系列、V8系列等。"""
 
 
 class MintmarkClassCategoryORM(MintmarkClassCategoryBase, table=True):

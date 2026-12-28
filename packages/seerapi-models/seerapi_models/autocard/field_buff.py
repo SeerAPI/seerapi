@@ -3,7 +3,7 @@ from typing import ClassVar
 from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class Buff(SQLModel):
@@ -24,7 +24,14 @@ class BaseAutocardField(BaseResModel):
         return 'autocard_field'
 
 
-class AutocardField(BaseAutocardField, BaseAPIResource, summary='群星牌圣域Buff'):
+class AutocardField(
+    BaseAutocardField,
+    BaseAPIResource,
+    summary='群星牌圣域Buff',
+    group=ResourceGroup.AUTOCARD,
+):
+    """群星牌圣域场地 Buff 资源，按阶段提供每阶段可选的场地增益列表。"""
+
     buffs_by_stage: dict[int, list[Buff]] = Field(
         description='Buff阶段，包含每个阶段的所有可选项'
     )

@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 from .element_type import AutocardElementType, AutocardElementTypeORM
@@ -32,7 +32,17 @@ class AutocardBase(BaseResModel):
         return 'autocard'
 
 
-class Autocard(AutocardBase, BaseAPIResource, summary='群星牌卡牌'):
+class Autocard(
+    AutocardBase,
+    BaseAPIResource,
+    summary='群星牌卡牌',
+    group=ResourceGroup.AUTOCARD,
+):
+    """群星牌卡牌资源，统一包含精灵卡、魔法卡及衍生卡数据。
+
+    可通过内嵌的 `type` 区分卡牌类型；`attack`、`health`、`awaken_card`、`non_awaken_card` 等字段仅在精灵卡中有效。
+    """
+
     attack: int | None = Field(
         default=None, description='卡牌攻击力，仅当该卡牌为精灵卡时有效'
     )

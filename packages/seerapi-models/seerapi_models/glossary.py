@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -40,7 +40,14 @@ class GlossaryEntryBase(BaseResModel):
         return 'glossary_entry'
 
 
-class GlossaryEntry(GlossaryEntryBase, BaseAPIResource, summary='描述术语'):
+class GlossaryEntry(
+    GlossaryEntryBase,
+    BaseAPIResource,
+    summary='描述术语',
+    group=ResourceGroup.SYSTEM,
+):
+    """Unity 端新版魂印/技能面板中展示的描述术语词条，包含关联术语链接与专属精灵引用。"""
+
     link: list[ResourceRef['GlossaryEntry']] = Field(
         description='术语链接，用于指示显示该术语时应同时显示的其他术语',
     )

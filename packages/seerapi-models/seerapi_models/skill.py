@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 
 from sqlmodel import JSON, Field, Relationship, SQLModel
 
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 from .build_model import BaseResModel
 from .common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
@@ -104,7 +104,14 @@ class SkillEffectTypeBase(BaseResModel):
         return 'skill_effect_type'
 
 
-class SkillEffectType(SkillEffectTypeBase, BaseAPIResource, summary='技能效果类型'):
+class SkillEffectType(
+    SkillEffectTypeBase,
+    BaseAPIResource,
+    summary='技能效果类型',
+    group=ResourceGroup.SKILL,
+):
+    """技能附加效果类型定义，描述效果文案模板、参数类型、标签、PVE 生效情况及使用该效果的技能列表。"""
+
     param: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
     )
@@ -193,7 +200,14 @@ class SkillBase(BaseResModel):
         return 'skill'
 
 
-class Skill(SkillBase, BaseAPIResource, summary='技能'):
+class Skill(
+    SkillBase,
+    BaseAPIResource,
+    summary='技能',
+    group=ResourceGroup.SKILL,
+):
+    """精灵技能资源，包含威力、PP、命中、先制、属性、内嵌分类与隐藏效果、技能效果及可学习精灵列表。"""
+
     hide_effect: SkillHideEffect | None = Field(
         default=None,
         description='技能隐藏效果，每个技能最多一个，null表示没有隐藏效果',

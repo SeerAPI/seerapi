@@ -18,6 +18,90 @@ from seerapi_assets.routes import ASSET_ROUTES
 
 logger = logging.getLogger(__name__)
 
+API_SUMMARY = 'SeerAPI 二进制图片资源访问接口（V2）'
+API_DESCRIPTION = (
+    '按公开资源路径返回赛尔号游戏静态 PNG 图片。\n\n'
+    '- 支持 `GET` 与 `HEAD` 请求；\n'
+    '- 支持 `ETag` / `Last-Modified` 条件请求（`304 Not Modified`）；\n'
+    '- 支持 `Range` 字节范围请求（`206 Partial Content`）。'
+)
+API_LICENSE_INFO: dict[str, str] = {
+    'name': 'MITNC-1.0',
+    'url': 'https://github.com/the-shop/mitnc/blob/v1.0/LICENSE',
+}
+
+ASSET_TAG_METADATA: tuple[dict[str, str], ...] = (
+    {
+        'name': 'pet',
+        'x-displayName': '精灵素材',
+        'description': '精灵立绘、头像及性别图标 PNG 资源。',
+    },
+    {
+        'name': 'type',
+        'x-displayName': '属性素材',
+        'description': '精灵属性图标 PNG 资源。',
+    },
+    {
+        'name': 'effect',
+        'x-displayName': '战斗效果',
+        'description': '异常状态、战斗印记及通用战斗效果/Boss 特性图标 PNG 资源。',
+    },
+    {
+        'name': 'soulmark',
+        'x-displayName': '魂印',
+        'description': '精灵魂印图标 PNG 资源。',
+    },
+    {
+        'name': 'mintmark',
+        'x-displayName': '刻印与宝石',
+        'description': '刻印与刻印宝石图标 PNG 资源。',
+    },
+    {
+        'name': 'item',
+        'x-displayName': '物品与家具',
+        'description': '各类游戏物品图标及家具/基地装扮预览图 PNG 资源。',
+    },
+    {
+        'name': 'equip',
+        'x-displayName': '装备部件',
+        'description': '赛尔装备部件预览图与缩略图 PNG 资源。',
+    },
+    {
+        'name': 'suit',
+        'x-displayName': '套装',
+        'description': '赛尔套装图标 PNG 资源。',
+    },
+    {
+        'name': 'achievement',
+        'x-displayName': '成就',
+        'description': '成就图标与成就点数图标 PNG 资源。',
+    },
+    {
+        'name': 'title',
+        'x-displayName': '称号',
+        'description': '成就称号图标 PNG 资源。',
+    },
+    {
+        'name': 'autocard',
+        'x-displayName': '群星牌',
+        'description': '群星牌卡牌、小小精灵及角色图像 PNG 资源。',
+    },
+    {
+        'name': 'decoration',
+        'x-displayName': '玩家装饰',
+        'description': '玩家头像、头像框、信息页背景、名称栏背景及表情 PNG 资源。',
+    },
+)
+
+
+def _build_asset_openapi_tags() -> list[dict[str, str]]:
+    used_tags = {route.path.split('/')[0] for route in ASSET_ROUTES}
+    tags = [dict(meta) for meta in ASSET_TAG_METADATA if meta['name'] in used_tags]
+    known = {meta['name'] for meta in ASSET_TAG_METADATA}
+    for extra in sorted(used_tags - known):
+        tags.append({'name': extra})
+    return tags
+
 
 def _create_endpoint(
     route: AssetRoute, files: StaticFiles
@@ -70,8 +154,11 @@ def create_app(asset_root: str | Path) -> FastAPI:
     files = StaticFiles(directory=Path(asset_root).resolve(), check_dir=False)
     app = FastAPI(
         title='SeerAPI 二进制资源访问接口',
+        summary=API_SUMMARY,
         version='2',
-        description='按公开资源路径返回 PNG 图片。支持 HEAD、条件请求和字节范围请求。',
+        description=API_DESCRIPTION,
+        license_info=API_LICENSE_INFO,
+        openapi_tags=_build_asset_openapi_tags(),
         openapi_url='/docs/v2/openapi.json',
         docs_url=None,
         redoc_url=None,
@@ -85,6 +172,10 @@ def create_app(asset_root: str | Path) -> FastAPI:
             response_class=Response,
             response_model=None,
             summary=route.summary,
+            description=(
+                f'获取{route.summary}（`{route.media_type}`）。'
+                '支持 `HEAD`、条件请求与 `Range` 字节范围请求。'
+            ),
             tags=[route.path.split('/')[0]],
             operation_id=f'get_{route.name}',
             responses={

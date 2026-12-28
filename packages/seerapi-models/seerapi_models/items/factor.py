@@ -4,7 +4,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 if TYPE_CHECKING:
     from ..factor_design import FactorDesign, FactorDesignORM
@@ -34,7 +34,17 @@ class BaseFactor(BaseResModel):
         return 'factor'
 
 
-class Factor(BaseFactor, BaseAPIResource, summary='精灵因子'):
+class Factor(
+    BaseFactor,
+    BaseAPIResource,
+    summary='精灵因子',
+    group=ResourceGroup.ITEM,
+):
+    """精灵因子道具资源，包含兑换精灵、第五技能和魂印所需的数量及关联资源。
+
+    `pet_limit` 表示兑换的精灵是否唯一；`need_pet` 表示兑换所需的前置精灵；不可兑换的技能、魂印及其消耗数量为 `null`，未关联因子关卡时 `design` 为 `null`。
+    """
+
     item: ResourceRef['Item'] = Field(description='因子道具资源引用')
     design: ResourceRef['FactorDesign'] | None = Field(
         default=None,

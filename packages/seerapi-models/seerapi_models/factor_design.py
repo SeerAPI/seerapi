@@ -6,7 +6,7 @@ from sqlmodel import JSON, Field, Relationship, SQLModel
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 if TYPE_CHECKING:
     from .achievement import Achievement, AchievementORM
@@ -66,7 +66,17 @@ class BaseFactorDesign(BaseResModel):
         return 'factor_design'
 
 
-class FactorDesign(BaseFactorDesign, BaseAPIResource, summary='因子关卡'):
+class FactorDesign(
+    BaseFactorDesign,
+    BaseAPIResource,
+    summary='因子关卡',
+    group=ResourceGroup.ITEM,
+):
+    """因子关卡资源，包含通关奖励、可兑换刻印、关联成就及各难度的挑战信息。
+
+    `difficulties` 按简单、普通、困难排列，每个难度内嵌有序的 BOSS 列表、禁用精灵与挑战规则；规则 `id` 仅在当前关卡内有效。
+    """
+
     achievement: ResourceRef['Achievement'] | None = Field(
         default=None, description='可通过该因子关卡获得的成就'
     )

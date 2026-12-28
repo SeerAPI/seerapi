@@ -3,7 +3,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 from seerapi_models.pet import Pet, SkillInPetORM
 from seerapi_models.skill import Skill
@@ -36,8 +36,13 @@ class SkillActivationTarget(SQLModel):
 
 
 class SkillActivationItem(
-    SkillActivationItemBase, BaseAPIResource, summary='技能激活道具'
+    SkillActivationItemBase,
+    BaseAPIResource,
+    summary='技能激活道具',
+    group=ResourceGroup.ITEM,
 ):
+    """精灵技能激活道具资源，包含所需道具数量以及可激活的所有精灵与技能目标组合（`targets`）。"""
+
     item: ResourceRef['Item'] = Field(description='道具资源引用')
     targets: list[SkillActivationTarget] = Field(
         description='使用该道具激活的所有精灵与技能组合'

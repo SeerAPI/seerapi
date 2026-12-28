@@ -1,5 +1,6 @@
 from seerapi_models.core.api import (
     BaseAPIResource,
+    ResourceGroup,
     ResourceSpec,
     get_api_resource,
     get_api_resources,
@@ -392,6 +393,7 @@ __all__ = [
     'PetVipBuffORM',
     'ResistanceCategory',
     'ResistanceCategoryORM',
+    'ResourceGroup',
     'ResourceHash',
     'ResourceHashORM',
     'ResourceSpec',

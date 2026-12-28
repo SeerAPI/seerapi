@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 if TYPE_CHECKING:
     from seerapi_models.pet import Pet, PetORM
@@ -23,7 +23,14 @@ class BasePeakPool(BaseResModel):
         return 'peak_pool'
 
 
-class PeakPool(BasePeakPool, BaseAPIResource, summary='巅峰竞技/狂野模式限制池'):
+class PeakPool(
+    BasePeakPool,
+    BaseAPIResource,
+    summary='巅峰竞技/狂野模式限制池',
+    group=ResourceGroup.PEAK,
+):
+    """巅峰圣战竞技/狂野模式禁限池，记录当期各档位的可携带数量上限、时间区间与精灵列表，`id` 等同于最大可携带数量 `count`。"""
+
     pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
@@ -46,7 +53,14 @@ class BasePeakExpertPool(BaseResModel):
         return 'peak_expert_pool'
 
 
-class PeakExpertPool(BasePeakExpertPool, BaseAPIResource, summary='巅峰专家模式限制池'):
+class PeakExpertPool(
+    BasePeakExpertPool,
+    BaseAPIResource,
+    summary='巅峰专家模式限制池',
+    group=ResourceGroup.PEAK,
+):
+    """巅峰圣战专家模式禁限池，记录当期专家模式的可携带数量上限、时间区间与精灵列表，`id` 等同于最大可携带数量 `count`。"""
+
     pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
@@ -68,7 +82,14 @@ class BasePeakPoolVote(BaseResModel):
         return 'peak_pool_vote'
 
 
-class PeakPoolVote(BasePeakPoolVote, BaseAPIResource, summary='巅峰竞技模式票选池'):
+class PeakPoolVote(
+    BasePeakPoolVote,
+    BaseAPIResource,
+    summary='巅峰竞技模式票选池',
+    group=ResourceGroup.PEAK,
+):
+    """巅峰圣战竞技模式禁限池票选信息，记录每轮票选的时间区间、限制数量与候选精灵列表。"""
+
     pet: list[ResourceRef['Pet']] = Field(description='参与投票的精灵')
 
 

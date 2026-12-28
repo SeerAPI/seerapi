@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 from ._common import Item, ItemORM
@@ -73,7 +73,14 @@ class SkillStoneBase(BaseResModel):
         return 'skill_stone'
 
 
-class SkillStone(SkillStoneBase, BaseAPIResource, summary='技能石'):
+class SkillStone(
+    SkillStoneBase,
+    BaseAPIResource,
+    summary='技能石',
+    group=ResourceGroup.ITEM,
+):
+    """技能石资源，包含等级（D/C/B/A/S）、威力、内嵌属性分类与完美技能石效果列表。"""
+
     category: 'SkillStoneCategory' = Field(description='技能石分类')
     item: ResourceRef['Item'] = Field(description='技能石物品资源引用')
     effect: list['SkillStoneEffect'] = Field(description='完美技能石效果列表')

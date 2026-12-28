@@ -1,9 +1,10 @@
 """生成只读列表和详情接口，所有响应复用 ORM → API 转换并支持 ETag 协商。"""
 
 from collections.abc import Mapping, Sequence
+from typing import Annotated, Any
 from urllib.parse import quote, urlencode
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, HTTPException, Path, Query, Request, Response
 from sqlalchemy import func
 from sqlmodel import col, select
 from sqlmodel.sql.expression import SelectOfScalar
@@ -21,6 +22,32 @@ from .snapshot import (
     build_weak_etag,
     if_none_match_matches,
 )
+
+_ETAG_HEADER_DOC: dict[str, Any] = {
+    'description': '基于端点内容哈希与运行配置计算的弱实体标签，用于条件请求缓存协商',
+    'schema': {'type': 'string'},
+}
+_CACHE_CONTROL_HEADER_DOC: dict[str, Any] = {
+    'description': f'缓存控制指令（存在哈希时为 `{CACHE_CONTROL_HEADER}`）',
+    'schema': {'type': 'string'},
+}
+_LINK_HEADER_DOC: dict[str, Any] = {
+    'description': (
+        'RFC 8288 分页导航链接（相对 URI-Reference，按需包含 '
+        'first / prev / next / last；空结果或首页即全部时省略）'
+    ),
+    'schema': {'type': 'string'},
+}
+_CACHE_HEADERS_DOC: dict[str, dict[str, Any]] = {
+    'ETag': _ETAG_HEADER_DOC,
+    'Cache-Control': _CACHE_CONTROL_HEADER_DOC,
+}
+
+
+def _join_operation_description(lead: str, resource_description: str | None) -> str:
+    if not resource_description:
+        return lead
+    return f'{lead}\n\n{resource_description}'
 
 
 def _not_modified_response(etag: str) -> Response:
@@ -156,9 +183,15 @@ def create_metadata_router(
         methods=['GET'],
         response_model=ApiMetadata,
         summary='API 元数据',
+        description=(
+            '获取当前数据快照的构建元信息、数据源与补丁版本、整库内容哈希'
+            '（`snapshot_hash`）以及全部已发布端点的内容哈希与记录数。'
+        ),
+        response_description='当前数据快照元数据',
         operation_id='get_metadata',
         responses={
-            304: {'description': '快照元数据未变化'},
+            200: {'headers': _CACHE_HEADERS_DOC},
+            304: {'description': '快照元数据未变化', 'headers': _CACHE_HEADERS_DOC},
             404: {'description': '元数据不存在'},
         },
     )
@@ -263,7 +296,7 @@ def create_resource_router(
         )
 
     async def get_resource(
-        resource_id: int,
+        resource_id: Annotated[int, Path(description=f'{label} ID')],
         request: Request,
         response: Response,
     ) -> object:
@@ -296,26 +329,31 @@ def create_resource_router(
     list_resources.__annotations__['query'] = (
         binding.query.params_model if binding.query is not None else ListQuery
     )
+    list_lead = (
+        f'分页并按条件筛选{label}列表，默认按 ID 升序返回。'
+        if binding.query is not None
+        else f'分页获取{label}列表，支持按 ID 批量筛选与排序。'
+    )
+    detail_lead = f'根据 ID 获取单个{label}详情。'
+    resource_description = binding.resource.description
+
     router.add_api_route(
         '',
         list_resources,
         methods=['GET'],
         response_model=Page[model],
         summary=f'{label}列表',
+        description=_join_operation_description(list_lead, resource_description),
+        response_description=f'{label}分页列表',
         operation_id=f'list_{name}',
         responses={
             200: {
                 'headers': {
-                    'Link': {
-                        'description': (
-                            'RFC 8288 分页导航链接（相对 URI-Reference，按需包含 '
-                            'first / prev / next / last；空结果或首页即全部时省略）'
-                        ),
-                        'schema': {'type': 'string'},
-                    }
+                    'Link': _LINK_HEADER_DOC,
+                    **_CACHE_HEADERS_DOC,
                 }
             },
-            304: {'description': '资源数据未变化'},
+            304: {'description': '资源数据未变化', 'headers': _CACHE_HEADERS_DOC},
         },
     )
     router.add_api_route(
@@ -324,9 +362,12 @@ def create_resource_router(
         methods=['GET'],
         response_model=model,
         summary=f'{label}详情',
+        description=_join_operation_description(detail_lead, resource_description),
+        response_description=f'{label}详情',
         operation_id=f'get_{name}',
         responses={
-            304: {'description': '资源数据未变化'},
+            200: {'headers': _CACHE_HEADERS_DOC},
+            304: {'description': '资源数据未变化', 'headers': _CACHE_HEADERS_DOC},
             404: {'description': '资源不存在'},
         },
     )

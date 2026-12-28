@@ -10,7 +10,7 @@ from seerapi_models.common import (
     EidEffectInUseORM,
     ResourceRef,
 )
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
@@ -69,7 +69,14 @@ class SoulmarkBase(BaseResModel):
         return 'soulmark'
 
 
-class Soulmark(SoulmarkBase, BaseAPIResource, summary='魂印'):
+class Soulmark(
+    SoulmarkBase,
+    BaseAPIResource,
+    summary='魂印',
+    group=ResourceGroup.PET,
+):
+    """精灵魂印资源，包含魂印效果、标签、PVE 生效推断以及魂印之间的强化/觉醒关系。"""
+
     __name_fields__: ClassVar[list[str]] = ['effect_alias']
 
     pet: list[ResourceRef['Pet']] = Field(description='可持有该魂印的精灵ID')

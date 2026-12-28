@@ -2,7 +2,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 
@@ -51,7 +51,14 @@ class AbnormalEffectBase(BaseResModel):
         return 'abnormal_effect'
 
 
-class AbnormalEffect(AbnormalEffectBase, BaseAPIResource, summary='异常状态'):
+class AbnormalEffect(
+    AbnormalEffectBase,
+    BaseAPIResource,
+    summary='异常状态',
+    group=ResourceGroup.BATTLE_EFFECT,
+):
+    """战斗异常状态资源，内嵌所属抗性类型（`resistance`）与状态分类列表（`types`）。"""
+
     resistance: ResistanceCategory = Field(description='抗性类型')
     types: list['AbnormalEffectCategory'] = Field(
         description='状态类型，可能同时属于多个类型，例如瘫痪同时属于控制类和限制类异常',

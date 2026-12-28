@@ -12,7 +12,7 @@ from pydantic_core import PydanticUndefined
 import seerapi_models as M
 from seerapi_models.core.assets import AssetPlatform
 
-from .openapi import OpenAPIDocument, Operation, Parameter, SchemaNode
+from .openapi import OpenAPIDocument, Operation, Parameter, SchemaNode, TagObject
 from .type_resolver import (
     IGNORED_SCHEMAS,
     FallbackEnumIR,
@@ -138,6 +138,8 @@ class ResourceIR:
     attr_name: str
     class_name: str
     summary: str
+    description: str
+    group: str | None
     model_expr: str | None
     bound_model_expr: str | None
     model_schema_name: str | None
@@ -703,6 +705,8 @@ def _build_resources(
     all_schemas: Mapping[str, SchemaNode],
     resolver: TypeResolver,
     bound_by_schema: Mapping[str, BoundModelIR],
+    tag_meta_by_name: Mapping[str, TagObject],
+    group_by_tag: Mapping[str, str],
 ) -> tuple[ResourceIR, ...]:
     """按 tag 聚合并校验全部资源子客户端 IR。"""
     resources: list[ResourceIR] = []
@@ -736,12 +740,28 @@ def _build_resources(
             else:
                 bound_model_expr = model_expr
 
+        tag_meta = tag_meta_by_name.get(tag)
+        summary = (
+            tag_meta.display_name.strip()
+            if tag_meta is not None
+            and tag_meta.display_name
+            and tag_meta.display_name.strip()
+            else _clean_resource_summary(tag, ops)
+        )
+        description = (
+            tag_meta.description.strip()
+            if tag_meta is not None and tag_meta.description
+            else ''
+        )
+
         resources.append(
             ResourceIR(
                 tag=tag,
                 attr_name=attr_name,
                 class_name=f'{to_pascal_case(attr_name)}Resource',
-                summary=_clean_resource_summary(tag, ops),
+                summary=summary,
+                description=description,
+                group=group_by_tag.get(tag),
                 model_expr=model_expr,
                 bound_model_expr=bound_model_expr,
                 model_schema_name=primary_schema,
@@ -774,6 +794,12 @@ def build_spec_ir(
     )
     bound_by_schema = {model.schema_name: model for model in bound_models}
 
+    tag_meta_by_name = {tag.name: tag for tag in (doc.tags or ())}
+    group_by_tag: dict[str, str] = {}
+    for group in doc.tag_groups or ():
+        for tag_name in group.tags:
+            group_by_tag.setdefault(tag_name, group.name)
+
     ops_by_tag: dict[str, list[OperationIR]] = defaultdict(list)
     for raw_path, path_item in sorted(doc.paths.items()):
         rel_path = _strip_prefix(raw_path, prefix)
@@ -791,7 +817,14 @@ def build_spec_ir(
             )
             ops_by_tag[tag].append(op_ir)
 
-    resources = _build_resources(ops_by_tag, all_schemas, resolver, bound_by_schema)
+    resources = _build_resources(
+        ops_by_tag,
+        all_schemas,
+        resolver,
+        bound_by_schema,
+        tag_meta_by_name,
+        group_by_tag,
+    )
     return SpecIR(
         api_version_prefix=prefix,
         resources=resources,

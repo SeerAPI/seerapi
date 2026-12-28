@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
@@ -34,7 +34,14 @@ class ItemBase(BaseResModel):
         return 'item'
 
 
-class Item(ItemBase, BaseAPIResource, summary='物品'):
+class Item(
+    ItemBase,
+    BaseAPIResource,
+    summary='物品',
+    group=ResourceGroup.ITEM,
+):
+    """游戏内基础道具资源，内嵌物品分类、堆叠上限与图标相对路径。"""
+
     category: 'ItemCategory' = Field(description='物品分类')
 
 

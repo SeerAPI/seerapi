@@ -15,6 +15,8 @@ def resources_cmd(ctx: CliContext) -> None:
         {
             'name': meta.name,
             'summary': meta.summary,
+            'group': meta.group,
+            'description': meta.description,
             'model': meta.model.__name__ if meta.model is not None else None,
             'supports_get': meta.has_get_by_id,
             'supports_list': meta.list_path is not None,

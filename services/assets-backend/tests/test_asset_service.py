@@ -235,13 +235,23 @@ def test_symlink_cannot_escape_asset_root(client, tmp_path):
 def test_openapi_uses_runtime_constraints_and_binary_responses(client):
     schema = client.get('/docs/v2/openapi.json').json()
     assert schema['info']['version'] == '2'
+    assert schema['info']['summary']
+    assert schema['info']['description']
+    assert schema['info']['license']['name'] == 'MITNC-1.0'
     paths = schema['paths']
     assert len(paths) == 29  # buff / bossbuff 共用一个枚举路径。
     operations = [path['get'] for path in paths.values()]
     assert len({operation['operationId'] for operation in operations}) == len(
         operations
     )
+    tags_by_name = {tag['name']: tag for tag in schema['tags']}
+    used_tags = {operation['tags'][0] for operation in operations}
+    assert set(tags_by_name) == used_tags
+    for tag_name, tag in tags_by_name.items():
+        assert tag.get('x-displayName'), f'{tag_name} 缺少 x-displayName'
+        assert tag.get('description'), f'{tag_name} 缺少 description'
     for operation in operations:
+        assert operation.get('description')
         assert operation['responses']['200']['content'] == {
             'image/png': {'schema': {'type': 'string', 'format': 'binary'}}
         }

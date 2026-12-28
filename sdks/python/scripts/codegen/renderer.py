@@ -138,6 +138,8 @@ class ResourceMeta:
     name: str
     attr_name: str
     summary: str
+    description: str
+    group: str | None
     model: type[BaseModel] | None
     bound_model: type[BaseModel] | None
     get_path: str | None
@@ -676,7 +678,7 @@ def render_resources_py(spec: SpecIR) -> str:
             f'class {resource.class_name}(_BaseResourceClient):',
             trailing_blank=1,
         ):
-            w.docstring(f'{resource.summary}接口。')
+            w.docstring(f'{resource.summary}接口。', resource.description)
             w.blank()
             for op in resource.operations:
                 _render_operation_methods(w, resource, op)
@@ -775,7 +777,7 @@ def render_client_base_py(spec: SpecIR) -> str:
                 f'def {resource.attr_name}(self) -> R.{resource.class_name}:',
                 trailing_blank=1,
             ):
-                w.docstring(f'{resource.summary}接口。')
+                w.docstring(f'{resource.summary}接口。', resource.description)
                 w.line(f'return R.{resource.class_name}(self._transport, self.assets)')
 
     return w.build()
@@ -822,6 +824,8 @@ def _render_resource_meta(
             name='pet',
             attr_name='pet',
             summary='精灵',
+            description='精灵基础数据资源。',
+            group='精灵',
             model=M.Pet,
             bound_model=B.Pet,
             get_path='/v2/pet/{resource_id}',
@@ -839,6 +843,8 @@ def _render_resource_meta(
         w.line(f'name={resource.tag!r},')
         w.line(f'attr_name={resource.attr_name!r},')
         w.line(f'summary={resource.summary!r},')
+        w.line(f'description={resource.description!r},')
+        w.line(f'group={resource.group!r},')
         w.line(f'model={resource.model_expr or "None"},')
         w.line(f'bound_model={resource.bound_model_expr or "None"},')
         w.line(f'get_path={(get_op.path if get_op is not None else None)!r},')

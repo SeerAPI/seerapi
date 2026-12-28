@@ -6,7 +6,7 @@ from sqlmodel import Boolean, Column, Computed, Field, Float, Relationship, SQLM
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
@@ -61,7 +61,17 @@ class ElementTypeBase(BaseResModel):
         return 'element_type'
 
 
-class ElementType(ElementTypeBase, BaseAPIResource, summary='属性'):
+class ElementType(
+    ElementTypeBase,
+    BaseAPIResource,
+    summary='属性',
+    group=ResourceGroup.SKILL,
+):
+    """单属性基础资源，保存各单属性之间的克制倍率表。
+
+    推荐仅用于属性克制关系计算；如需获取包含双属性在内的完整属性列表，请优先使用 `element_type_combination` 端点。
+    """
+
     relations: list[ElementTypeRelation] = Field(description='属性克制关系')
 
 
@@ -112,7 +122,17 @@ class TypeCombinationBase(BaseResModel):
         return 'element_type_combination'
 
 
-class TypeCombination(TypeCombinationBase, BaseAPIResource, summary='属性组合'):
+class TypeCombination(
+    TypeCombinationBase,
+    BaseAPIResource,
+    summary='属性组合',
+    group=ResourceGroup.SKILL,
+):
+    """属性组合资源，涵盖游戏内全部单属性与双属性组合。
+
+    注意：`primary`（第一属性）和 `secondary`（第二属性）仅用于区分双属性的两个组成部分，游戏内并无主次之分。
+    """
+
     primary: ResourceRef[ElementType] = Field(description='第一属性')
     secondary: ResourceRef[ElementType] | None = Field(
         default=None, description='第二属性，仅在该属性为双属性时有效'

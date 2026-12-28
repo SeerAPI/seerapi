@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SkillEffectInUse, SkillEffectInUseORM
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 from seerapi_models.items import Item, ItemORM
 
@@ -53,7 +53,18 @@ class GemResRefs(SQLModel):
     item: ResourceRef['Item'] = Field(description='宝石物品资源引用')
 
 
-class Gem(GemBase, BaseAPIResource, GemResRefs, summary='刻印宝石'):
+class Gem(
+    GemBase,
+    BaseAPIResource,
+    GemResRefs,
+    summary='刻印宝石',
+    group=ResourceGroup.MINTMARK,
+):
+    """刻印宝石汇总资源，同时包含一代与二代宝石字段，可通过 `generation_id` 区分世代。
+
+    如需按世代获取严格字段结构，可使用 `gem_gen1` 或 `gem_gen2` 端点。
+    """
+
     inlay_rate: float | None = Field(default=None, description='镶嵌成功率')
     equivalent_level1_count: int | None = Field(
         default=None, description='相当于多少个1级宝石'
@@ -67,7 +78,15 @@ class Gem(GemBase, BaseAPIResource, GemResRefs, summary='刻印宝石'):
     )
 
 
-class GemGen1(GemBase, BaseAPIResource, GemResRefs, summary='刻印宝石（一代）'):
+class GemGen1(
+    GemBase,
+    BaseAPIResource,
+    GemResRefs,
+    summary='刻印宝石（一代）',
+    group=ResourceGroup.MINTMARK,
+):
+    """一代刻印宝石资源，包含镶嵌成功率、等效 1 级宝石数量及失败返还等级范围。"""
+
     inlay_rate: float = Field(description='镶嵌成功率')
     equivalent_level1_count: int = Field(description='相当于多少个1级宝石')
     fail_compensate_range: tuple[int, int] = Field(
@@ -79,7 +98,15 @@ class GemGen1(GemBase, BaseAPIResource, GemResRefs, summary='刻印宝石（一�
         return 'gem_gen1'
 
 
-class GemGen2(GemBase, BaseAPIResource, GemResRefs, summary='刻印宝石（二代）'):
+class GemGen2(
+    GemBase,
+    BaseAPIResource,
+    GemResRefs,
+    summary='刻印宝石（二代）',
+    group=ResourceGroup.MINTMARK,
+):
+    """二代刻印宝石资源，包含升级到当前等级所需的石之砂数量。"""
+
     upgrade_cost: int = Field(description='升级到该等级需要的石之砂数量')
 
     @classmethod
@@ -190,7 +217,14 @@ class GemCategoryBase(BaseResModel):
         return 'gem_category'
 
 
-class GemCategory(GemCategoryBase, BaseAPIResource, summary='宝石系列'):
+class GemCategory(
+    GemCategoryBase,
+    BaseAPIResource,
+    summary='宝石系列',
+    group=ResourceGroup.MINTMARK,
+):
+    """刻印宝石系列分类，用于归类同一效果下的不同等级宝石。"""
+
     gem: list[ResourceRef[Gem]] = Field(description='宝石列表')
 
 

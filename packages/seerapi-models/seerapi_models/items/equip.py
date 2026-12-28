@@ -11,7 +11,7 @@ from seerapi_models.common import (
     SixAttributes,
     SixAttributesORMBase,
 )
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 from seerapi_models.items._common import Item, ItemORM
 
@@ -180,7 +180,14 @@ class SuitBase(BaseResModel):
         return 'suit'
 
 
-class Suit(SuitBase, BaseAPIResource, summary='套装'):
+class Suit(
+    SuitBase,
+    BaseAPIResource,
+    summary='套装',
+    group=ResourceGroup.ITEM,
+):
+    """赛尔套装资源，包含组成部件引用、变形速度与套装加成效果。"""
+
     equips: list[ResourceRef['Equip']] = Field(description='部件列表')
     bonus: SuitBonus | None = Field(
         default=None, description='套装效果，仅当该套装为能力加成套装时有效'
@@ -230,7 +237,14 @@ class EquipBase(BaseResModel):
         return 'equip'
 
 
-class Equip(EquipBase, BaseAPIResource, summary='装备部件'):
+class Equip(
+    EquipBase,
+    BaseAPIResource,
+    summary='装备部件',
+    group=ResourceGroup.ITEM,
+):
+    """赛尔装备部件资源，内嵌部件类型、能力加成效果及其生效场合与所属套装引用。"""
+
     item: ResourceRef['Item'] = Field(description='装备部件物品资源引用')
     bonus: EquipBonus | None = Field(
         default=None, description='部件效果，仅当该部件为能力加成部件时有效'

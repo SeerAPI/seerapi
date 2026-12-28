@@ -26,8 +26,8 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 
 ## 标准工作流
 
-1. `seerapi2 resources` — 离线列出全部资源名、中文说明、支持的筛选字段 `filters` 与二进制资源 `assets`
-2. `seerapi2 describe <resource> --fields ...` — 离线查看模型 JSON Schema、全部筛选参数定义与二进制资源字段
+1. `seerapi2 resources` — 离线列出全部资源名、中文说明、业务分组 `group`、详细描述 `description`、支持的筛选字段 `filters` 与二进制资源 `assets`
+2. `seerapi2 describe <resource> --fields ...` — 离线查看资源分组与说明、模型 JSON Schema、全部筛选参数定义与二进制资源字段
 3. 按情况查询：
    - 快照元数据 → `seerapi2 metadata [--fields]`
    - 已知 ID → `seerapi2 get <resource> <id> [--fields] [--with-asset-urls]`
@@ -38,7 +38,7 @@ npx skills add -g SeerAPI/seerapi --skill seerapi-cli
 ## 硬性规则
 
 1. **禁止猜测** resource 名和筛选参数名；先查 `resources` / `describe`，出错时读 stderr 的 `did_you_mean` 或 `available_filters`
-2. `describe` 完全离线，输出模型 `schema` + 列表 `filters` + 二进制 `assets`
+2. `describe` 完全离线，输出资源 `group` / `description` + 模型 `schema` + 列表 `filters` + 二进制 `assets`
 3. `list` 默认单页 `limit=20`（最大 100），输出分页对象 `{"total","offset","limit","items"}`；启用 `--all` 聚合翻页时输出 JSON 数组，尽量避免无上限 `--all`，需配合 `--max-items`
 4. 大对象优先加 `--fields`；仅人类阅读时加 `--pretty`
 5. 含空格或中文的筛选值加引号：`seerapi2 list skill -f name="虚妄幻境"`

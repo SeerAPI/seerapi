@@ -21,6 +21,22 @@ def _synthetic_openapi() -> dict:
     return {
         'openapi': '3.1.0',
         'info': {'title': 'Synthetic', 'version': '2'},
+        'tags': [
+            {
+                'name': 'metadata',
+                'x-displayName': 'API 元数据',
+                'description': '快照元数据信息。',
+            },
+            {
+                'name': 'pet',
+                'x-displayName': '精灵',
+                'description': '精灵基础数据资源。',
+            },
+        ],
+        'x-tagGroups': [
+            {'name': '系统与元数据', 'tags': ['metadata']},
+            {'name': '精灵', 'tags': ['pet']},
+        ],
         'paths': {
             '/v2/metadata': {
                 'get': {
@@ -265,6 +281,13 @@ def test_build_spec_ir_resolves_bound_models_and_fallbacks():
     assert set(by_tag) == {'custom', 'metadata', 'pet'}
     assert [op.method_name for op in by_tag['metadata'].operations] == ['get']
     assert [op.method_name for op in by_tag['custom'].operations] == ['get_summary']
+    assert by_tag['pet'].summary == '精灵'
+    assert by_tag['pet'].description == '精灵基础数据资源。'
+    assert by_tag['pet'].group == '精灵'
+    assert by_tag['metadata'].group == '系统与元数据'
+    assert by_tag['metadata'].description == '快照元数据信息。'
+    assert by_tag['custom'].group is None
+    assert by_tag['custom'].description == ''
 
     pet_list_op = next(
         op for op in by_tag['pet'].operations if op.method_name == 'list'
@@ -298,6 +321,11 @@ def test_build_spec_ir_resolves_bound_models_and_fallbacks():
     assert 'response_type=M.Page[B.Pet],' in resources_code
     assert 'async def get_summary(self) -> _models.CustomSummaryDTO:' in resources_code
     assert 'page_size: int = 50' in resources_code
+    assert '精灵基础数据资源。' in resources_code
+    registry_code = outputs['_registry.py'].decode('utf-8')
+    assert "description='精灵基础数据资源。'" in registry_code
+    assert "group='精灵'" in registry_code
+    assert "group='系统与元数据'" in registry_code
 
 
 def test_openapi_schema_node_helpers():

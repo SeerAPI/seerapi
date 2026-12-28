@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
@@ -244,7 +244,17 @@ class PetBase(BaseResModel):
         return 'pet'
 
 
-class Pet(PetBase, BaseAPIResource, summary='精灵'):
+class Pet(
+    PetBase,
+    BaseAPIResource,
+    summary='精灵',
+    group=ResourceGroup.PET,
+):
+    """精灵基础数据资源，包含种族值、属性、学习力、技能表、魂印、觉醒、巅峰池及立绘/头像相对路径。
+
+    如需按资源编号自行拼接图像或 SWF 素材路径，请使用 `resource_id`（而非 `id`）。
+    """
+
     type: ResourceRef['TypeCombination'] = Field(description='精灵属性')
     base_stats: SixAttributes = Field(description='精灵种族值')
     pet_class: ResourceRef['PetClass'] | None = Field(
@@ -436,8 +446,16 @@ class PetClassBase(BaseResModel):
         return 'pet_class'
 
 
-class PetClass(PetClassBase, BaseAPIResource, summary='精灵进化链'):
-    """描述一个精灵类别，所有第一形态为同一ID的精灵为一类"""
+class PetClass(
+    PetClassBase,
+    BaseAPIResource,
+    summary='精灵进化链',
+    group=ResourceGroup.PET,
+):
+    """精灵进化链分类，将第一形态相同的精灵归为一类，并标注异能、暗黑、闪光、稀有、繁殖、融合等特性。
+
+    注意：该进化链对应游戏官方数据中一个已停止维护的历史字段（例如索拉、赫拉斯、阿克希亚、阿克妮丝属于同一进化链，但女皇阿克希亚与冰之契约阿克希亚不在其中）。
+    """
 
     evolution_chain: list[ResourceRef['Pet']] = Field(
         description='精灵进化链，从第一形态到最终形态的精灵列表'

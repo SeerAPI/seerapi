@@ -11,7 +11,7 @@ from seerapi_models.common import (
     SixAttributes,
     SixAttributesORMBase,
 )
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 from ._common import Item, ItemORM
@@ -38,7 +38,14 @@ class EnergyBeadBase(BaseResModel):
         return 'energy_bead'
 
 
-class EnergyBead(EnergyBeadBase, BaseAPIResource, summary='能量珠'):
+class EnergyBead(
+    EnergyBeadBase,
+    BaseAPIResource,
+    summary='能量珠',
+    group=ResourceGroup.ITEM,
+):
+    """能量珠道具资源，包含使用次数、EID 效果及属性加成数值。"""
+
     item: ResourceRef['Item'] = Field(description='能量珠物品资源引用')
     effect: EidEffectInUse = Field(description='能量珠效果')
     ability_buff: SixAttributes | None = Field(

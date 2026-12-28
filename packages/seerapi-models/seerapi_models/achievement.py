@@ -6,7 +6,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from seerapi_assets import routes as asset_routes
 from seerapi_models.build_model import BaseResModel
 from seerapi_models.common import ResourceRef, SixAttributes, SixAttributesORMBase
-from seerapi_models.core.api import BaseAPIResource
+from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 from seerapi_models.core.assets import AssetPathField
 
 
@@ -97,8 +97,12 @@ class Achievement(
     AchievementRefsMixin,
     AbilityBonusMixin,
     summary='成就',
+    group=ResourceGroup.ACHIEVEMENT,
 ):
-    """成就资源"""
+    """成就资源，同时包含具备能力加成的成就称号数据（可通过 `is_ability_bonus` 区分）。
+
+    **注意**：游戏源数据中未提供全局成就 ID，本资源的 `id` 由 SeerAPI 按规则计算生成，公式为 `(类型ID + 1) * 1000000 + 分支ID * 1000 + 成就ID`。
+    """
 
     title_id: int | None = Field(default=None, description='称号ID')
     title: str | None = Field(default=None, description='成就称号')
@@ -177,8 +181,17 @@ class BaseTitle(BaseAchievement, AbilityBonusMixin):
         return 'title'
 
 
-class Title(BaseTitle, BaseAPIResource, AchievementRefsMixin, summary='称号'):
-    """成就称号资源"""
+class Title(
+    BaseTitle,
+    BaseAPIResource,
+    AchievementRefsMixin,
+    summary='称号',
+    group=ResourceGroup.ACHIEVEMENT,
+):
+    """成就称号资源，包含可佩戴成就称号及其能力加成信息。
+
+    `id` 为游戏内的称号 ID，所属成就的合成 ID 见 `achievement_id`。
+    """
 
 
 class TitlePartORM(BaseResModel, TitleInfoMixin, table=True):
@@ -229,8 +242,13 @@ class BaseAchievementType(BaseResModel):
         return 'achievement_type'
 
 
-class AchievementType(BaseAchievementType, BaseAPIResource, summary='成就类型'):
-    """成就类型资源"""
+class AchievementType(
+    BaseAchievementType,
+    BaseAPIResource,
+    summary='成就类型',
+    group=ResourceGroup.ACHIEVEMENT,
+):
+    """成就类型分类，汇总该分类下的成就点数总和、分支与成就列表。"""
 
     achievement: list[ResourceRef['Achievement']] = Field(description='该类型下的成就')
     branches: list[ResourceRef['AchievementBranch']] = Field(
@@ -261,8 +279,16 @@ class BaseAchievementBranch(BaseResModel):
         return 'achievement_branch'
 
 
-class AchievementBranch(BaseAchievementBranch, BaseAPIResource, summary='成就分支'):
-    """成就分支资源，当is_series为True时，分支存放同一个系列的成就，反之仅作为分类使用"""
+class AchievementBranch(
+    BaseAchievementBranch,
+    BaseAPIResource,
+    summary='成就分支',
+    group=ResourceGroup.ACHIEVEMENT,
+):
+    """成就分支资源，用于组织游戏内成就的二级嵌套结构。
+
+    当 `is_series` 为 `true` 时，该分支存放同一系列的递增成就；为 `false` 时仅作为普通分组使用。
+    """
 
     achievement: list[ResourceRef['Achievement']] = Field(description='该分支下的成就')
     type: ResourceRef['AchievementType'] = Field(description='成就所属的类型')

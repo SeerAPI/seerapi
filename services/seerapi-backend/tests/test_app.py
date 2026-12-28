@@ -7,8 +7,13 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import Session
 
 from seerapi_backend.app import create_app, create_default_app
-from seerapi_models import ErrorCode, ErrorCodeORM
-from seerapi_models.core.api import get_api_resource, get_api_resources
+from seerapi_models import ErrorCode, ErrorCodeORM, Pet
+from seerapi_models.core.api import (
+    ResourceGroup,
+    ResourceSpec,
+    get_api_resource,
+    get_api_resources,
+)
 
 
 @pytest.fixture
@@ -132,3 +137,67 @@ def test_scalar_docs_served_at_v2_path(client):
     assert '/docs/v2/openapi.json' in response.text
     for legacy_path in ('/docs', '/openapi.json', '/redoc'):
         assert client.get(legacy_path).status_code == 404
+
+
+def test_openapi_metadata_tags_groups_and_descriptions():
+    app = create_app(async_sessionmaker())
+    schema = app.openapi()
+
+    info = schema['info']
+    assert info['title'] == 'SeerAPI'
+    assert info['version'] == '2'
+    assert info['summary']
+    assert info['description']
+    assert info['license']['name'] == 'MITNC-1.0'
+    assert schema['externalDocs']['url'] == 'https://github.com/SeerAPI/seerapi'
+
+    tags_by_name = {tag['name']: tag for tag in schema['tags']}
+    expected_tags = {
+        'metadata',
+        *(spec.model.resource_name() for spec in get_api_resources()),
+    }
+    assert set(tags_by_name) == expected_tags
+    for tag_name, tag in tags_by_name.items():
+        assert tag.get('x-displayName'), f'{tag_name} 缺少 x-displayName'
+        assert tag.get('description'), f'{tag_name} 缺少 description'
+
+    tag_groups = schema['x-tagGroups']
+    assert [group['name'] for group in tag_groups] == [g.value for g in ResourceGroup]
+    grouped_tags = [tag for group in tag_groups for tag in group['tags']]
+    assert len(grouped_tags) == len(set(grouped_tags))
+    assert set(grouped_tags) == expected_tags
+    assert tag_groups[0]['tags'][0] == 'metadata'
+
+    for path, path_item in schema['paths'].items():
+        op = path_item['get']
+        assert len(op['tags']) == 1
+        assert op['tags'][0] in tags_by_name
+        assert op.get('summary'), f'{path} 缺少 summary'
+        assert op.get('description'), f'{path} 缺少 description'
+        assert '<br' not in op['description'].lower()
+        ok_resp = op['responses']['200']
+        assert ok_resp['description'] != 'Successful Response'
+        assert {'ETag', 'Cache-Control'} <= ok_resp['headers'].keys()
+        assert {'ETag', 'Cache-Control'} <= op['responses']['304']['headers'].keys()
+        if path.endswith('/{resource_id}'):
+            path_params = [p for p in op['parameters'] if p['in'] == 'path']
+            assert len(path_params) == 1
+            assert path_params[0]['description']
+        elif path != '/v2/metadata':
+            assert 'Link' in ok_resp['headers']
+
+
+def test_openapi_tags_and_groups_trim_to_selected_resources():
+    app = create_app(
+        async_sessionmaker(),
+        resources=[get_api_resource(Pet), ResourceSpec(ErrorCode)],
+    )
+    schema = app.openapi()
+
+    tag_names = [tag['name'] for tag in schema['tags']]
+    assert tag_names == ['metadata', 'pet', 'error_code']
+    assert schema['x-tagGroups'] == [
+        {'name': ResourceGroup.SYSTEM.value, 'tags': ['metadata']},
+        {'name': ResourceGroup.PET.value, 'tags': ['pet']},
+        {'name': '其他', 'tags': ['error_code']},
+    ]

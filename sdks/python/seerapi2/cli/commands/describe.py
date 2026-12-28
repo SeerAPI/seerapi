@@ -31,6 +31,8 @@ def describe_cmd(
     payload = {
         'resource': meta.name,
         'summary': meta.summary,
+        'group': meta.group,
+        'description': meta.description,
         'model': meta.model.__name__ if meta.model is not None else None,
         'operations': {
             'get': meta.get_path is not None,

@@ -2,7 +2,8 @@
 
 from copy import copy
 from dataclasses import dataclass
-from inspect import isabstract
+from enum import StrEnum
+from inspect import cleandoc, isabstract
 from typing import Any, Generic, TypeVar, cast, dataclass_transform
 
 from pydantic_core import PydanticUndefined
@@ -15,10 +16,28 @@ from seerapi_models.core.assets import _ASSET_PATH_KEY
 TResource = TypeVar('TResource', bound='BaseAPIResource')
 
 
+class ResourceGroup(StrEnum):
+    """API 资源所属的业务分组，枚举顺序即文档展示顺序。"""
+
+    SYSTEM = '系统与元数据'
+    PET = '精灵'
+    SKILL = '技能与属性'
+    BATTLE_EFFECT = '战斗效果'
+    MINTMARK = '刻印与宝石'
+    ITEM = '物品与装备'
+    ACHIEVEMENT = '成就与称号'
+    PEAK = '巅峰圣战'
+    AUTOCARD = '群星牌'
+    DECORATION = '玩家装饰'
+    ACTIVITY = '活动'
+
+
 @dataclass(frozen=True)
 class ResourceSpec(Generic[TResource]):
     model: type[TResource]
     summary: str | None = None
+    description: str | None = None
+    group: ResourceGroup | None = None
 
 
 _resources: dict[type['BaseAPIResource'], ResourceSpec['BaseAPIResource']] = {}
@@ -35,9 +54,12 @@ class _APIResourceMeta(SQLModelMetaclass):
         namespace: dict[str, Any],
         *,
         summary: str | None = None,
+        group: ResourceGroup | None = None,
     ) -> type['BaseAPIResource']:
         if summary is not None and not isinstance(summary, str):
             raise TypeError('summary 必须是字符串或 None')
+        if group is not None and not isinstance(group, ResourceGroup):
+            raise TypeError('group 必须是 ResourceGroup 或 None')
         if any(getattr(base, 'model_config', {}).get('table') for base in bases):
             raise TypeError('API 资源不能继承 ORM 模型')
         if namespace.get('model_config', {}).get('table'):
@@ -63,8 +85,19 @@ class _APIResourceMeta(SQLModelMetaclass):
                 updated = True
         if updated:
             model.model_rebuild(force=True)
+        raw_doc = namespace.get('__doc__')
+        description = (
+            cleaned
+            if isinstance(raw_doc, str) and (cleaned := cleandoc(raw_doc))
+            else None
+        )
         if not isabstract(model):
-            _resources[model] = ResourceSpec(model, summary)
+            _resources[model] = ResourceSpec(
+                model,
+                summary=summary,
+                description=description,
+                group=group,
+            )
         return model
 
     def __init__(
@@ -74,6 +107,7 @@ class _APIResourceMeta(SQLModelMetaclass):
         namespace: dict[str, Any],
         *,
         summary: str | None = None,
+        group: ResourceGroup | None = None,
     ) -> None:
         super().__init__(name, bases, namespace)
 
@@ -82,10 +116,17 @@ class BaseAPIResource(BaseResModel, metaclass=_APIResourceMeta):
     """具有独立 API 端点的资源；具体子类自动进入资源目录。
 
     共享字段应定义在 BaseResModel 子类中，ORM 与 API 模型分别继承它。
-    类关键字 summary 提供端点说明，不进入实例字段或 JSON Schema。
+    类关键字 summary、group 与类 docstring 共同构成 ResourceSpec 元数据，
+    其中 summary、group 不进入实例字段或 JSON Schema，类 docstring 同时作为
+    OpenAPI Schema 描述与资源说明。
     """
 
-    def __init_subclass__(cls, *, summary: str | None = None) -> None:
+    def __init_subclass__(
+        cls,
+        *,
+        summary: str | None = None,
+        group: ResourceGroup | None = None,
+    ) -> None:
         super().__init_subclass__()
 
 
