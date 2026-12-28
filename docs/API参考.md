@@ -1,1 +1,1 @@
-点击[此处](https://api.seerapi.com/docs/v1/api_reference.html)访问交互式文档！😃
+点击[此处](https://api.seerapi.com/docs/v2)访问交互式文档！😃
