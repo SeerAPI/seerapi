@@ -30,6 +30,8 @@ nav = [
 [project.theme]
 variant = "classic"
 language = "zh"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
 features = [
     "content.code.annotate",
     "content.code.copy",
@@ -58,22 +60,24 @@ repo = "fontawesome/brands/git-alt"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
+primary = "white"
+accent = "green"
 toggle.icon = "material/lightbulb-auto"
 toggle.name = "切换到浅色模式"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
-primary = "indigo"
-accent = "deep orange"
+primary = "white"
+accent = "green"
 toggle.icon = "material/lightbulb"
 toggle.name = "切换到深色模式"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
-primary = "indigo"
-accent = "deep orange"
+primary = "black"
+accent = "light green"
 toggle.icon = "material/lightbulb-outline"
 toggle.name = "切换到系统偏好模式"
 

@@ -1,5 +1,229 @@
+/* ==========================================================================
+ * SeerAPI 文档站品牌配色系统
+ * 与 docs/assets/logo.svg 的 OpenAPI 三阶绿（#93D500 / #6BA43A / #4D5A31）保持一致
+ * 浅色模式采用纯净白顶栏 + 深叶绿交互色；深色模式采用碳黑顶栏 + 亮青绿交互色
+ * ========================================================================== */
+
+:root {
+    --seer-lime: #93D500;
+    --seer-green: #6BA43A;
+    --seer-green-deep: #4B7F24;
+    --seer-olive: #4D5A31;
+}
+
+/* 浅色模式（匹配双属性选择器以确保优先级高于主题内置调色板） */
+[data-md-color-scheme="default"],
+[data-md-color-scheme="default"][data-md-color-primary] {
+    --md-hue: 110;
+    --md-primary-fg-color: #ffffff;
+    --md-primary-fg-color--light: #f6f9f3;
+    --md-primary-fg-color--dark: #e4ebe0;
+    --md-primary-bg-color: #1c2419;
+    --md-primary-bg-color--light: #4a5744;
+
+    /* 正文链接与按钮主色：对比度 >= 5.0:1，兼顾品牌绿与可读性 */
+    --md-typeset-a-color: #4B7F24;
+    --md-accent-fg-color: #6BA43A;
+    --md-accent-fg-color--transparent: rgba(107, 164, 58, 0.12);
+
+    /* 代码块与辅助底色 */
+    --md-code-bg-color: #f5f8f3;
+    --md-code-fg-color: #1f2a1c;
+
+    /* 页脚采用呼应 Logo 深橄榄色阶的沉稳深森炭色 */
+    --md-footer-bg-color: #1c2419;
+    --md-footer-bg-color--dark: #141a12;
+    --md-footer-fg-color: rgba(255, 255, 255, 0.92);
+    --md-footer-fg-color--light: rgba(255, 255, 255, 0.68);
+    --md-footer-fg-color--lighter: rgba(255, 255, 255, 0.45);
+}
+
+/* 深色模式 */
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="slate"][data-md-color-primary] {
+    --md-hue: 145;
+    --md-default-bg-color: #121614;
+    --md-default-bg-color--light: rgba(18, 22, 20, 0.72);
+    --md-default-bg-color--lighter: rgba(18, 22, 20, 0.36);
+    --md-default-bg-color--lightest: rgba(18, 22, 20, 0.12);
+
+    --md-primary-fg-color: #171c19;
+    --md-primary-fg-color--light: #202823;
+    --md-primary-fg-color--dark: #0e1210;
+    --md-primary-bg-color: #eef3ec;
+    --md-primary-bg-color--light: rgba(238, 243, 236, 0.68);
+
+    /* 深色下使用亮青绿，对比度 > 9:1 */
+    --md-typeset-a-color: #93D500;
+    --md-accent-fg-color: #B4EE2E;
+    --md-accent-fg-color--transparent: rgba(147, 213, 0, 0.14);
+
+    --md-code-bg-color: #191f1c;
+    --md-code-fg-color: #e4ece1;
+
+    --md-footer-bg-color: #0e1210;
+    --md-footer-bg-color--dark: #090c0a;
+}
+
+/* 顶栏与标签栏质感打磨（让绿色 Logo 在中性底栏上清晰突出） */
+[data-md-color-scheme="default"] .md-header {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e4ebe0;
+}
+
+[data-md-color-scheme="default"] .md-tabs {
+    background-color: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid #e4ebe0;
+}
+
+[data-md-color-scheme="slate"] .md-header {
+    background-color: rgba(22, 27, 24, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(147, 213, 0, 0.12);
+}
+
+[data-md-color-scheme="slate"] .md-tabs {
+    background-color: rgba(22, 27, 24, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 顶栏 Logo 尺寸与微动效 */
+.md-header__button.md-logo {
+    padding: 0.25rem;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+    height: 1.75rem;
+    width: 1.75rem;
+    transition: transform 0.2s ease;
+}
+
+.md-header__button.md-logo:hover img,
+.md-header__button.md-logo:hover svg {
+    transform: scale(1.06);
+}
+
+/* 顶部导航标签激活指示线 */
+.md-tabs__link {
+    position: relative;
+    font-weight: 500;
+    transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.md-tabs__link--active {
+    font-weight: 600;
+    color: var(--md-typeset-a-color);
+    opacity: 1;
+}
+
+.md-tabs__link--active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background-color: var(--md-typeset-a-color);
+}
+
+/* 侧边栏与目录当前激活项 */
+.md-nav__link--active {
+    color: var(--md-typeset-a-color);
+    font-weight: 600;
+}
+
+/* 搜索框在浅色/深色顶栏的精致视觉 */
+[data-md-color-scheme="default"] .md-search__form {
+    background-color: #f1f5ee;
+    border: 1px solid #dde6d8;
+    border-radius: 0.35rem;
+}
+
+[data-md-color-scheme="default"] .md-search__form:hover {
+    background-color: #e9f0e4;
+    border-color: #c5d6bb;
+}
+
+[data-md-color-scheme="slate"] .md-search__form {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.35rem;
+}
+
+[data-md-color-scheme="slate"] .md-search__form:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(147, 213, 0, 0.35);
+}
+
+/* 首页与教程卡片网格（.grid.cards）悬浮高亮 */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+    border-radius: 0.55rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li,
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ol > li {
+    border-color: #e2e9dd;
+    background-color: #ffffff;
+}
+
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li:hover,
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ol > li:hover {
+    border-color: var(--seer-green);
+    box-shadow: 0 6px 20px rgba(75, 127, 36, 0.1);
+    transform: translateY(-1px);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li,
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ol > li {
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: #171d1a;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover,
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ol > li:hover {
+    border-color: rgba(147, 213, 0, 0.45);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    transform: translateY(-1px);
+}
+
+/* 代码块与行内代码精细边框 */
+[data-md-color-scheme="default"] .md-typeset pre > code {
+    border: 1px solid #e4ebe0;
+    border-radius: 0.4rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset pre > code {
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 0.4rem;
+}
+
+/* 选项卡下划线与选中文字高亮 */
+.md-typeset .tabbed-labels > label:hover,
+.md-typeset .tabbed-set > input:checked + label {
+    color: var(--md-typeset-a-color);
+}
+
+::selection {
+    background-color: rgba(147, 213, 0, 0.24);
+}
+
+/* 页脚链接悬停点亮品牌绿 */
+.md-footer-meta.md-typeset a:hover,
+.md-footer__link:hover {
+    color: var(--seer-lime);
+}
+
+/* ==========================================================================
+ * 现有自定义组件样式
+ * ========================================================================== */
+
 .termynal-comment {
-    color: #4a968f;
+    color: #88c957;
     font-style: italic;
     display: block;
 }

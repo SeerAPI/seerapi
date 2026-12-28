@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="seerapi-logo-title seerapi-logo-desc">
+  <title id="seerapi-logo-title">SeerAPI Logo</title>
+  <desc id="seerapi-logo-desc">融合经典赛尔机器人正侧视图、OpenAPI 官方三阶绿分段圆环（右上额头布局）与极简实心三球 Barbell 腰带的矢量标志</desc>
+
+  <!-- 1. 赛尔头顶斜后方圆柱帽 -->
+  <g id="top-cap" transform="translate(113.5 141.0) rotate(-20)">
+    <rect x="-32.00" y="-124.60" width="64.00" height="21.00" rx="7.5" fill="#6BA43A"/>
+  </g>
+
+  <!-- 2. 右前方平行垂直圆柱舷窗 -->
+  <g id="viewport">
+    <rect x="217.10" y="91.00" width="21.00" height="92.00" rx="7" fill="#6BA43A"/>
+  </g>
+
+  <!-- 3. OpenAPI 官方三阶绿分段圆环 × 赛尔圆顶舱体（条纹移至右上象限 12:00→2:24，完整无截断且平衡左上顶帽） -->
+  <g id="openapi-dome">
+    <path d="M 205.90 114.97 A 96.00 96.00 0 0 1 189.69 199.40 L 37.31 199.40 A 96.00 96.00 0 0 1 109.70 45.08 L 109.70 96.16 A 45.00 45.00 0 1 0 157.32 130.76 Z" fill="#6BA43A"/>
+    <path d="M 117.30 45.08 A 96.00 96.00 0 0 1 149.04 51.82 L 128.27 98.49 A 45.00 45.00 0 0 0 117.30 96.16 Z" fill="#93D500"/>
+    <path d="M 155.99 54.91 A 96.00 96.00 0 0 1 182.24 73.99 L 144.28 108.17 A 45.00 45.00 0 0 0 135.21 101.58 Z" fill="#6BA43A"/>
+    <path d="M 187.33 79.64 A 96.00 96.00 0 0 1 203.56 107.74 L 154.97 123.53 A 45.00 45.00 0 0 0 149.36 113.82 Z" fill="#4D5A31"/>
+  </g>
+
+  <!-- 4. 中心空心圆环核心 -->
+  <path id="side-hatch" fill="#93D500" fill-rule="evenodd" d="M 81.50 141.00 A 32.00 32.00 0 1 0 145.50 141.00 A 32.00 32.00 0 1 0 81.50 141.00 Z M 101.00 141.00 A 12.50 12.50 0 1 0 126.00 141.00 A 12.50 12.50 0 1 0 101.00 141.00 Z"/>
+
+  <!-- 5. 实心三球 OpenAPI Barbell 腰带（●━━●━━●） -->
+  <g id="barbell-belt" fill="#6BA43A">
+    <rect x="39.00" y="216.00" width="149.00" height="15.00"/>
+    <circle cx="39.00" cy="223.50" r="16.50"/>
+    <circle cx="113.50" cy="223.50" r="16.50"/>
+    <circle cx="188.00" cy="223.50" r="16.50"/>
+  </g>
+</svg>
