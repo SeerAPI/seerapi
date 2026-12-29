@@ -242,9 +242,9 @@ def test_selects_local_rule_ids_and_uses_mould_id_for_bans(
     assert [rule.id for rule in hard.rules] == [7, 2, 3]
     assert [pet.id for pet in hard.banned_pets] == [3022, 3460]
     assert hard.rules[0].args == [3022, 3460, 3022]
-    assert hard.rules[0].user_info == []
+    assert hard.rules[0].user_infos == []
     assert hard.rules[1].args == [6]
-    assert hard.rules[1].user_info == [200699, 200700]
+    assert hard.rules[1].user_infos == [200699, 200700]
     assert hard.rules[1].fail_tips == '回合超限'
     assert hard.rules[1].tips == '六回合内获胜'
     assert hard.rules[1] == normal.rules[0]

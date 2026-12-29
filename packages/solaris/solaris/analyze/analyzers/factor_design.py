@@ -136,7 +136,7 @@ class DesignAnalyzer(BaseDataSourceAnalyzer):
                 tips=rule['check_tips'],
                 fail_tips=rule['fail_tips'],
                 args=split_string_arg(rule['args'], handle_float=False),
-                user_info=split_string_arg(rule['user_info'], handle_float=False),
+                user_infos=split_string_arg(rule['user_info'], handle_float=False),
             )
             for rule_id, rule in deduplicated.items()
         }

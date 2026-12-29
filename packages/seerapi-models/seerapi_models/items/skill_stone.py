@@ -33,20 +33,20 @@ class SkillStoneEffectBase(SQLModel):
 
 
 class SkillStoneEffect(SkillStoneEffectBase):
-    effect: list['SkillEffectInUse'] = Field(description='技能石效果列表')
+    effects: list['SkillEffectInUse'] = Field(description='技能石效果列表')
 
 
 class SkillStoneEffectORM(SkillStoneEffectBase, table=True):
     __tablename__: ClassVar[str] = 'skill_stone_effect'  # pyright: ignore
 
     id: int | None = Field(default=None, primary_key=True, exclude=True)
-    effect: list['SkillEffectInUseORM'] = Relationship(
+    effects: list['SkillEffectInUseORM'] = Relationship(
         back_populates='skill_stone_effects',
         link_model=SkillStoneEffectLink,
         sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
     )
     skill_stone_id: int = Field(foreign_key='skill_stone.id')
-    skill_stone: 'SkillStoneORM' = Relationship(back_populates='effect')
+    skill_stone: 'SkillStoneORM' = Relationship(back_populates='effects')
 
 
 class SkillStoneBase(BaseResModel):
@@ -83,7 +83,7 @@ class SkillStone(
 
     category: 'SkillStoneCategory' = Field(description='技能石分类')
     item: ResourceRef['Item'] = Field(description='技能石物品资源引用')
-    effect: list['SkillStoneEffect'] = Field(description='完美技能石效果列表')
+    effects: list['SkillStoneEffect'] = Field(description='完美技能石效果列表')
 
 
 class SkillStoneORM(SkillStoneBase, table=True):
@@ -98,7 +98,7 @@ class SkillStoneORM(SkillStoneBase, table=True):
     item: 'ItemORM' = Relationship(
         back_populates='skill_stone',
     )
-    effect: list['SkillStoneEffectORM'] = Relationship(
+    effects: list['SkillStoneEffectORM'] = Relationship(
         back_populates='skill_stone',
         sa_relationship_kwargs={
             'order_by': '[SkillStoneEffectORM.inner_id, SkillStoneEffectORM.id]'

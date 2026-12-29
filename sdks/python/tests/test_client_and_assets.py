@@ -79,7 +79,7 @@ def _pet_payload(
         'vipbuff': None,
         'mount_type': None,
         'diy_stats': None,
-        'skill': [],
+        'skills': [],
         'soulmarks': [],
         'encyclopedia_entry': None,
         'pet_advance': None,
@@ -110,7 +110,7 @@ def _buff_payload(buff_id: int = 1) -> dict[str, Any]:
         'tag': 'heal',
         'desc_tag': None,
         'buff_type': 0,
-        'icon': [10, 20],
+        'icons': [10, 20],
         'icon_paths': ['effect/buff/10.png', 'effect/buff/20.png'],
     }
 

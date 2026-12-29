@@ -21,13 +21,13 @@ def convert_skill_stone_effect(source: SkillStoneEffectORM) -> 'SkillStoneEffect
     return SkillStoneEffect(
         inner_id=source.inner_id,
         prob=source.prob,
-        effect=convert_many(source.effect, source, 'effect'),
+        effects=convert_many(source.effects, source, 'effects'),
     )
 
 
 register(
     SkillStoneEffectORM,
-    plan=ConversionPlan(relations=(Relation('effect'),)),
+    plan=ConversionPlan(relations=(Relation('effects'),)),
     build=convert_skill_stone_effect,
 )
 
@@ -47,7 +47,7 @@ def convert_skill_stone(source: SkillStoneORM) -> 'SkillStone':
         item=ResourceRef.from_model(
             Item, id=required(source.item_id, source, 'item_id')
         ),
-        effect=convert_many(source.effect, source, 'effect'),
+        effects=convert_many(source.effects, source, 'effects'),
     )
 
 
@@ -55,7 +55,7 @@ register(
     SkillStoneORM,
     plan=ConversionPlan(
         fields=('category_id', 'item_id'),
-        relations=(Relation('category'), Relation('effect')),
+        relations=(Relation('category'), Relation('effects')),
     ),
     build=convert_skill_stone,
 )

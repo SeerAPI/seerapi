@@ -114,14 +114,14 @@ class Achievement(
 class AchievementORM(BaseAchievement, AbilityBonusMixin, table=True):
     type_id: int = Field(foreign_key='achievement_type.id')
     type: 'AchievementTypeORM' = Relationship(
-        back_populates='achievement',
+        back_populates='achievements',
         sa_relationship_kwargs={
             'primaryjoin': 'AchievementORM.type_id == AchievementTypeORM.id',
         },
     )
     branch_id: int = Field(foreign_key='achievement_branch.id')
     branch: 'AchievementBranchORM' = Relationship(
-        back_populates='achievement',
+        back_populates='achievements',
         sa_relationship_kwargs={
             'primaryjoin': 'AchievementORM.branch_id == AchievementBranchORM.id',
         },
@@ -250,14 +250,14 @@ class AchievementType(
 ):
     """成就类型分类，汇总该分类下的成就点数总和、分支与成就列表。"""
 
-    achievement: list[ResourceRef['Achievement']] = Field(description='该类型下的成就')
+    achievements: list[ResourceRef['Achievement']] = Field(description='该类型下的成就')
     branches: list[ResourceRef['AchievementBranch']] = Field(
         description='该类型下的成就分支'
     )
 
 
 class AchievementTypeORM(BaseAchievementType, table=True):
-    achievement: list['AchievementORM'] = Relationship(
+    achievements: list['AchievementORM'] = Relationship(
         back_populates='type',
         sa_relationship_kwargs={'order_by': 'AchievementORM.id'},
     )
@@ -290,12 +290,12 @@ class AchievementBranch(
     当 `is_series` 为 `true` 时，该分支存放同一系列的递增成就；为 `false` 时仅作为普通分组使用。
     """
 
-    achievement: list[ResourceRef['Achievement']] = Field(description='该分支下的成就')
+    achievements: list[ResourceRef['Achievement']] = Field(description='该分支下的成就')
     type: ResourceRef['AchievementType'] = Field(description='成就所属的类型')
 
 
 class AchievementBranchORM(BaseAchievementBranch, table=True):
-    achievement: list['AchievementORM'] = Relationship(
+    achievements: list['AchievementORM'] = Relationship(
         back_populates='branch',
         sa_relationship_kwargs={'order_by': 'AchievementORM.id'},
     )

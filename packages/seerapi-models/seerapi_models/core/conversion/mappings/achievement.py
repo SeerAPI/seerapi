@@ -163,11 +163,11 @@ def convert_achievement_type(source: AchievementTypeORM) -> 'AchievementType':
         id=source.id,
         name=source.name,
         point_total=source.point_total,
-        achievement=[
+        achievements=[
             ResourceRef.from_model(
-                Achievement, id=loaded_id(item, source, 'achievement', 'id')
+                Achievement, id=loaded_id(item, source, 'achievements', 'id')
             )
-            for item in source.achievement
+            for item in source.achievements
         ],
         branches=[
             ResourceRef.from_model(
@@ -181,7 +181,7 @@ def convert_achievement_type(source: AchievementTypeORM) -> 'AchievementType':
 register(
     AchievementTypeORM,
     plan=ConversionPlan(
-        relations=(Relation('achievement', REFERENCE), Relation('branches', REFERENCE))
+        relations=(Relation('achievements', REFERENCE), Relation('branches', REFERENCE))
     ),
     build=convert_achievement_type,
 )
@@ -193,11 +193,11 @@ def convert_achievement_branch(source: AchievementBranchORM) -> 'AchievementBran
         name=source.name,
         point_total=source.point_total,
         is_series=source.is_series,
-        achievement=[
+        achievements=[
             ResourceRef.from_model(
-                Achievement, id=loaded_id(item, source, 'achievement', 'id')
+                Achievement, id=loaded_id(item, source, 'achievements', 'id')
             )
-            for item in source.achievement
+            for item in source.achievements
         ],
         type=ResourceRef.from_model(
             AchievementType, id=required(source.type_id, source, 'type_id')
@@ -208,7 +208,7 @@ def convert_achievement_branch(source: AchievementBranchORM) -> 'AchievementBran
 register(
     AchievementBranchORM,
     plan=ConversionPlan(
-        fields=('type_id',), relations=(Relation('achievement', REFERENCE),)
+        fields=('type_id',), relations=(Relation('achievements', REFERENCE),)
     ),
     build=convert_achievement_branch,
 )

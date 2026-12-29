@@ -31,11 +31,11 @@ class PeakPool(
 ):
     """巅峰圣战竞技/狂野模式禁限池，记录当期各档位的可携带数量上限、时间区间与精灵列表，`id` 等同于最大可携带数量 `count`。"""
 
-    pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
+    pets: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
 class PeakPoolORM(BasePeakPool, table=True):
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='peak_pool',
         sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
@@ -61,11 +61,11 @@ class PeakExpertPool(
 ):
     """巅峰圣战专家模式禁限池，记录当期专家模式的可携带数量上限、时间区间与精灵列表，`id` 等同于最大可携带数量 `count`。"""
 
-    pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
+    pets: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
 class PeakExpertPoolORM(BasePeakExpertPool, table=True):
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='peak_expert_pool',
         sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
@@ -90,11 +90,11 @@ class PeakPoolVote(
 ):
     """巅峰圣战竞技模式禁限池票选信息，记录每轮票选的时间区间、限制数量与候选精灵列表。"""
 
-    pet: list[ResourceRef['Pet']] = Field(description='参与投票的精灵')
+    pets: list[ResourceRef['Pet']] = Field(description='参与投票的精灵')
 
 
 class PeakPoolVoteORM(BasePeakPoolVote, table=True):
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='peak_pool_vote',
         sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )

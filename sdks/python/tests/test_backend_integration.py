@@ -100,7 +100,7 @@ def test_end_to_end_with_real_backends(tmp_path: Path):
                 desc='测试回血效果',
                 tag='heal',
                 buff_type=0,
-                icon=[10, 20],
+                icons=[10, 20],
             )
             for obj in (elem, combo, gender, pet, avatar, avatar2, buff):
                 populate_asset_paths(obj)

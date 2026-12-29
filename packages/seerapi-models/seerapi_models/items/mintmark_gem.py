@@ -225,7 +225,7 @@ class GemCategory(
 ):
     """刻印宝石系列分类，用于归类同一效果下的不同等级宝石。"""
 
-    gem: list[ResourceRef[Gem]] = Field(description='宝石列表')
+    gems: list[ResourceRef[Gem]] = Field(description='宝石列表')
 
 
 class GemCategoryORM(GemCategoryBase, table=True):

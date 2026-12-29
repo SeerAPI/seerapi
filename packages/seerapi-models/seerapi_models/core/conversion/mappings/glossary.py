@@ -16,15 +16,15 @@ def convert_glossary_entry(source: GlossaryEntryORM) -> 'GlossaryEntry':
         name=source.name,
         desc=source.desc,
         kind=source.kind,
-        link=[
+        links=[
             ResourceRef.from_model(
-                GlossaryEntry, id=loaded_id(item, source, 'link', 'id')
+                GlossaryEntry, id=loaded_id(item, source, 'links', 'id')
             )
-            for item in source.link
+            for item in source.links
         ],
-        pet=[
-            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pet', 'id'))
-            for item in source.pet
+        pets=[
+            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pets', 'id'))
+            for item in source.pets
         ]
         or None,
     )
@@ -33,7 +33,7 @@ def convert_glossary_entry(source: GlossaryEntryORM) -> 'GlossaryEntry':
 register(
     GlossaryEntryORM,
     plan=ConversionPlan(
-        relations=(Relation('link', REFERENCE), Relation('pet', REFERENCE))
+        relations=(Relation('links', REFERENCE), Relation('pets', REFERENCE))
     ),
     build=convert_glossary_entry,
 )

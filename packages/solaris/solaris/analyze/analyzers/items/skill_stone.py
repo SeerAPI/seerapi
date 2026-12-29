@@ -24,7 +24,7 @@ if TYPE_CHECKING:
         power: int
         max_pp: int
         accuracy: int
-        effect: list['SkillStoneEffectORM']
+        effects: list['SkillStoneEffectORM']
 
 
 class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
@@ -55,7 +55,7 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
                     skill_stone_id=id_,
                     inner_id=effect['ID'],
                     prob=effect['EffectProb'] / 100,
-                    effect=self.create_skill_effect(
+                    effects=self.create_skill_effect(
                         type_ids=split_string_arg(effect['SideEffect']),
                         args=split_string_arg(effect['SideEffectArg']),
                     ),
@@ -67,7 +67,7 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
                 'power': flash_stone['Power'],
                 'max_pp': flash_stone['MaxPP'],
                 'accuracy': flash_stone['Accuracy'],
-                'effect': move_effects,
+                'effects': move_effects,
             }
         return result
 
@@ -92,6 +92,6 @@ class SkillStoneAnalyzer(BaseSkillEffectAnalyzer, BaseItemAnalyzer):
                     item_id=item['id'],
                     category_id=type_id,
                     category=categories[type_id],
-                    effect=item['effect'],
+                    effects=item['effects'],
                 )
             )

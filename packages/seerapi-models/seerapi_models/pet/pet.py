@@ -264,7 +264,7 @@ class Pet(
     diy_stats: DiyStatsRange | None = Field(
         default=None, description='精灵自定义种族值，仅在合体精灵王上使用'
     )
-    skill: list['SkillInPet'] = Field(description='精灵可学习的技能')
+    skills: list['SkillInPet'] = Field(description='精灵可学习的技能')
     soulmarks: list[ResourceRef['Soulmark']] | None = Field(
         default=None, description='精灵可持有的魂印'
     )
@@ -352,7 +352,7 @@ class PetORM(PetBase, table=True):
         },
     )
     soulmarks: list['SoulmarkORM'] = Relationship(
-        back_populates='pet',
+        back_populates='pets',
         sa_relationship_kwargs={
             'secondary': 'petsoulmarklink',
             'order_by': 'SoulmarkORM.id',
@@ -380,7 +380,7 @@ class PetORM(PetBase, table=True):
         },
     )
     exclusive_mintmarks: list['MintmarkORM'] = Relationship(
-        back_populates='pet',
+        back_populates='pets',
         sa_relationship_kwargs={
             'secondary': 'petmintmarklink',
         },
@@ -410,15 +410,17 @@ class PetORM(PetBase, table=True):
         },
     )
     peak_pool_id: int | None = Field(default=None, foreign_key='peak_pool.id')
-    peak_pool: Optional['PeakPoolORM'] = Relationship(back_populates='pet')
+    peak_pool: Optional['PeakPoolORM'] = Relationship(back_populates='pets')
     peak_expert_pool_id: int | None = Field(
         default=None, foreign_key='peak_expert_pool.id'
     )
-    peak_expert_pool: Optional['PeakExpertPoolORM'] = Relationship(back_populates='pet')
+    peak_expert_pool: Optional['PeakExpertPoolORM'] = Relationship(
+        back_populates='pets'
+    )
     peak_pool_vote_id: int | None = Field(default=None, foreign_key='peak_pool_vote.id')
-    peak_pool_vote: Optional['PeakPoolVoteORM'] = Relationship(back_populates='pet')
+    peak_pool_vote: Optional['PeakPoolVoteORM'] = Relationship(back_populates='pets')
     peak_cost_pool_id: int | None = Field(default=None, foreign_key='peak_cost_pool.id')
-    peak_cost_pool: Optional['PeakCostPoolORM'] = Relationship(back_populates='pet')
+    peak_cost_pool: Optional['PeakCostPoolORM'] = Relationship(back_populates='pets')
     advance: Optional['PetAdvanceORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
@@ -426,7 +428,7 @@ class PetORM(PetBase, table=True):
         },
     )
     glossary_entries: list['GlossaryEntryORM'] = Relationship(
-        back_populates='pet',
+        back_populates='pets',
         sa_relationship_kwargs={
             'secondary': 'petglossaryentrylink',
         },

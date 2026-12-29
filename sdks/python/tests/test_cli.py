@@ -63,7 +63,7 @@ def _pet_payload(pet_id: int, name: str = '布布种子') -> dict[str, Any]:
         'vipbuff': None,
         'mount_type': None,
         'diy_stats': None,
-        'skill': [],
+        'skills': [],
         'soulmarks': [],
         'encyclopedia_entry': None,
         'pet_advance': None,

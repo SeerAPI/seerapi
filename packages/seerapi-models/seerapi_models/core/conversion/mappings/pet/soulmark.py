@@ -34,15 +34,15 @@ def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
         pve_effective=source.pve_effective,
         intensified=source.intensified,
         is_adv=source.is_adv,
-        pet=[
-            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pet', 'id'))
-            for item in source.pet
+        pets=[
+            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pets', 'id'))
+            for item in source.pets
         ],
         effect=effect,
         effect_alias=effect_alias(effect, prefix='alias_')
         if effect is not None
         else None,
-        tag=convert_many(source.tag, source, 'tag'),
+        tags=convert_many(source.tags, source, 'tags'),
         intensified_to=ResourceRef.from_model(
             Soulmark, id=required(source.intensified_to_id, source, 'intensified_to_id')
         )
@@ -66,8 +66,8 @@ register(
     plan=ConversionPlan(
         fields=('intensified_to_id',),
         relations=(
-            Relation('pet', REFERENCE),
-            Relation('tag'),
+            Relation('pets', REFERENCE),
+            Relation('tags'),
             Relation('from_', REFERENCE),
             Relation('advance', REFERENCE),
             Relation('effect_in_use'),

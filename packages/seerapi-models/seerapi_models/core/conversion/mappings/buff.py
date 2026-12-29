@@ -15,7 +15,7 @@ def convert_buff(source: BuffORM) -> 'Buff':
         tag=source.tag,
         desc_tag=source.desc_tag,
         buff_type=source.buff_type,
-        icon=deepcopy(source.icon),
+        icons=deepcopy(source.icons),
     )
 
 

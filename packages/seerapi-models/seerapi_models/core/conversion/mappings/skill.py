@@ -73,8 +73,8 @@ def convert_skill_effect_type(source: SkillEffectTypeORM) -> SkillEffectType:
         info_formatting_adjustment=source.info_formatting_adjustment,
         analyze_info=source.analyze_info,
         pve_effective=source.pve_effective,
-        param=convert_many(
-            ordered(source.param, 'position', source, 'param'), source, 'param'
+        params=convert_many(
+            ordered(source.params, 'position', source, 'params'), source, 'params'
         )
         or None,
         tags=convert_many(source.tags, source, 'tags'),
@@ -86,7 +86,7 @@ register(
     SkillEffectTypeORM,
     plan=ConversionPlan(
         relations=(
-            Relation('param'),
+            Relation('params'),
             Relation('tags'),
             Relation(
                 'usages',
@@ -134,9 +134,9 @@ def convert_skill(source: SkillORM) -> 'Skill':
             )
             for link in source.pet_links
         ],
-        skill_effect=convert_many(source.skill_effect, source, 'skill_effect'),
-        friend_skill_effect=convert_many(
-            source.friend_skill_effect, source, 'friend_skill_effect'
+        skill_effects=convert_many(source.skill_effects, source, 'skill_effects'),
+        friend_skill_effects=convert_many(
+            source.friend_skill_effects, source, 'friend_skill_effects'
         ),
         advance=ResourceRef.from_model(
             PetAdvance, id=required(source.advance_id, source, 'advance_id')
@@ -152,8 +152,8 @@ register(
         fields=('type_id', 'advance_id'),
         relations=(
             Relation('pet_links', ConversionPlan(fields=('pet_id',))),
-            Relation('skill_effect'),
-            Relation('friend_skill_effect'),
+            Relation('skill_effects'),
+            Relation('friend_skill_effects'),
             Relation('hide_effect'),
             Relation('category'),
         ),

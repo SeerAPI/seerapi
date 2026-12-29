@@ -115,13 +115,13 @@ def test_dict_fields_have_no_defaults():
         assert field_name in model.model_json_schema()['required']
 
 
-def test_glossary_entry_link_is_non_nullable_required_list():
-    field = GlossaryEntry.model_fields['link']
+def test_glossary_entry_links_is_non_nullable_required_list():
+    field = GlossaryEntry.model_fields['links']
     is_nullable, _ = _unwrap_nullable(field.annotation)
     assert not is_nullable
     assert field.default is PydanticUndefined
     assert field.default_factory is None
-    assert 'link' in GlossaryEntry.model_json_schema()['required']
+    assert 'links' in GlossaryEntry.model_json_schema()['required']
 
 
 def test_buff_icon_paths_required_on_api_and_populated_on_orm():
@@ -136,7 +136,7 @@ def test_buff_icon_paths_required_on_api_and_populated_on_orm():
 
     assert orm_field.default_factory is not None
     assert orm_field.default_factory() == []
-    record = BuffORM(id=1, desc='测试', tag='buff', buff_type=1, icon=[18, 2])
+    record = BuffORM(id=1, desc='测试', tag='buff', buff_type=1, icons=[18, 2])
     assert record.icon_paths == []
     populate_asset_paths(record)
     assert record.icon_paths == [

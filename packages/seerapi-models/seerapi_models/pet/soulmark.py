@@ -79,13 +79,15 @@ class Soulmark(
 
     __name_fields__: ClassVar[list[str]] = ['effect_alias']
 
-    pet: list[ResourceRef['Pet']] = Field(description='可持有该魂印的精灵ID')
+    pets: list[ResourceRef['Pet']] = Field(description='可持有该魂印的精灵列表')
     effect: EidEffectInUse | None = Field(description='魂印效果')
     effect_alias: str | None = Field(
         default=None,
         description='效果别名，命名规则为：alias_[效果ID]_[参数1]_[参数2]_…',
     )
-    tag: list['SoulmarkTagCategory'] = Field(description='魂印标签，例如强攻，断回合等')
+    tags: list['SoulmarkTagCategory'] = Field(
+        description='魂印标签，例如强攻，断回合等'
+    )
     intensified_to: ResourceRef['Soulmark'] | None = Field(
         description='强化后的魂印资源，该字段仅在该魂印有强化版时有效，否则为null'
     )
@@ -104,12 +106,12 @@ class Soulmark(
 
 class SoulmarkORM(SoulmarkBase, table=True):
     factors: list['FactorORM'] = Relationship(back_populates='soulmark')
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='soulmarks',
         link_model=PetSoulmarkLink,
         sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
-    tag: list['SoulmarkTagORM'] = Relationship(
+    tags: list['SoulmarkTagORM'] = Relationship(
         back_populates='soulmarks',
         link_model=SoulmarkTagLink,
         sa_relationship_kwargs={'order_by': 'SoulmarkTagORM.id'},
@@ -158,5 +160,5 @@ class SoulmarkTagCategory(BaseResModel):
 
 class SoulmarkTagORM(SoulmarkTagCategory, table=True):
     soulmarks: list['SoulmarkORM'] = Relationship(
-        back_populates='tag', link_model=SoulmarkTagLink
+        back_populates='tags', link_model=SoulmarkTagLink
     )

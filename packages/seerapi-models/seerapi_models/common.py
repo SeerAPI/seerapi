@@ -404,14 +404,14 @@ class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
     effect_id: int = Field(foreign_key='skill_effect_type.id')
     effect: 'SkillEffectTypeORM' = Relationship(back_populates='usages')
     skills: list['SkillORM'] = Relationship(
-        back_populates='skill_effect',
+        back_populates='skill_effects',
         sa_relationship_kwargs={
             'secondary': 'skilleffectlink',
             'order_by': 'SkillORM.id',
         },
     )
     friend_skills: list['SkillORM'] = Relationship(
-        back_populates='friend_skill_effect',
+        back_populates='friend_skill_effects',
         sa_relationship_kwargs={
             'secondary': 'skillfriendskilleffectlink',
             'order_by': 'SkillORM.id',
@@ -424,7 +424,7 @@ class SkillEffectInUseORM(SkillEffectInUseBase, table=True):
         },
     )
     skill_stone_effects: list['SkillStoneEffectORM'] = Relationship(
-        back_populates='effect',
+        back_populates='effects',
         sa_relationship_kwargs={
             'secondary': 'skillstoneeffectlink',
         },

@@ -111,7 +111,7 @@ class MintmarkBase(BaseResModel):
 
 class MintmarkResRefs(SQLModel):
     type: MintmarkType = Field(description='刻印类型')
-    pet: list[ResourceRef['Pet']] | None = Field(
+    pets: list[ResourceRef['Pet']] | None = Field(
         default=None, description='表示该刻印仅能安装在这些精灵上，null表示无精灵限制'
     )
 
@@ -139,12 +139,12 @@ class SkillMintmark(
     summary='技能刻印',
     group=ResourceGroup.MINTMARK,
 ):
-    """技能刻印资源，提供特定技能的增幅效果（`effect`）与绑定技能列表（`skill`）。"""
+    """技能刻印资源，提供特定技能的增幅效果（`effect`）与绑定技能列表（`skills`）。"""
 
     effect: SkillMintmarkEffect = Field(
         description='技能刻印效果，仅当刻印类型为技能刻印时有效'
     )
-    skill: list[ResourceRef['Skill']] = Field(description='该刻印所绑定的技能列表')
+    skills: list[ResourceRef['Skill']] = Field(description='该刻印所绑定的技能列表')
 
     @classmethod
     def resource_name(cls) -> str:
@@ -297,7 +297,7 @@ class Mintmark(
         description='刻印隐藏属性值，仅当该刻印为全能刻印并具有隐藏属性时有效',
     )
 
-    skill: list[ResourceRef['Skill']] | None = Field(
+    skills: list[ResourceRef['Skill']] | None = Field(
         default=None, description='该刻印所绑定的技能列表，仅当该刻印为技能刻印时有效'
     )
     connect: ResourceRef['Mintmark'] | None = Field(
@@ -343,12 +343,12 @@ class MintmarkORM(MintmarkBase, table=True):
             'primaryjoin': 'MintmarkORM.id == UniversalPartORM.connect_id',
         },
     )
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='exclusive_mintmarks',
         link_model=PetMintmarkLink,
         sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )
-    skill: list['SkillORM'] = Relationship(
+    skills: list['SkillORM'] = Relationship(
         back_populates='mintmarks',
         link_model=SkillMintmarkLink,
         sa_relationship_kwargs={'order_by': 'SkillORM.id'},

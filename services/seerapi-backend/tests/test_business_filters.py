@@ -97,7 +97,7 @@ def seed_pets_and_skills(session):
                 must_hit=identity == 12,
                 type_id=0,
                 category_id=0,
-                skill_effect=[
+                skill_effects=[
                     SkillEffectInUseORM(
                         info='效果', analyze_info='效果', args=[], effect=effect
                     )
@@ -169,7 +169,7 @@ def seed_items(session, pets):
                 desc='',
                 rarity=5,
                 type_id=1,
-                pet=pets[:2],
+                pets=pets[:2],
                 skill_part=M.SkillPartORM(id=301, effect=0, arg=0),
             ),
             M.MintmarkORM(
@@ -535,8 +535,8 @@ def test_published_achievement_groups_preserve_references(client, resource):
     assert response.status_code == 200, response.text
     data = response.json()
     assert data['point_total'] == 30
-    assert sorted(ref['id'] for ref in data['achievement']) == [1, 2, 3]
-    for ref in data['achievement']:
+    assert sorted(ref['id'] for ref in data['achievements']) == [1, 2, 3]
+    for ref in data['achievements']:
         assert ref['url'].endswith(f'/achievement/{ref["id"]}')
         assert client.get(f'/v2/achievement/{ref["id"]}').status_code == 200
     if resource == 'achievement_type':
@@ -546,7 +546,7 @@ def test_published_achievement_groups_preserve_references(client, resource):
         assert data['is_series'] is False
     empty = client.get(f'/v2/{resource}/1')
     assert empty.status_code == 200
-    assert empty.json()['achievement'] == []
+    assert empty.json()['achievements'] == []
     assert client.get(f'/v2/{resource}/999').status_code == 404
 
 

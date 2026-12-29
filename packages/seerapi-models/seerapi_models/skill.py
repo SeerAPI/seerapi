@@ -84,7 +84,7 @@ class SkillEffectParamInTypeORM(SkillEffectParamInTypeBase, table=True):
         foreign_key='skill_effect_param.id', index=True, ondelete='RESTRICT'
     )
     param: 'SkillEffectParamORM' = Relationship(back_populates='param_in_types')
-    effect: 'SkillEffectTypeORM' = Relationship(back_populates='param')
+    effect: 'SkillEffectTypeORM' = Relationship(back_populates='params')
 
 
 class SkillEffectTypeBase(BaseResModel):
@@ -112,7 +112,7 @@ class SkillEffectType(
 ):
     """技能附加效果类型定义，描述效果文案模板、参数类型、标签、PVE 生效情况及使用该效果的技能列表。"""
 
-    param: list[SkillEffectParamInType] | None = Field(
+    params: list[SkillEffectParamInType] | None = Field(
         default=None, description='参数类型列表，描述参数类型和参数位置'
     )
     skills: list[ResourceRef['Skill']] = Field(description='使用该效果的技能列表')
@@ -120,7 +120,7 @@ class SkillEffectType(
 
 
 class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
-    param: list['SkillEffectParamInTypeORM'] = Relationship(
+    params: list['SkillEffectParamInTypeORM'] = Relationship(
         back_populates='effect',
         sa_relationship_kwargs={
             'order_by': 'SkillEffectParamInTypeORM.position',
@@ -217,8 +217,8 @@ class Skill(
     learned_by_pets: list[ResourceRef['Pet']] = Field(
         description='可学习该技能的精灵列表'
     )
-    skill_effect: list[SkillEffectInUse] = Field(description='技能效果列表')
-    friend_skill_effect: list[SkillEffectInUse] = Field(
+    skill_effects: list[SkillEffectInUse] = Field(description='技能效果列表')
+    friend_skill_effects: list[SkillEffectInUse] = Field(
         description='旧版伙伴系统强化后的技能效果',
     )
     advance: ResourceRef['PetAdvance'] | None = Field(
@@ -243,17 +243,17 @@ class SkillORM(SkillBase, table=True):
         back_populates='skills',
     )
     mintmarks: list['MintmarkORM'] = Relationship(
-        back_populates='skill',
+        back_populates='skills',
         sa_relationship_kwargs={
             'secondary': 'skillmintmarklink',
         },
     )
-    skill_effect: list[SkillEffectInUseORM] = Relationship(
+    skill_effects: list[SkillEffectInUseORM] = Relationship(
         back_populates='skills',
         link_model=SkillEffectLink,
         sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},
     )
-    friend_skill_effect: list[SkillEffectInUseORM] = Relationship(
+    friend_skill_effects: list[SkillEffectInUseORM] = Relationship(
         back_populates='friend_skills',
         link_model=SkillFriendSkillEffectLink,
         sa_relationship_kwargs={'order_by': 'SkillEffectInUseORM.id'},

@@ -240,7 +240,7 @@ def convert_gem_category(source: GemCategoryORM) -> 'GemCategory':
         id=source.id,
         name=source.name,
         generation_id=source.generation_id,
-        gem=[
+        gems=[
             ResourceRef.from_model(Gem, id=loaded_id(item, source, 'gems', 'id'))
             for item in source.gems
         ],

@@ -136,7 +136,7 @@ def convert_factor_design_rule(source: FactorDesignRuleORM) -> 'FactorDesignRule
         tips=source.tips,
         fail_tips=source.fail_tips,
         args=deepcopy(source.args),
-        user_info=deepcopy(source.user_info),
+        user_infos=deepcopy(source.user_infos),
         id=source.rule_id,
     )
 

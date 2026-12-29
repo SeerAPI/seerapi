@@ -69,7 +69,7 @@ def seed_categories(session):
                 analyze_info='效果',
                 pve_effective=True,
                 tags=[tag],
-                param=[
+                params=[
                     M.SkillEffectParamInTypeORM(position=i, param=param) for i in (0, 1)
                 ],
             ),
@@ -79,7 +79,7 @@ def seed_categories(session):
                 desc='魂印',
                 intensified=False,
                 is_adv=False,
-                tag=[M.SoulmarkTagORM(id=0, name='强攻')],
+                tags=[M.SoulmarkTagORM(id=0, name='强攻')],
             ),
             M.PetEffectORM(
                 id=1,
@@ -229,7 +229,7 @@ def client(database, builtin_queries):
             [{'id': 0, 'name': '控制类'}, {'id': 1, 'name': '限制类'}],
         ),
         ('skill_effect_type', 'tag_id=0', 'tags', [{'id': 0, 'name': '伤害'}]),
-        ('soulmark', 'tag_id=0', 'tag', [{'id': 0, 'name': '强攻'}]),
+        ('soulmark', 'tag_id=0', 'tags', [{'id': 0, 'name': '强攻'}]),
         ('pet_effect', 'effect_group_id=0', 'effect_group', {'id': 0, 'name': '坚硬'}),
     ],
 )
@@ -257,7 +257,7 @@ def test_parameter_metadata_is_embedded_and_filter_does_not_duplicate_effects(cl
     body = response.json()
     assert body['total'] == 1
     assert len(body['items']) == 1
-    assert body['items'][0]['param'] == [
+    assert body['items'][0]['params'] == [
         {'position': position, 'param': {'id': 0, 'infos': ['精灵编号']}}
         for position in (0, 1)
     ]

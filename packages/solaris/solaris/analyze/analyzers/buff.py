@@ -23,7 +23,7 @@ class BuffAnalyzer(BaseDataSourceAnalyzer):
                     desc=item['desc'],
                     tag=item['tag'],
                     desc_tag=item['desc_tag'] or None,
-                    icon=item['icon'],
+                    icons=item['icon'],
                     buff_type=item['icontype'],
                 )
             )

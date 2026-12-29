@@ -229,7 +229,7 @@ def filter_ability_mintmark(
     if query.rarity is not None:
         statement = statement.where(MintmarkORM.rarity == query.rarity)
     if query.pet_id is not None:
-        statement = statement.where(col(MintmarkORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(MintmarkORM.pets).any(id=query.pet_id))
     return statement
 
 
@@ -899,7 +899,7 @@ def filter_glossary_entry(
     if query.kind is not None:
         statement = statement.where(GlossaryEntryORM.kind == query.kind)
     if query.pet_id is not None:
-        statement = statement.where(col(GlossaryEntryORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(GlossaryEntryORM.pets).any(id=query.pet_id))
     return statement
 
 
@@ -972,9 +972,9 @@ def filter_mintmarks(
             UniversalPartORM, col(MintmarkORM.id) == UniversalPartORM.id
         ).where(UniversalPartORM.mintmark_class_id == query.mintmark_class_id)
     if query.pet_id is not None:
-        statement = statement.where(col(MintmarkORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(MintmarkORM.pets).any(id=query.pet_id))
     if query.skill_id is not None:
-        statement = statement.where(col(MintmarkORM.skill).any(id=query.skill_id))
+        statement = statement.where(col(MintmarkORM.skills).any(id=query.skill_id))
     return statement
 
 
@@ -1069,7 +1069,7 @@ def filter_peak_cost_pool(
     if query.cost is not None:
         statement = statement.where(PeakCostPoolORM.cost == query.cost)
     if query.pet_id is not None:
-        statement = statement.where(col(PeakCostPoolORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(PeakCostPoolORM.pets).any(id=query.pet_id))
     if query.active_at is not None:
         statement = statement.where(
             PeakCostPoolORM.start_time <= query.active_at,
@@ -1096,7 +1096,7 @@ def filter_peak_expert_pool(
     if query.count is not None:
         statement = statement.where(PeakExpertPoolORM.count == query.count)
     if query.pet_id is not None:
-        statement = statement.where(col(PeakExpertPoolORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(PeakExpertPoolORM.pets).any(id=query.pet_id))
     if query.active_at is not None:
         statement = statement.where(
             PeakExpertPoolORM.start_time <= query.active_at,
@@ -1123,7 +1123,7 @@ def filter_peak_pool(
     if query.count is not None:
         statement = statement.where(PeakPoolORM.count == query.count)
     if query.pet_id is not None:
-        statement = statement.where(col(PeakPoolORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(PeakPoolORM.pets).any(id=query.pet_id))
     if query.active_at is not None:
         statement = statement.where(
             PeakPoolORM.start_time <= query.active_at,
@@ -1150,7 +1150,7 @@ def filter_peak_pool_vote(
     if query.count is not None:
         statement = statement.where(PeakPoolVoteORM.count == query.count)
     if query.pet_id is not None:
-        statement = statement.where(col(PeakPoolVoteORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(PeakPoolVoteORM.pets).any(id=query.pet_id))
     if query.active_at is not None:
         statement = statement.where(
             PeakPoolVoteORM.start_time <= query.active_at,
@@ -1464,7 +1464,7 @@ def filter_skills(
         statement = statement.where(col(SkillORM.pet_links).any(pet_id=query.pet_id))
     if query.effect_id is not None:
         statement = statement.where(
-            col(SkillORM.skill_effect).any(effect_id=query.effect_id)
+            col(SkillORM.skill_effects).any(effect_id=query.effect_id)
         )
     return statement
 
@@ -1563,13 +1563,13 @@ def filter_skill_mintmark(
     if query.rarity is not None:
         statement = statement.where(MintmarkORM.rarity == query.rarity)
     if query.pet_id is not None:
-        statement = statement.where(col(MintmarkORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(MintmarkORM.pets).any(id=query.pet_id))
     if query.effect is not None:
         statement = statement.where(SkillPartORM.effect == query.effect)
     if query.arg is not None:
         statement = statement.where(SkillPartORM.arg == query.arg)
     if query.skill_id is not None:
-        statement = statement.where(col(MintmarkORM.skill).any(id=query.skill_id))
+        statement = statement.where(col(MintmarkORM.skills).any(id=query.skill_id))
     return statement
 
 
@@ -1638,9 +1638,9 @@ def filter_soulmarks(
     if query.pve_effective is not None:
         statement = statement.where(SoulmarkORM.pve_effective == query.pve_effective)
     if query.tag_id is not None:
-        statement = statement.where(col(SoulmarkORM.tag).any(id=query.tag_id))
+        statement = statement.where(col(SoulmarkORM.tags).any(id=query.tag_id))
     if query.pet_id is not None:
-        statement = statement.where(col(SoulmarkORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(SoulmarkORM.pets).any(id=query.pet_id))
     return statement
 
 
@@ -1719,7 +1719,7 @@ def filter_universal_mintmark(
     if query.rarity is not None:
         statement = statement.where(MintmarkORM.rarity == query.rarity)
     if query.pet_id is not None:
-        statement = statement.where(col(MintmarkORM.pet).any(id=query.pet_id))
+        statement = statement.where(col(MintmarkORM.pets).any(id=query.pet_id))
     if query.mintmark_class_id is not None:
         statement = statement.where(
             UniversalPartORM.mintmark_class_id == query.mintmark_class_id

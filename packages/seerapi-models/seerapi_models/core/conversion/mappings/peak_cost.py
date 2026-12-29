@@ -17,15 +17,15 @@ def convert_peak_cost_pool(source: PeakCostPoolORM) -> 'PeakCostPool':
         name=source.name,
         start_time=source.start_time,
         end_time=source.end_time,
-        pet=[
-            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pet', 'id'))
-            for item in source.pet
+        pets=[
+            ResourceRef.from_model(Pet, id=loaded_id(item, source, 'pets', 'id'))
+            for item in source.pets
         ],
     )
 
 
 register(
     PeakCostPoolORM,
-    plan=ConversionPlan(relations=(Relation('pet', REFERENCE),)),
+    plan=ConversionPlan(relations=(Relation('pets', REFERENCE),)),
     build=convert_peak_cost_pool,
 )

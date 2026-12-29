@@ -30,11 +30,11 @@ class PeakCostPool(
 ):
     """巅峰圣战大师模式 Cost 精灵池，记录各竞技点分档的时间区间与精灵列表，其中 `id` 与竞技点消耗 `cost` 对应。"""
 
-    pet: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
+    pets: list[ResourceRef['Pet']] = Field(description='该池内的精灵')
 
 
 class PeakCostPoolORM(BasePeakCostPool, table=True):
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='peak_cost_pool',
         sa_relationship_kwargs={'order_by': 'PetORM.id'},
     )

@@ -247,7 +247,7 @@ class BaseSkillEffectAnalyzer(BaseDataSourceAnalyzer, ABC):
         effect_type = SkillEffectTypeORM(
             id=item['id'],
             args_num=item['args_num'],
-            param=self._create_effect_params(item),
+            params=self._create_effect_params(item),
             info=info,
             analyze_info=item.get('analyze', info),
             tags=[],
@@ -432,12 +432,12 @@ class SkillAnalyzer(BaseSkillEffectAnalyzer):
                     type_id=skill['type'],
                     category_id=skill['category'],
                     hide_effect_id=self._resolve_hide_effect_id(skill),
-                    skill_effect=self.create_skill_effect(
+                    skill_effects=self.create_skill_effect(
                         skill['side_effect'],
                         skill['side_effect_arg'],
                         session=session,
                     ),
-                    friend_skill_effect=self.create_skill_effect(
+                    friend_skill_effects=self.create_skill_effect(
                         skill['friend_side_effect'],
                         skill['friend_side_effect_arg'],
                         session=session,

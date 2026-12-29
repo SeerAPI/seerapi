@@ -92,7 +92,7 @@ from seerapi_models.core.assets import populate_asset_paths
         ),
         (
             models.BuffORM,
-            {'id': 1, 'buff_type': 1, 'icon': [18, 2, 18]},
+            {'id': 1, 'buff_type': 1, 'icons': [18, 2, 18]},
             'icon_paths',
             [
                 'ui/assets/battleeffect/bosseffect/18.png',

@@ -30,7 +30,7 @@ from ..state import (
 )
 
 MINTMARK_PLAN = ConversionPlan(
-    relations=(Relation('type'), Relation('pet', REFERENCE)),
+    relations=(Relation('type'), Relation('pets', REFERENCE)),
     branches=(
         Branch(
             lambda source: source.type_id == 0,
@@ -56,7 +56,7 @@ MINTMARK_PLAN = ConversionPlan(
                         ConversionPlan(fields=('id', 'effect', 'arg')),
                         required=True,
                     ),
-                    Relation('skill', REFERENCE),
+                    Relation('skills', REFERENCE),
                 )
             ),
         ),
@@ -101,8 +101,8 @@ def build_skill_effect(source: SkillPartORM) -> SkillMintmarkEffect:
 def convert_mintmark(source: MintmarkORM) -> Mintmark:
     kind = convert_model(source.type, source, 'type')
     pets = [
-        ResourceRef.from_model(Pet, id=loaded_id(pet, source, 'pet'))
-        for pet in source.pet
+        ResourceRef.from_model(Pet, id=loaded_id(pet, source, 'pets'))
+        for pet in source.pets
     ] or None
     if source.type_id == 0:
         part = required(source.ability_part, source, 'ability_part')
@@ -114,7 +114,7 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
             desc=source.desc,
             rarity=source.rarity,
             type=kind,
-            pet=pets,
+            pets=pets,
             max_attr_value=convert_model(
                 part.max_attr_value, source, 'ability_part.max_attr_value'
             ),
@@ -128,13 +128,13 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
             desc=source.desc,
             rarity=source.rarity,
             type=kind,
-            pet=pets,
+            pets=pets,
             effect=build_skill_effect(
                 required(source.skill_part, source, 'skill_part')
             ),
-            skill=[
-                ResourceRef.from_model(Skill, id=loaded_id(skill, source, 'skill'))
-                for skill in source.skill
+            skills=[
+                ResourceRef.from_model(Skill, id=loaded_id(skill, source, 'skills'))
+                for skill in source.skills
             ],
         )
     if source.type_id == 3:
@@ -147,7 +147,7 @@ def convert_mintmark(source: MintmarkORM) -> Mintmark:
             desc=source.desc,
             rarity=source.rarity,
             type=kind,
-            pet=pets,
+            pets=pets,
             mintmark_class=convert_model(
                 universal.mintmark_class, source, 'universal_part.mintmark_class'
             )
@@ -175,7 +175,7 @@ register(MintmarkORM, plan=MINTMARK_PLAN, build=convert_mintmark)
 
 MINTMARK_COMMON_PLAN = ConversionPlan(
     fields=('id', 'name', 'desc', 'rarity', 'type_id', 'icon_path', 'swf_icon_path'),
-    relations=(Relation('type'), Relation('pet', REFERENCE)),
+    relations=(Relation('type'), Relation('pets', REFERENCE)),
 )
 
 
@@ -198,7 +198,7 @@ def convert_ability_mintmark(source: AbilityPartORM) -> AbilityMintmark:
         desc=parent.desc,
         rarity=parent.rarity,
         type=convert_model(parent.type, source, 'mintmark.type'),
-        pet=[ResourceRef.from_model(Pet, id=pet.id) for pet in parent.pet] or None,
+        pets=[ResourceRef.from_model(Pet, id=pet.id) for pet in parent.pets] or None,
         max_attr_value=convert_model(source.max_attr_value, source, 'max_attr_value'),
     )
 
@@ -225,9 +225,9 @@ def convert_skill_mintmark(source: SkillPartORM) -> SkillMintmark:
         desc=parent.desc,
         rarity=parent.rarity,
         type=convert_model(parent.type, source, 'mintmark.type'),
-        pet=[ResourceRef.from_model(Pet, id=pet.id) for pet in parent.pet] or None,
+        pets=[ResourceRef.from_model(Pet, id=pet.id) for pet in parent.pets] or None,
         effect=build_skill_effect(source),
-        skill=[ResourceRef.from_model(Skill, id=skill.id) for skill in parent.skill],
+        skills=[ResourceRef.from_model(Skill, id=skill.id) for skill in parent.skills],
     )
 
 
@@ -242,7 +242,7 @@ register(
                     fields=MINTMARK_COMMON_PLAN.fields,
                     relations=(
                         *MINTMARK_COMMON_PLAN.relations,
-                        Relation('skill', REFERENCE),
+                        Relation('skills', REFERENCE),
                     ),
                 ),
                 required=True,
@@ -263,7 +263,7 @@ def convert_universal_mintmark(source: UniversalPartORM) -> UniversalMintmark:
         desc=parent.desc,
         rarity=parent.rarity,
         type=convert_model(parent.type, source, 'mintmark.type'),
-        pet=[ResourceRef.from_model(Pet, id=pet.id) for pet in parent.pet] or None,
+        pets=[ResourceRef.from_model(Pet, id=pet.id) for pet in parent.pets] or None,
         mintmark_class=convert_model(source.mintmark_class, source, 'mintmark_class')
         if source.mintmark_class_id is not None
         else None,

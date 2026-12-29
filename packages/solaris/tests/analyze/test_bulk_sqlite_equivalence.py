@@ -128,7 +128,7 @@ class _RichFixtureAnalyzer(BaseAnalyzer):
             priority=0,
             atk_num=1,
             must_hit=False,
-            skill_effect=[effect_use],
+            skill_effects=[effect_use],
         )
         session.add(skill)
 
@@ -257,7 +257,7 @@ class _RichFixtureAnalyzer(BaseAnalyzer):
                 tag='测试',
                 desc_tag=None,
                 buff_type=1,
-                icon=[18, 2],
+                icons=[18, 2],
             )
         )
 

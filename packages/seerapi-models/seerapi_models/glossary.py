@@ -48,16 +48,16 @@ class GlossaryEntry(
 ):
     """Unity 端新版魂印/技能面板中展示的描述术语词条，包含关联术语链接与专属精灵引用。"""
 
-    link: list[ResourceRef['GlossaryEntry']] = Field(
+    links: list[ResourceRef['GlossaryEntry']] = Field(
         description='术语链接，用于指示显示该术语时应同时显示的其他术语',
     )
-    pet: list[ResourceRef['Pet']] | None = Field(
+    pets: list[ResourceRef['Pet']] | None = Field(
         default=None, description='用于指示该术语是否是特定精灵专属的'
     )
 
 
 class GlossaryEntryORM(GlossaryEntryBase, table=True):
-    link: list['GlossaryEntryORM'] = Relationship(
+    links: list['GlossaryEntryORM'] = Relationship(
         link_model=GlossaryEntryLink,
         sa_relationship_kwargs={
             'primaryjoin': 'GlossaryEntryORM.id == GlossaryEntryLink.source_id',
@@ -65,7 +65,7 @@ class GlossaryEntryORM(GlossaryEntryBase, table=True):
             'order_by': 'GlossaryEntryORM.id',
         },
     )
-    pet: list['PetORM'] = Relationship(
+    pets: list['PetORM'] = Relationship(
         back_populates='glossary_entries',
         link_model=PetGlossaryEntryLink,
         sa_relationship_kwargs={'order_by': 'PetORM.id'},

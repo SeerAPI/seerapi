@@ -146,7 +146,7 @@ def convert_pet(source: PetORM) -> 'Pet':
         diy_stats=convert_model(source.diy_stats, source, 'diy_stats')
         if source.diy_stats_id is not None
         else None,
-        skill=convert_many(source.skill_links, source, 'skill'),
+        skills=convert_many(source.skill_links, source, 'skills'),
         soulmarks=[
             ResourceRef.from_model(
                 Soulmark, id=loaded_id(item, source, 'soulmarks', 'id')

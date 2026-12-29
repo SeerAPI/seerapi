@@ -25,7 +25,7 @@ class BaseFactorDesignRule(SQLModel):
     tips: str = Field(description='规则提示')
     fail_tips: str = Field(description='规则验证失败时的提示')
     args: list[int] = Field(description='规则参数', sa_type=JSON)
-    user_info: list[int] = Field(description='玩家状态查询参数', sa_type=JSON)
+    user_infos: list[int] = Field(description='玩家状态查询参数', sa_type=JSON)
 
 
 class FactorDesignRule(BaseFactorDesignRule):
