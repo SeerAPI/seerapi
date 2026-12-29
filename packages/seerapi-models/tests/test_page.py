@@ -26,7 +26,6 @@ def test_page_serialization_excludes_helper_properties():
     schema = Page[ErrorCode].model_json_schema()
     assert set(schema['properties']) == {'total', 'offset', 'limit', 'items'}
     assert set(schema['required']) == {'total', 'offset', 'limit', 'items'}
-    assert Page.schema_path() == 'common/page/'
 
 
 @pytest.mark.parametrize(

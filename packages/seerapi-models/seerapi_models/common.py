@@ -59,10 +59,6 @@ class Page(BaseModel, Generic[TItem]):
     limit: int = PydanticField(ge=1, description='当前页最大返回条数')
     items: list[TItem] = PydanticField(description='当前页资源列表')
 
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/page/'
-
     @property
     def has_next(self) -> bool:
         """是否存在下一页"""
@@ -88,10 +84,6 @@ class ResourceRef(BaseGeneralModel, Generic[TResModel]):
     @field_serializer('url', mode='plain')
     def _serialize_url(self, url: str) -> str:
         return url.replace(BASE_DATA_URL, self.base_data_url.removesuffix('/'))
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/resource_ref/'
 
     @classmethod
     def from_res_name(
@@ -154,10 +146,6 @@ class EidEffectBase(BaseResModel, BaseGeneralModel):
     )
 
     @classmethod
-    def schema_path(cls) -> str:
-        return 'common/eid_effect/'
-
-    @classmethod
     def resource_name(cls) -> str:
         return 'eid_effect'
 
@@ -186,10 +174,6 @@ class EidEffectInUseBase(BaseGeneralModel):
         description='效果参数，当效果参数为空时，该字段为null',
         sa_type=JSON,
     )
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/eid_effect_in_use/'
 
 
 class EidEffectInUse(EidEffectInUseBase):
@@ -238,10 +222,6 @@ class SixAttributesBase(BaseGeneralModel):
         default=False,
         description='该对象描述的是否是百分比加成，如果为true，属性值为百分比值',
     )
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/six_attributes/'
 
     @classmethod
     def from_string(
@@ -391,10 +371,6 @@ class SkillEffectInUseBase(BaseGeneralModel):
         description='技能效果参数列表',
         sa_type=JSON,
     )
-
-    @classmethod
-    def schema_path(cls) -> str:
-        return 'common/skill_effect_in_use/'
 
 
 class SkillEffectInUse(SkillEffectInUseBase):

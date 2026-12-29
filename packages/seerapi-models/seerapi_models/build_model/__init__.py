@@ -24,10 +24,7 @@ class BaseResModel(SQLModel, ABC):
 
 
 class BaseGeneralModel(SQLModel, ABC):
-    @classmethod
-    @abstractmethod
-    def schema_path(cls) -> str:
-        pass
+    """通用模型抽象基类"""
 
 
 __all__ = [
