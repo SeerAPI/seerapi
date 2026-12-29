@@ -48,7 +48,7 @@ class Factor(
     item: ResourceRef['Item'] = Field(description='因子道具资源引用')
     design: ResourceRef['FactorDesign'] | None = Field(
         default=None,
-        description='因子关卡设计资源引用',
+        description='关联的因子关卡设计资源引用，未关联因子关卡时为 null',
     )
     need_pet: ResourceRef['Pet'] | None = Field(
         default=None,

@@ -14,6 +14,8 @@ def _now_utc() -> datetime:
 
 
 class ResourceHash(BaseModel):
+    """单个已发布 API 端点的内容哈希与记录数摘要。"""
+
     hash: str = Field(description='该端点全部资源规范化序列化后的内容哈希（SHA-256）')
     count: int = Field(description='该端点当前资源总数')
 
@@ -57,6 +59,8 @@ class ApiMetadataBase(SQLModel):
 
 
 class ApiMetadata(ApiMetadataBase):
+    """当前数据快照的元信息，包含生成器版本、数据源/补丁版本、快照总哈希及各端点哈希摘要。"""
+
     resources: dict[str, ResourceHash] = Field(
         description='各已发布 API 端点的内容哈希与记录数',
     )

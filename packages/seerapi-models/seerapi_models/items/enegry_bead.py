@@ -25,7 +25,7 @@ class EnergyBeadBase(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/item/petItem/icon/{id}.swf',
         platform='flash',
-        description='能量珠图标SWF路径',
+        description='能量珠图标 SWF 相对路径',
     )
     id: int = Field(primary_key=True, foreign_key='item.id', description='能量珠ID')
     name: str = Field(description='能量珠名称')
@@ -49,7 +49,8 @@ class EnergyBead(
     item: ResourceRef['Item'] = Field(description='能量珠物品资源引用')
     effect: EidEffectInUse = Field(description='能量珠效果')
     ability_buff: SixAttributes | None = Field(
-        default=None, description='能力加成数值，仅当能量珠效果为属性加成时有效'
+        default=None,
+        description='能力加成数值，仅当能量珠效果为属性加成时有效，否则为 null',
     )
 
 

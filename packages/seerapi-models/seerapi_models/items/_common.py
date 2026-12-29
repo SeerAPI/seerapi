@@ -72,6 +72,8 @@ class ItemORM(ItemBase, table=True):
 
 
 class ItemCategory(BaseResModel):
+    """物品 API 中内嵌的物品分类信息，包含分类名称与默认堆叠上限。"""
+
     name: str = Field(description='物品分类名称')
     max: int = Field(description='物品最大数量', sa_type=BigInteger)
 

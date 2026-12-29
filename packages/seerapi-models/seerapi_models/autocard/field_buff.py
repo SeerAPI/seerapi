@@ -7,8 +7,10 @@ from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class Buff(SQLModel):
-    name: str = Field(description='Buff名称')
-    description: str = Field(description='Buff描述')
+    """群星牌圣域场地在某一阶段可选的单个增益效果项。"""
+
+    name: str = Field(description='圣域 Buff 名称')
+    description: str = Field(description='圣域 Buff 描述')
     open_turn: int = Field(
         description='该Buff可被选择的最早回合（即从第几回合起可开放选择）'
     )

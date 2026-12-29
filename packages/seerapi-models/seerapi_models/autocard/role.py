@@ -13,17 +13,17 @@ class BaseAutocardRole(BaseResModel):
     skill_id: int = Field(description='角色技能图标编号，对应源配置的 skill_id')
     card_path: str | None = AssetPathField(
         template=asset_routes.AUTOCARD_ROLE_CARD.template(id='{pic_id}'),
-        description='角色卡图像相对路径，按源配置 pic_id 保存',
+        description='角色卡图像相对路径（按源配置 pic_id 生成）',
     )
 
     head_path: str | None = AssetPathField(
         template=asset_routes.AUTOCARD_ROLE_HEAD.template(id='{pic_id}'),
-        description='角色头像相对路径，按源配置 pic_id 保存',
+        description='角色头像相对路径（按源配置 pic_id 生成）',
     )
 
     skill_icon_path: str | None = AssetPathField(
         template=asset_routes.AUTOCARD_ROLE_SKILL.template(id='{skill_id}'),
-        description='角色技能图标相对路径，按源配置 skill_id 保存',
+        description='角色技能图标相对路径（按源配置 skill_id 生成）',
     )
 
     name: str = Field(description='角色名称')
@@ -33,15 +33,15 @@ class BaseAutocardRole(BaseResModel):
     is_passive_skill: bool = Field(description='角色技能是否为被动技能')
     skill_cost: int | None = Field(
         default=None,
-        description='使用技能消耗的金币数量，None表示该技能为被动技能，此字段无效',
+        description='使用技能消耗的金币数量，为 null 表示该技能为被动技能（此字段无效）',
     )
     skill_game_limit: int | None = Field(
         default=None,
-        description='技能在游戏中的使用次数限制，0表示无限制，None表示该技能为被动技能，此字段无效',
+        description='技能在整局游戏中的使用次数限制，0 表示无限制，为 null 表示该技能为被动技能（此字段无效）',
     )
     skill_round_limit: int | None = Field(
         default=None,
-        description='技能在回合中的使用次数限制，0表示无限制，None表示该技能为被动技能，此字段无效',
+        description='技能在单回合中的使用次数限制，0 表示无限制，为 null 表示该技能为被动技能（此字段无效）',
     )
 
     @classmethod

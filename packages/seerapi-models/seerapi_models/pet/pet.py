@@ -45,6 +45,7 @@ if TYPE_CHECKING:
 class PetGender(BaseResModel):
     """精灵 API 中内嵌的性别信息。"""
 
+    id: int = Field(primary_key=True, description='性别编号：0=无性别，1=雄性，2=雌性')
     icon_path: str | None = AssetPathField(
         template=asset_routes.PET_GENDER.template(),
         description='精灵性别图标相对路径',
@@ -65,6 +66,10 @@ class PetGenderORM(PetGender, table=True):
 class PetVipBuff(BaseResModel):
     """精灵 API 中内嵌的 VIP 加成类型。"""
 
+    id: int = Field(
+        primary_key=True,
+        description='VIP 加成类型编号：0=无加成，1=闪光加成，2=暗黑加成',
+    )
     name: str = Field(description='VIP加成类型名称')
     description: str = Field(description='VIP加成类型说明')
 
@@ -80,6 +85,10 @@ class PetVipBuffORM(PetVipBuff, table=True):
 class PetMountType(BaseResModel):
     """精灵 API 中内嵌的骑乘类型。"""
 
+    id: int = Field(
+        primary_key=True,
+        description='骑乘类型编号，由 SeerAPI 合并源配置标记生成（游戏内不存在）：0=不支持坐骑，1=骑乘，2=飞行',
+    )
     name: str = Field(description='骑乘类型名称')
     description: str = Field(description='骑乘类型说明')
 
@@ -150,6 +159,8 @@ class DiyStatsRangeORM(BaseResModel, table=True):
 
 
 class DiyStatsRange(SQLModel):
+    """圣光精灵王等精灵可自定义种族值的最小值与最大值范围。（该模型所属系统已经废弃）"""
+
     min: SixAttributes = Field(description='精灵自定义种族值最小值')
     max: SixAttributes = Field(description='精灵自定义种族值最大值')
 
@@ -167,9 +178,11 @@ class SkillInPetBase(SQLModel):
 
 
 class SkillInPet(SkillInPetBase):
+    """精灵技能表中的单条可学习技能记录，包含学习等级、技能类型标记及激活道具信息。"""
+
     skill: ResourceRef['Skill'] = Field(description='技能资源')
     skill_activation_item: ResourceRef['SkillActivationItem'] | None = Field(
-        default=None, description='学习该技能需要的激活道具'
+        default=None, description='学习该技能需要的激活道具，无需道具激活时为 null'
     )
 
 
@@ -191,6 +204,10 @@ class SkillInPetORM(SkillInPetBase, table=True):
 
 
 class PetBase(BaseResModel):
+    id: int = Field(
+        primary_key=True,
+        description='精灵ID（游戏内精灵编号）；注意该字段不等同于素材资源编号，拼接头像/立绘路径请使用 resource_id',
+    )
     head_path: str | None = AssetPathField(
         template=asset_routes.PET_HEAD.template(id='{resource_id}'),
         description='精灵头像相对路径',
@@ -204,29 +221,33 @@ class PetBase(BaseResModel):
     swf_head_path: str | None = AssetPathField(
         template='resource/pet/head/{resource_id}.swf',
         platform='flash',
-        description='精灵头像SWF路径',
+        description='精灵头像 SWF 相对路径',
     )
 
     swf_body_path: str | None = AssetPathField(
         template='resource/fightResource/pet/swf/{resource_id}.swf',
         platform='flash',
-        description='精灵立绘SWF路径',
+        description='精灵立绘 SWF 相对路径',
     )
 
     swf_follow_path: str | None = AssetPathField(
         template='resource/groupFightResource/pet/swf/{resource_id}.swf',
         platform='flash',
-        description='精灵跟随动画SWF路径',
+        description='精灵跟随动画 SWF 相对路径',
     )
 
     name: str = Field(description='精灵名称')
     # 精灵基础信息
     yielding_exp: int = Field(description='击败精灵可获得的经验值')
-    catch_rate: int = Field(description='精灵捕捉率')
-    evolving_lv: int | None = Field(
-        default=None, description='精灵进化等级，当精灵无法再通过等级进化时为null'
+    catch_rate: int = Field(
+        description='精灵基础捕捉率数值（源配置 CatchRate，数值越高越容易捕捉）'
     )
-    evolution_chain_index: int = Field(description='该精灵在进化链中的位置，从0开始')
+    evolving_lv: int | None = Field(
+        default=None, description='精灵进化等级，当精灵无法再通过等级进化时为 null'
+    )
+    evolution_chain_index: int = Field(
+        description='该精灵在进化链中的位置，由 SeerAPI 按同族精灵顺序推算得出，从 0 开始；无进化链时为 0'
+    )
     # 其他
     releaseable: bool = Field(description='精灵是否可放生')
     fusion_master: bool = Field(description='精灵是否可作为融合精灵的主宠')
@@ -236,7 +257,7 @@ class PetBase(BaseResModel):
     resource_id: int = Field(description='精灵资源ID')
     enemy_resource_id: int | None = Field(
         default=None,
-        description='该精灵在对手侧时使用的资源的ID，仅少数精灵存在这种资源',
+        description='该精灵在对手侧时使用的素材资源编号，仅少数精灵存在，无独立对手侧素材时为 null',
     )
 
     @classmethod
@@ -258,47 +279,52 @@ class Pet(
     type: ResourceRef['TypeCombination'] = Field(description='精灵属性')
     base_stats: SixAttributes = Field(description='精灵种族值')
     pet_class: ResourceRef['PetClass'] | None = Field(
-        default=None, description='精灵类别，同一进化链中的精灵属于同一类'
+        default=None,
+        description='精灵进化链类别，同一进化链中的精灵属于同一类；未归入任何进化链时为 null',
     )
     yielding_ev: SixAttributes = Field(description='击败精灵可获得的学习力')
     diy_stats: DiyStatsRange | None = Field(
-        default=None, description='精灵自定义种族值，仅在合体精灵王上使用'
+        default=None,
+        description='精灵自定义种族值范围，仅在合体精灵王等支持自定义的精灵上有效，否则为 null',
     )
     skills: list['SkillInPet'] = Field(description='精灵可学习的技能')
     soulmarks: list[ResourceRef['Soulmark']] | None = Field(
-        default=None, description='精灵可持有的魂印'
+        default=None, description='精灵可持有的魂印列表，无可用魂印时为 null'
     )
     gender: PetGender = Field(description='精灵性别')
     vipbuff: PetVipBuff | None = Field(
-        description='精灵VIP加成类型，当精灵没有该加成时为null'
+        description='精灵 VIP 加成类型，无 VIP 加成时为 null'
     )
     mount_type: PetMountType | None = Field(
-        description='精灵骑乘类型，当精灵不能骑乘时为null'
+        description='精灵骑乘类型，不能骑乘时为 null'
     )
     # 其他数据
     factors: list[ResourceRef['Factor']] | None = Field(
-        default=None, description='精灵对应的因子列表'
+        default=None, description='精灵对应的因子列表，无对应因子时为 null'
     )
     encyclopedia_entry: ResourceRef['PetEncyclopediaEntry'] | None = Field(
-        default=None, description='精灵图鉴条目'
+        default=None, description='精灵图鉴条目，无图鉴记录时为 null'
     )
     archive_story_entry: ResourceRef['PetArchiveStoryEntry'] | None = Field(
-        default=None, description='精灵故事条目'
+        default=None, description='精灵档案故事条目，无故事记录时为 null'
     )
     peak_pool: ResourceRef['PeakPool'] | None = Field(
-        default=None, description='精灵所属巅峰池'
+        default=None,
+        description='精灵所属巅峰竞技/狂野模式限制池，未进入限制池时为 null',
     )
     peak_expert_pool: ResourceRef['PeakExpertPool'] | None = Field(
-        default=None, description='精灵所属巅峰专家池'
+        default=None,
+        description='精灵所属巅峰专家模式限制池，未进入专家限制池时为 null',
     )
     peak_pool_vote_id: int | None = Field(
         default=None, description='精灵所属巅峰池票选ID', exclude=True
     )
     peak_cost_pool: ResourceRef['PeakCostPool'] | None = Field(
-        default=None, description='精灵所属巅峰池票选'
+        default=None,
+        description='精灵所属巅峰大师模式 Cost 池，未进入任何 Cost 池时为 null',
     )
     advance: ResourceRef['PetAdvance'] | None = Field(
-        default=None, description='精灵觉醒信息'
+        default=None, description='精灵神谕觉醒信息，未开放神谕觉醒时为 null'
     )
 
 

@@ -44,20 +44,21 @@ class Autocard(
     """
 
     attack: int | None = Field(
-        default=None, description='卡牌攻击力，仅当该卡牌为精灵卡时有效'
+        default=None, description='卡牌攻击力，仅当该卡牌为精灵卡时有效，否则为 null'
     )
     health: int | None = Field(
-        default=None, description='卡牌生命值，仅当该卡牌为精灵卡时有效'
+        default=None, description='卡牌生命值，仅当该卡牌为精灵卡时有效，否则为 null'
     )
     is_awakened: bool = Field(
-        default=None, description='该卡牌是否是觉醒后的卡牌，仅当该卡牌为精灵卡时有效'
+        description='该卡牌是否为觉醒后的精灵卡；魔法卡固定为 false'
     )
     awaken_card: ResourceRef['Autocard'] | None = Field(
-        default=None, description='该卡牌的觉醒版本，仅当该卡牌为精灵卡时有效'
+        default=None,
+        description='该卡牌的觉醒版本，仅当该卡牌为可觉醒的精灵卡时有效，否则为 null',
     )
     non_awaken_card: ResourceRef['Autocard'] | None = Field(
         default=None,
-        description='该卡牌的非觉醒版本，仅当该卡牌为觉醒后的精灵卡时有效',
+        description='该卡牌的非觉醒版本，仅当该卡牌为觉醒后的精灵卡时有效，否则为 null',
     )
     element_type: 'AutocardElementType' = Field(description='卡牌元素属性')
     type: 'AutocardCardType' = Field(description='卡牌类型')
@@ -75,7 +76,7 @@ class AutocardORM(AutocardBase, table=True):
         default=None, description='卡牌生命值，仅当该卡牌为精灵卡时有效'
     )
     is_awakened: bool = Field(
-        description='该卡牌是否是觉醒后的卡牌，仅当该卡牌为精灵卡时有效'
+        description='该卡牌是否为觉醒后的精灵卡；魔法卡固定为 false'
     )
     type_id: int = Field(foreign_key='autocard_cardtype.id', index=True)
     type: 'AutocardCardTypeORM' = Relationship(back_populates='autocards')
@@ -100,7 +101,13 @@ class AutocardORM(AutocardBase, table=True):
 
 
 class AutocardCardType(BaseResModel):
-    name: str = Field(description='类型名称')
+    """群星牌卡牌 API 中内嵌的卡牌类型分类。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='卡牌类型编号：1=精灵卡，2=魔法卡，3=衍生精灵卡，4=衍生魔法卡',
+    )
+    name: str = Field(description='卡牌类型名称')
 
     @classmethod
     def resource_name(cls) -> str:

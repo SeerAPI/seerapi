@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 
 class ElementTypeRelation(SQLModel):
+    """单属性对单个目标属性的攻击克制倍率条目。"""
+
     target_type: ResourceRef['ElementType'] = Field(description='目标属性')
     multiple: float = Field(description='克制倍率')
 
@@ -135,7 +137,7 @@ class TypeCombination(
 
     primary: ResourceRef[ElementType] = Field(description='第一属性')
     secondary: ResourceRef[ElementType] | None = Field(
-        default=None, description='第二属性，仅在该属性为双属性时有效'
+        default=None, description='第二属性，仅在该属性为双属性时有效，单属性时为 null'
     )
 
     @computed_field(description='是否是双属性')

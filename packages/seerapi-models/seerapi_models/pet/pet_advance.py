@@ -24,7 +24,9 @@ class AdvanceBaseStatORM(SixAttributesORMBase, table=True):
 
 
 class PetAdvanceBase(BaseResModel):
-    id: int = Field(primary_key=True)
+    id: int = Field(
+        primary_key=True, description='神谕觉醒条目ID，对应游戏内觉醒任务编号'
+    )
 
     @classmethod
     def resource_name(cls) -> str:

@@ -24,12 +24,17 @@ class FactorDesignLevel(StrEnum):
 class BaseFactorDesignRule(SQLModel):
     tips: str = Field(description='规则提示')
     fail_tips: str = Field(description='规则验证失败时的提示')
-    args: list[int] = Field(description='规则参数', sa_type=JSON)
-    user_infos: list[int] = Field(description='玩家状态查询参数', sa_type=JSON)
+    args: list[int] = Field(description='规则参数列表', sa_type=JSON)
+    user_infos: list[int] = Field(
+        description='服务端玩家状态位查询 ID 列表（对应源配置 user_info）',
+        sa_type=JSON,
+    )
 
 
 class FactorDesignRule(BaseFactorDesignRule):
-    id: int = Field(description='关卡内的规则ID')
+    """因子关卡挑战中的单条限制或判定规则。"""
+
+    id: int = Field(description='关卡内的规则ID（仅在当前因子关卡内唯一）')
 
 
 class BaseFactorDesignTask(SQLModel):
@@ -42,6 +47,8 @@ class BaseFactorDesignTask(SQLModel):
 
 
 class FactorDesignTask(BaseFactorDesignTask):
+    """因子关卡某一难度下的单个 BOSS 挑战节点。"""
+
     boss_pet: ResourceRef['Pet'] = Field(description='BOSS精灵')
 
 
@@ -55,6 +62,8 @@ class BaseFactorDesignDifficulty(SQLModel):
 
 
 class FactorDesignDifficulty(BaseFactorDesignDifficulty):
+    """因子关卡的单个难度配置，包含通关奖励数量、有序 BOSS 列表、禁用精灵与挑战规则。"""
+
     tasks: list[FactorDesignTask] = Field(description='BOSS列表')
     banned_pets: list[ResourceRef['Pet']] = Field(description='该难度禁用的精灵')
     rules: list[FactorDesignRule] = Field(description='当前难度使用的规则')
@@ -78,7 +87,7 @@ class FactorDesign(
     """
 
     achievement: ResourceRef['Achievement'] | None = Field(
-        default=None, description='可通过该因子关卡获得的成就'
+        default=None, description='可通过该因子关卡获得的成就，无关联成就时为 null'
     )
     difficulties: list[FactorDesignDifficulty] = Field(description='难度列表')
     reward: ResourceRef['Factor'] = Field(description='通关关卡后获得的奖励')

@@ -40,26 +40,26 @@ class SoulmarkBase(BaseResModel):
     icon_id: int = Field(description='魂印图标资源编号，对应源配置的 icon_id')
     icon_path: str | None = AssetPathField(
         template=asset_routes.SOULMARK_ICON.template(id='{icon_id}'),
-        description='魂印图标相对路径，使用源配置的 icon_id',
+        description='魂印图标相对路径（使用源配置的 icon_id）',
     )
     swf_icon_path: str | None = AssetPathField(
         template='resource/effectIcon/{icon_id}.swf',
         platform='flash',
-        description='魂印swf图标相对路径，使用源配置的 icon_id',
+        description='魂印 SWF 图标相对路径（使用源配置的 icon_id）',
     )
 
     desc: str = Field(description='魂印描述')
     desc_formatting_adjustment: str | None = Field(
         default=None,
-        description='Unity 客户端历史格式的魂印描述文本（部分旧魂印专用，应优先使用 analyze_desc 字段）',
+        description='Unity 客户端历史格式的魂印描述文本（部分旧魂印专用，应优先使用 analyze_desc 字段），无历史格式文本时为 null',
     )
     analyze_desc: str | None = Field(
         default=None,
-        description='当前 Unity 端采用的格式化魂印描述文本',
+        description='当前 Unity 端采用的格式化魂印描述文本，未配置时为 null',
     )
     pve_effective: bool | None = Field(
         default=None,
-        description='该魂印是否PVE生效，如果为null则表示无法通过数据层面推断其是否生效',
+        description='该魂印是否 PVE 生效（优先取游戏展示配置，否则由 SeerAPI 依据魂印标签推断），为 null 时表示无法从数据层面推断',
     )
     intensified: bool = Field(description='是否是强化的魂印')
     is_adv: bool = Field(description='是否是神谕觉醒魂印')
@@ -80,10 +80,12 @@ class Soulmark(
     __name_fields__: ClassVar[list[str]] = ['effect_alias']
 
     pets: list[ResourceRef['Pet']] = Field(description='可持有该魂印的精灵列表')
-    effect: EidEffectInUse | None = Field(description='魂印效果')
+    effect: EidEffectInUse | None = Field(
+        description='魂印 EID 效果，未关联具体 EID 效果时为 null'
+    )
     effect_alias: str | None = Field(
         default=None,
-        description='效果别名，命名规则为：alias_[效果ID]_[参数1]_[参数2]_…',
+        description='效果别名，由 SeerAPI 按规则拼接生成（alias_[效果ID]_[参数1]_[参数2]_…），当 effect 为 null 时为 null',
     )
     tags: list['SoulmarkTagCategory'] = Field(
         description='魂印标签，例如强攻，断回合等'
@@ -92,7 +94,7 @@ class Soulmark(
         description='强化后的魂印资源，该字段仅在该魂印有强化版时有效，否则为null'
     )
     from_: ResourceRef['Soulmark'] | None = Field(
-        description='强化前的魂印资源，该字段仅在该魂印是强化/觉醒魂印时有效',
+        description='强化前的魂印资源，仅在该魂印是强化/觉醒魂印时有效，否则为 null',
         schema_extra={
             'serialization_alias': 'from',
             'validation_alias': AliasChoices('from', 'from_'),
@@ -100,7 +102,7 @@ class Soulmark(
     )
     advance: ResourceRef['PetAdvance'] | None = Field(
         default=None,
-        description='觉醒后的魂印资源，该字段仅在该魂印是神谕觉醒魂印时有效',
+        description='关联的精灵神谕觉醒信息，仅在该魂印是通过神谕觉醒开启的魂印时有效，否则为 null',
     )
 
 
@@ -151,6 +153,8 @@ class SoulmarkORM(SoulmarkBase, table=True):
 
 
 class SoulmarkTagCategory(BaseResModel):
+    """魂印 API 中内嵌的标签分类信息（如强攻、断回合）。"""
+
     name: str = Field(description='魂印标签名称')
 
     @classmethod

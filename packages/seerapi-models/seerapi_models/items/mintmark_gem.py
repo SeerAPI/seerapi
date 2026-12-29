@@ -25,7 +25,7 @@ class GemBase(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/countermark/gem/{category_id}.swf',
         platform='flash',
-        description='刻印宝石图标SWF路径',
+        description='刻印宝石图标 SWF 相对路径',
     )
     id: int = Field(primary_key=True, foreign_key='item.id', description='宝石ID')
     category_id: int = Field(description='宝石类型ID')
@@ -39,14 +39,14 @@ class GemBase(BaseResModel):
 
 
 class GemResRefs(SQLModel):
-    generation_id: int = Field(description='宝石世代')
+    generation_id: int = Field(description='宝石世代编号：1=一代，2=二代')
     prev_level_gem: ResourceRef['Gem'] | None = Field(
         default=None,
-        description='该宝石的上一等级的引用，当为None时表示该宝石为最低等级',
+        description='该宝石的上一等级引用，为 null 时表示该宝石为最低等级',
     )
     next_level_gem: ResourceRef['Gem'] | None = Field(
         default=None,
-        description='该宝石的下一等级的引用，当为None时表示该宝石为最高等级',
+        description='该宝石的下一等级引用，为 null 时表示该宝石为最高等级',
     )
     category: ResourceRef['GemCategory'] = Field(description='宝石类型引用')
     effects: list[SkillEffectInUse] = Field(description='宝石效果')
@@ -65,16 +65,22 @@ class Gem(
     如需按世代获取严格字段结构，可使用 `gem_gen1` 或 `gem_gen2` 端点。
     """
 
-    inlay_rate: float | None = Field(default=None, description='镶嵌成功率')
+    inlay_rate: float | None = Field(
+        default=None,
+        description='镶嵌成功率（0 到 1 之间），仅在 1 代宝石中有效，否则为 null',
+    )
     equivalent_level1_count: int | None = Field(
-        default=None, description='相当于多少个1级宝石'
+        default=None,
+        description='相当于多少个 1 级宝石，仅在 1 代宝石中有效，否则为 null',
     )
     fail_compensate_range: tuple[int, int] | None = Field(
-        default=None, description='当镶嵌失败时返还的宝石的等级范围，仅在1代宝石中有效'
+        default=None,
+        description='当镶嵌失败时返还宝石的等级闭区间 [最低等级, 最高等级]，仅在 1 代宝石中有效，否则为 null',
     )
 
     upgrade_cost: int | None = Field(
-        default=None, description='升级到该等级需要的石之砂数量，仅在2代宝石中有效'
+        default=None,
+        description='升级到该等级需要的石之砂数量，仅在 2 代宝石中有效，否则为 null',
     )
 
 
@@ -87,10 +93,10 @@ class GemGen1(
 ):
     """一代刻印宝石资源，包含镶嵌成功率、等效 1 级宝石数量及失败返还等级范围。"""
 
-    inlay_rate: float = Field(description='镶嵌成功率')
-    equivalent_level1_count: int = Field(description='相当于多少个1级宝石')
+    inlay_rate: float = Field(description='镶嵌成功率（0 到 1 之间）')
+    equivalent_level1_count: int = Field(description='相当于多少个 1 级宝石')
     fail_compensate_range: tuple[int, int] = Field(
-        description='当镶嵌失败时返还的宝石的等级范围'
+        description='当镶嵌失败时返还宝石的等级闭区间 [最低等级, 最高等级]'
     )
 
     @classmethod
@@ -207,9 +213,11 @@ class GemGen2PartORM(BaseResModel, table=True):
 
 
 class GemCategoryBase(BaseResModel):
-    name: str = Field(description='名称')
+    name: str = Field(description='宝石系列名称')
     generation_id: int = Field(
-        description='宝石世代', foreign_key='gem_generation_category.id', index=True
+        description='宝石世代编号：1=一代，2=二代',
+        foreign_key='gem_generation_category.id',
+        index=True,
     )
 
     @classmethod

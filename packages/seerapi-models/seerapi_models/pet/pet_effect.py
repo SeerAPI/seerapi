@@ -11,15 +11,19 @@ from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class EffectSeDataBase(BaseResModel):
-    name: str = Field(description='名称')
-    desc: str = Field(description='描述')
+    id: int = Field(
+        primary_key=True,
+        description='效果ID（对应源配置 NewSeIdx.Idx，与特性和特质共享编号空间，因此在单类资源内不连续）',
+    )
+    name: str = Field(description='特性或特质名称')
+    desc: str = Field(description='特性或特质描述')
 
 
 class EffectSeData(EffectSeDataBase):
     __name_fields__: ClassVar[list[str]] = ['name', 'effect_alias']
-    effect: EidEffectInUse = Field(description='效果')
+    effect: EidEffectInUse = Field(description='特性或特质对应的 EID 效果')
     effect_alias: str = Field(
-        description='效果别名，命名规则为：[效果名称]_[参数1]_[参数2]_…'
+        description='效果别名，由 SeerAPI 按规则拼接生成：[效果名称]_[参数1]_[参数2]_…'
     )
 
 
@@ -29,14 +33,14 @@ class EffectSeDataORM(EffectSeDataBase):
     )
 
 
-class VariationEffectBase(BaseResModel):
+class VariationEffectBase(EffectSeDataBase):
     @classmethod
     def resource_name(cls) -> str:
         return 'pet_variation'
 
 
 class VariationEffect(VariationEffectBase, EffectSeData):
-    """特质效果"""
+    """精灵特质效果；与精灵特性共享源配置 `NewSeIdx.Idx` 编号空间，因此 `id` 不连续。"""
 
 
 class VariationEffectORM(VariationEffectBase, EffectSeDataORM, table=True):
@@ -76,7 +80,13 @@ class PetEffectORM(PetEffectBase, EffectSeDataORM, table=True):
 
 
 class PetEffectGroup(BaseResModel):
-    name: str = Field(description='名称')
+    """精灵特性 API 中内嵌的特性分组信息，同特性的不同星级归属同一特性组。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='特性组ID，由 SeerAPI 按特性 Idx 升序遍历首次出现顺序从 1 分配（游戏内不存在该ID）',
+    )
+    name: str = Field(description='特性组名称')
 
     @classmethod
     def resource_name(cls) -> str:

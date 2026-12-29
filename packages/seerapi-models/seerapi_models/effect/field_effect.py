@@ -5,9 +5,11 @@ from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class BaseFieldEffect(BaseResModel):
-    name: str = Field(description='效果名称')
-    desc: str = Field(description='效果描述')
-    type: int = Field(description='效果类型ID')
+    name: str = Field(description='场地效果名称')
+    desc: str = Field(description='场地效果描述')
+    type: int = Field(
+        description='场地效果分类原始编号（对应源配置 kind，具体分类含义尚无完整字典，暂留原始值）'
+    )
 
     @classmethod
     def resource_name(cls) -> str:

@@ -21,8 +21,12 @@ class NatureAttrORM(SixAttributesORMBase, table=True):
 
 class BaseNature(BaseResModel):
     name: str = Field(description='性格名称')
-    des: str = Field(description='性格描述')
-    des2: str = Field(description='性格描述2')
+    des: str = Field(
+        description='性格文字描述（不带具体百分比数值，如「提升攻击 降低防御」）'
+    )
+    des2: str = Field(
+        description='性格数值描述（含具体百分比修正，如「攻击+10% ,防御-10%」）'
+    )
 
     @classmethod
     def resource_name(cls) -> str:

@@ -52,7 +52,8 @@ class GlossaryEntry(
         description='术语链接，用于指示显示该术语时应同时显示的其他术语',
     )
     pets: list[ResourceRef['Pet']] | None = Field(
-        default=None, description='用于指示该术语是否是特定精灵专属的'
+        default=None,
+        description='该术语专属的精灵列表，为 null 表示通用术语（不限于特定精灵）',
     )
 
 

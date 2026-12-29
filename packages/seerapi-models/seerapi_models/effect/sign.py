@@ -12,9 +12,9 @@ class BaseSign(BaseResModel):
         description='战斗印记默认图标相对路径',
     )
 
-    name: str = Field(description='名称')
+    name: str = Field(description='战斗印记名称')
     desc: str | None = Field(
-        default=None, description='描述，当子项描述覆盖主项描述时为null'
+        default=None, description='战斗印记描述，当子项描述覆盖主项描述时为 null'
     )
     sort: int = Field(
         description=(
@@ -25,7 +25,8 @@ class BaseSign(BaseResModel):
     )
     is_show_num: bool = Field(description='是否显示剩余计数')
     num_des: str | None = Field(
-        default=None, description='计数量词，仅在is_show_num为True时有效'
+        default=None,
+        description='计数量词，仅在 is_show_num 为 true 时有效，否则为 null',
     )
 
     @classmethod
@@ -54,6 +55,8 @@ class SignORM(BaseSign, table=True):
 
 
 class SignSubitem(SQLModel):
+    """战斗印记的子项定义，未填写名称、描述或图标子编号时回退使用主项配置。"""
+
     sign_id: int = Field(description='所属印记编号，也是图标文件的主编号')
     icon_path: str | None = AssetPathField(
         template=asset_routes.SIGN_ICON.template(id='{sign_id}_{icon_subid}'),
@@ -65,14 +68,18 @@ class SignSubitem(SQLModel):
         template='resource/battleEffect/signBuff/{sign_id}_{icon_subid}.swf',
         fallback_template='resource/battleEffect/signBuff/{sign_id}.swf',
         platform='flash',
-        description='战斗印记子项图标相对路径，包含所属印记编号及可选子项后缀',
+        description='战斗印记子项 SWF 图标相对路径，包含所属印记编号及可选子项后缀',
     )
 
-    subitem_id: int = Field(description='子项ID')
-    name: str | None = Field(default=None, description='名称，为null时使用主项名称')
-    desc: str | None = Field(default=None, description='描述，为null时使用主项描述')
+    subitem_id: int = Field(description='子项内部编号')
+    name: str | None = Field(
+        default=None, description='子项名称，为 null 时使用主项名称'
+    )
+    desc: str | None = Field(
+        default=None, description='子项描述，为 null 时使用主项描述'
+    )
     icon_subid: int | None = Field(
-        default=None, description='图标子ID，为null时使用不带子项ID后缀的图标'
+        default=None, description='图标子编号，为 null 时使用不带子项编号后缀的图标'
     )
 
 

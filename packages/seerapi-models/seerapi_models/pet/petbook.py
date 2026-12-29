@@ -16,14 +16,18 @@ class PetEncyclopediaEntryBase(BaseResModel):
     has_sound: bool = Field(description='精灵是否存在叫声')
     height: float | None = Field(
         default=None,
-        description="精灵身高，当这个值在图鉴中为'未知'时，这个值为null",
+        description='精灵身高（单位：cm），图鉴中为「未知」或缺失时为 null',
     )
     weight: float | None = Field(
         default=None,
-        description="精灵重量，当这个值在图鉴中为'未知'时，这个值为null",
+        description='精灵体重（单位：kg），图鉴中为「未知」或缺失时为 null',
     )
-    foundin: str | None = Field(default=None, description='精灵发现地点')
-    food: str | None = Field(default=None, description='精灵喜爱的食物')
+    foundin: str | None = Field(
+        default=None, description='精灵发现地点，非野外捕捉（源数据为「--」）时为 null'
+    )
+    food: str | None = Field(
+        default=None, description='精灵喜爱的食物，图鉴中为「未知」时为 null'
+    )
     introduction: str = Field(description='精灵介绍')
 
     @classmethod

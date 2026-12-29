@@ -5,7 +5,7 @@ from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 
 
 class BaseErrorCode(BaseResModel):
-    name: str = Field(description='名称')
+    name: str = Field(description='错误码名称（标识常量名）')
     message: str = Field(description='错误消息')
 
     @classmethod

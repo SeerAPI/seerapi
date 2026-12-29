@@ -9,14 +9,16 @@ from seerapi_models.core.api import BaseAPIResource, ResourceGroup
 class BaseActivity(BaseResModel):
     name: str = Field(description='活动中文名称')
     start_time: datetime | None = Field(
-        default=None, description='活动开始时间，常驻活动时为null'
+        default=None, description='活动开始时间，常驻活动时为 null'
     )
     end_time: datetime | None = Field(
-        default=None, description='活动结束时间，常驻活动时为null'
+        default=None, description='活动结束时间，常驻活动时为 null'
     )
-    is_show: bool = Field(description='是否显示')
-    sort_order: int = Field(description='活动排序优先级')
-    type_id: int = Field(description='活动类型')
+    is_show: bool = Field(description='是否在活动中心界面显示')
+    sort_order: int = Field(description='活动中心排序权重（对应源配置 sorting）')
+    type_id: int = Field(
+        description='活动分类原始编号（对应源配置 type，无完整字典，暂留原始值）'
+    )
 
     @classmethod
     def resource_name(cls) -> str:

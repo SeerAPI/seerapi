@@ -33,6 +33,8 @@ class SkillStoneEffectBase(SQLModel):
 
 
 class SkillStoneEffect(SkillStoneEffectBase):
+    """完美技能石的单个可选附加效果项，包含内部编号、激活概率与效果列表。"""
+
     effects: list['SkillEffectInUse'] = Field(description='技能石效果列表')
 
 
@@ -53,12 +55,12 @@ class SkillStoneBase(BaseResModel):
     item_id: int = Field(description='技能石对应的物品编号，也是图标资源编号')
     icon_path: str | None = AssetPathField(
         template=asset_routes.ITEM_ICON.template(category_id=11, id='{item_id}'),
-        description='技能石图标相对路径，使用关联的物品 ID',
+        description='技能石图标相对路径（使用关联的物品 ID）',
     )
     swf_icon_path: str | None = AssetPathField(
         template='resource/item/skillStone/icon/{item_id}.swf',
         platform='flash',
-        description='技能石图标SWF路径，使用关联的物品 ID',
+        description='技能石图标 SWF 相对路径（使用关联的物品 ID）',
     )
 
     id: int = Field(primary_key=True, description='技能石ID')
@@ -66,7 +68,7 @@ class SkillStoneBase(BaseResModel):
     rank: int = Field(description='技能石等级，1到5分别对应D, C, B, A, S')
     power: int = Field(description='技能石威力')
     max_pp: int = Field(description='技能石最大PP')
-    accuracy: int = Field(description='技能石命中率')
+    accuracy: int = Field(description='技能石命中率（百分数整数，通常为 0–100）')
 
     @classmethod
     def resource_name(cls) -> str:
@@ -115,6 +117,8 @@ class SkillStoneCategoryBase(BaseResModel):
 
 
 class SkillStoneCategory(SkillStoneCategoryBase):
+    """技能石 API 中内嵌的属性分类信息。"""
+
     type: ResourceRef['TypeCombination'] = Field(description='技能石属性')
 
 

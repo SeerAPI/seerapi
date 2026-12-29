@@ -7,16 +7,18 @@ from seerapi_models.core.assets import AssetPathField
 
 
 class BaseDecoration(BaseResModel):
-    name: str = Field(description='资源名称')
-    desc: str = Field(description='资源描述')
-    icon_id: int = Field(description='资源ID（对应profilephoto配置中的icon字段）')
+    name: str = Field(description='装饰品名称')
+    desc: str = Field(description='装饰品描述')
+    icon_id: int = Field(
+        description='装饰品图像素材编号（对应源配置 profilephoto 的 icon 字段，非记录主键 id）'
+    )
 
 
 class AvatarHeadBase(BaseDecoration):
     icon_path: str | None = AssetPathField(
         template=asset_routes.AVATAR_HEAD.template(id='{icon_id}'),
         url_field='icon_url',
-        description='相对于二进制资源根目录的头像路径',
+        description='玩家头像图片相对路径',
     )
 
     @classmethod

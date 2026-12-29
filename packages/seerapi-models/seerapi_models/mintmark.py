@@ -17,7 +17,8 @@ class MintmarkType(BaseResModel):
     """刻印 API 中内嵌的类型信息。"""
 
     id: int = Field(
-        primary_key=True, description='刻印类型编号：0=能力，1=技能，3=全能'
+        primary_key=True,
+        description='刻印类型编号（不连续，跳过 2）：0=能力，1=技能，3=全能',
     )
     name: str = Field(description='刻印类型名称')
     description: str = Field(description='刻印类型说明')
@@ -90,8 +91,10 @@ class PetMintmarkLink(SQLModel, table=True):
 
 
 class SkillMintmarkEffect(SQLModel):
-    effect: int = Field(description='增幅效果ID')
-    arg: int | None = Field(description='增幅效果参数')
+    """技能刻印绑定的技能增幅效果配置。"""
+
+    effect: int = Field(description='技能增幅效果ID')
+    arg: int | None = Field(description='技能增幅效果参数，无附加参数时为 null')
 
 
 class MintmarkBase(BaseResModel):
@@ -102,11 +105,11 @@ class MintmarkBase(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/countermark/icon/{id}.swf',
         platform='flash',
-        description='刻印图标SWF路径',
+        description='刻印图标 SWF 相对路径',
     )
-    name: str = Field(description='名称')
+    name: str = Field(description='刻印名称')
     desc: str = Field(description='刻印描述')
-    rarity: int = Field(description='刻印的稀有度')
+    rarity: int = Field(description='刻印稀有度星级（1–5，数值越高越稀有）')
 
 
 class MintmarkResRefs(SQLModel):
@@ -141,9 +144,7 @@ class SkillMintmark(
 ):
     """技能刻印资源，提供特定技能的增幅效果（`effect`）与绑定技能列表（`skills`）。"""
 
-    effect: SkillMintmarkEffect = Field(
-        description='技能刻印效果，仅当刻印类型为技能刻印时有效'
-    )
+    effect: SkillMintmarkEffect = Field(description='技能刻印增幅效果')
     skills: list[ResourceRef['Skill']] = Field(description='该刻印所绑定的技能列表')
 
     @classmethod
@@ -163,19 +164,15 @@ class UniversalMintmark(
     mintmark_class: Optional['MintmarkClassCategory'] = Field(
         default=None, description='刻印所属系列，当该刻印是精灵专属刻印时可能为null'
     )
-    base_attr_value: SixAttributes = Field(
-        description='刻印基础属性值，仅当该刻印为全能刻印时有效'
-    )
-    max_attr_value: SixAttributes = Field(
-        description='刻印满级属性值，仅当该刻印为能力刻印或全能刻印时有效'
-    )
+    base_attr_value: SixAttributes = Field(description='刻印基础属性值')
+    max_attr_value: SixAttributes = Field(description='刻印满级属性值')
     extra_attr_value: SixAttributes | None = Field(
         default=None,
-        description='刻印隐藏属性值，仅当该刻印为全能刻印并具有隐藏属性时有效',
+        description='刻印隐藏属性值，具有隐藏属性时有效，否则为 null',
     )
     connect: ResourceRef['Mintmark'] | None = Field(
         default=None,
-        description='关联刻印，非 null 时表示该刻印在游戏内等效于所关联的刻印',
+        description='关联刻印，非 null 时表示该刻印在游戏内等效于所关联的刻印，无等效关联时为 null',
     )
     is_hidden: bool = Field(
         default=False, description='是否为隐藏刻印，隐藏刻印不会在图鉴中显示'
@@ -281,28 +278,33 @@ class Mintmark(
     """
 
     effect: SkillMintmarkEffect | None = Field(
-        default=None, description='技能刻印效果，仅当刻印类型为技能刻印时有效'
+        default=None,
+        description='技能刻印效果，仅当刻印类型为技能刻印时有效，否则为 null',
     )
     mintmark_class: Optional['MintmarkClassCategory'] = Field(
-        default=None, description='刻印所属系列，仅当该刻印为全能刻印时有效'
+        default=None,
+        description='刻印所属系列，仅当该刻印为全能刻印且归属系列时有效，否则为 null',
     )
     base_attr_value: SixAttributes | None = Field(
-        default=None, description='刻印基础属性值，仅当该刻印为全能刻印时有效'
+        default=None,
+        description='刻印基础属性值，仅当该刻印为全能刻印时有效，否则为 null',
     )
     max_attr_value: SixAttributes | None = Field(
-        default=None, description='刻印满级属性值，仅当该刻印为能力刻印或全能刻印时有效'
+        default=None,
+        description='刻印满级属性值，仅当该刻印为能力刻印或全能刻印时有效，否则为 null',
     )
     extra_attr_value: SixAttributes | None = Field(
         default=None,
-        description='刻印隐藏属性值，仅当该刻印为全能刻印并具有隐藏属性时有效',
+        description='刻印隐藏属性值，仅当该刻印为全能刻印并具有隐藏属性时有效，否则为 null',
     )
 
     skills: list[ResourceRef['Skill']] | None = Field(
-        default=None, description='该刻印所绑定的技能列表，仅当该刻印为技能刻印时有效'
+        default=None,
+        description='该刻印所绑定的技能列表，仅当该刻印为技能刻印时有效，否则为 null',
     )
     connect: ResourceRef['Mintmark'] | None = Field(
         default=None,
-        description='关联刻印，非 null 时表示该刻印在游戏内等效于所关联的刻印',
+        description='关联刻印，非 null 时表示该刻印在游戏内等效于所关联的刻印，无等效关联时为 null',
     )
     is_hidden: bool = Field(
         default=False, description='是否为隐藏刻印，隐藏刻印不会在图鉴中显示'
@@ -360,7 +362,7 @@ class MintmarkORM(MintmarkBase, table=True):
 
 
 class MintmarkClassCategoryBase(BaseResModel):
-    name: str = Field(description='名称')
+    name: str = Field(description='刻印系列名称')
 
     @classmethod
     def resource_name(cls) -> str:

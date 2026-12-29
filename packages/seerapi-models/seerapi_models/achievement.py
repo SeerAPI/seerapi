@@ -19,7 +19,9 @@ class AbilityBonusMixin(SQLModel):
     """能力加成字段的混入类"""
 
     is_ability_bonus: bool = Field(description='是否是能力加成成就')
-    ability_desc: str | None = Field(default=None, description='能力加成描述')
+    ability_desc: str | None = Field(
+        default=None, description='能力加成描述，无能力加成时为 null'
+    )
 
 
 class TitleInfoMixin(SQLModel):
@@ -55,12 +57,12 @@ class BaseAchievement(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/achieve/icon/{proicon}.swf',
         platform='flash',
-        description='成就图标SWF路径',
+        description='成就图标 SWF 相对路径',
     )
 
     id: int = Field(
         primary_key=True,
-        description='成就ID，由 SeerAPI 生成，游戏内不存在该ID',
+        description='成就ID，由 SeerAPI 按规则计算生成（游戏内不存在），公式为：(类型ID + 1) * 1000000 + 分支ID * 1000 + 成就规则ID',
     )
 
     name: str = Field(description='成就名称')
@@ -80,14 +82,16 @@ class AchievementRefsMixin(SQLModel):
     type: ResourceRef['AchievementType'] = Field(description='成就类型')
     branch: ResourceRef['AchievementBranch'] = Field(description='成就所属的分支')
     next_level_achievement: ResourceRef['Achievement'] | None = Field(
-        default=None, description='下一级成就'
+        default=None,
+        description='下一级成就，非系列成就或已是最高级时为 null',
     )
     prev_level_achievement: ResourceRef['Achievement'] | None = Field(
-        default=None, description='上一级成就'
+        default=None,
+        description='上一级成就，非系列成就或已是最低级时为 null',
     )
     attr_bonus: SixAttributes | None = Field(
         default=None,
-        description='成就能力加成属性，该值仅在成就有能力加成且为数值加成时不为空',
+        description='成就能力加成属性，仅在成就有能力加成且为数值加成时有效，否则为 null',
     )
 
 
@@ -104,10 +108,15 @@ class Achievement(
     **注意**：游戏源数据中未提供全局成就 ID，本资源的 `id` 由 SeerAPI 按规则计算生成，公式为 `(类型ID + 1) * 1000000 + 分支ID * 1000 + 成就ID`。
     """
 
-    title_id: int | None = Field(default=None, description='称号ID')
-    title: str | None = Field(default=None, description='成就称号')
+    title_id: int | None = Field(
+        default=None, description='称号ID，该成就不附带称号时为 null'
+    )
+    title: str | None = Field(
+        default=None, description='成就称号名称，该成就不附带称号时为 null'
+    )
     original_title: str | None = Field(
-        default=None, description='成就称号原始名称，包含分隔符'
+        default=None,
+        description='成就称号原始名称（包含分隔符），该成就不附带称号时为 null',
     )
 
 
@@ -167,11 +176,15 @@ class BaseTitle(BaseAchievement, AbilityBonusMixin):
     swf_equipped_path: str | None = AssetPathField(
         template='resource/achieve/title/{id}.swf',
         platform='flash',
-        description='称号穿戴时，显示在玩家脚下的SWF资源的路径，该资源在Unity端不存在',
+        description='称号穿戴时显示在玩家脚下的 SWF 相对路径（仅 Flash 端存在）',
     )
 
-    id: int = Field(description='称号ID')
-    achievement_id: int = Field(description='成就ID，由 SeerAPI 生成，游戏内不存在该ID')
+    id: int = Field(
+        description='称号ID（游戏内称号编号；原数据重复的「战斗圣光斗士」由 SeerAPI 从 79 覆写为 10079）'
+    )
+    achievement_id: int = Field(
+        description='所属成就ID，由 SeerAPI 按规则计算生成（游戏内不存在），公式为：(类型ID + 1) * 1000000 + 分支ID * 1000 + 成就规则ID'
+    )
     achievement_name: str = Field(description='成就名称')
     name: str = Field(description='称号名称')
     original_name: str = Field(description='称号原始名称，包含分隔符')
@@ -271,7 +284,7 @@ class BaseAchievementBranch(BaseResModel):
     name: str = Field(description='成就分支名称')
     point_total: int = Field(description='该分支下成就点数总和')
     is_series: bool = Field(
-        description='表示该分支下的成就是否是系列成就，当该值为False时，成就彼此之间独立。'
+        description='该分支下的成就是否为系列成就；为 false 时分支内成就彼此独立'
     )
 
     @classmethod

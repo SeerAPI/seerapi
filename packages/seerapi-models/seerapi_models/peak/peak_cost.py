@@ -12,7 +12,11 @@ if TYPE_CHECKING:
 
 
 class BasePeakCostPool(BaseResModel):
-    cost: int = Field(description='该池的消耗')
+    id: int = Field(
+        primary_key=True,
+        description='Cost 精灵池ID，由 SeerAPI 取该池竞技点消耗 cost 作为主键（不连续）',
+    )
+    cost: int = Field(description='大师模式中携带该池单只精灵消耗的竞技点数')
     name: str = Field(description='该池的名称')
     start_time: datetime = Field(description='该池的开始时间')
     end_time: datetime = Field(description='该池的结束时间')

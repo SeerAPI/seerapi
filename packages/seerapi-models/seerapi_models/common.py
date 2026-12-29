@@ -193,6 +193,8 @@ class EidEffectInUseBase(BaseGeneralModel):
 
 
 class EidEffectInUse(EidEffectInUseBase):
+    """单次引用的 EID 效果实例，包含目标 EID 引用与实际传入参数。"""
+
     effect: 'ResourceRef[EidEffect]' = Field(description='效果引用')
 
 
@@ -272,6 +274,8 @@ class SixAttributesBase(BaseGeneralModel):
 
 
 class SixAttributes(SixAttributesBase, BaseGeneralModel):
+    """六维属性数值模型，包含攻击、防御、特攻、特防、速度、体力及自动汇总的总值 `total`。"""
+
     @computed_field
     @property
     def total(self) -> float:
@@ -394,7 +398,9 @@ class SkillEffectInUseBase(BaseGeneralModel):
 
 
 class SkillEffectInUse(SkillEffectInUseBase):
-    effect: 'ResourceRef[SkillEffectType]'
+    """单次生效的技能效果实例，包含效果类型引用、格式化描述文本及参数列表。"""
+
+    effect: 'ResourceRef[SkillEffectType]' = Field(description='技能效果类型引用')
 
 
 class SkillEffectInUseORM(SkillEffectInUseBase, table=True):

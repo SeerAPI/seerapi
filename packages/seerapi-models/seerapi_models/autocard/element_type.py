@@ -10,7 +10,13 @@ if TYPE_CHECKING:
 
 
 class AutocardElementType(BaseResModel):
-    name: str = Field(description='类型名称')
+    """群星牌 API 中内嵌的元素属性分类。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='元素属性编号（不连续，999=中立；源配置中的 0 由 SeerAPI 归一化为 999）',
+    )
+    name: str = Field(description='元素属性名称')
 
     @classmethod
     def resource_name(cls) -> str:

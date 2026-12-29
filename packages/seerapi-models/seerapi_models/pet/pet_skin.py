@@ -13,6 +13,8 @@ if TYPE_CHECKING:
 
 
 class PetSkinSeries(BaseResModel):
+    """精灵皮肤 API 中内嵌的图鉴收集系列信息。"""
+
     id: int = Field(primary_key=True, description='系列ID')
     name: str = Field(description='系列名称')
 
@@ -22,9 +24,11 @@ class PetSkinSeries(BaseResModel):
 
 
 class PetSkinSeriesSubType(BaseResModel):
+    """精灵皮肤 API 中内嵌的图鉴收集系列子类型信息。"""
+
     id: int = Field(
         primary_key=True,
-        description='子类型ID，该值是由 SeerAPI 计算得出的，公式为（系列ID * 1000 + 子类型ID）',
+        description='子类型ID，由 SeerAPI 计算生成（游戏内不存在，且跨系列不连续），公式为：系列ID * 1000 + 系列内子类型序号（从 1 开始）',
     )
     name: str = Field(description='子类型名称')
 
@@ -60,19 +64,19 @@ class PetSkinBase(BaseResModel):
     swf_head_path: str | None = AssetPathField(
         template='resource/pet/head/{resource_id}.swf',
         platform='flash',
-        description='精灵头像SWF路径',
+        description='皮肤头像 SWF 相对路径',
     )
 
     swf_body_path: str | None = AssetPathField(
         template='resource/fightResource/pet/swf/{resource_id}.swf',
         platform='flash',
-        description='精灵立绘SWF路径',
+        description='皮肤立绘 SWF 相对路径',
     )
 
     swf_follow_path: str | None = AssetPathField(
         template='resource/groupFightResource/pet/swf/{resource_id}.swf',
         platform='flash',
-        description='精灵跟随动画SWF路径',
+        description='皮肤跟随动画 SWF 相对路径',
     )
 
     id: int = Field(
@@ -82,7 +86,7 @@ class PetSkinBase(BaseResModel):
     resource_id: int = Field(description='皮肤资源ID')
     enemy_resource_id: int | None = Field(
         default=None,
-        description='该皮肤在对手侧时使用的资源的ID，仅少数皮肤存在这种资源',
+        description='该皮肤在对手侧时使用的素材资源编号，仅少数皮肤存在，无独立对手侧素材时为 null',
     )
     card_price: int | None = Field(
         default=None,

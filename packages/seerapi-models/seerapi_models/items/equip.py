@@ -46,9 +46,11 @@ class PkAttribute(SQLModel):
 
 
 class OtherAttribute(SQLModel):
-    hit_rate: int = Field(default=0, description='命中加成')
-    dodge_rate: int = Field(default=0, description='闪避加成')
-    crit_rate: int = Field(default=0, description='暴击加成')
+    """装备部件提供的命中、闪避与暴击百分比加成。"""
+
+    hit_rate: int = Field(default=0, description='命中百分比加成（%）')
+    dodge_rate: int = Field(default=0, description='自身闪避百分比加成（%）')
+    crit_rate: int = Field(default=0, description='暴击百分比加成（%）')
 
     @classmethod
     def from_list(cls, other_attr_args: list[int]) -> Self:
@@ -69,11 +71,11 @@ class PetSuitLink(SQLModel, table=True):
 class EquipEffect(SQLModel):
     newse_id: int | None = Field(
         default=None,
-        description='部件特性ID，一部分套装使用该字段来表示效果',
+        description='装备部件或套装的特性ID（对应源配置 NewSeId），部分装备部件或套装使用该字段表示效果，不使用时为 null',
     )
     eid_effect: EidEffectInUse | None = Field(
         default=None,
-        description='部件效果，一部分套装使用该字段来表示效果',
+        description='装备部件或套装的 EID 效果，部分装备部件或套装使用该字段表示效果，不使用时为 null',
     )
 
 
@@ -82,11 +84,14 @@ class EquipBonusBase(SQLModel):
 
 
 class EquipBonus(EquipBonusBase, EquipEffect):
+    """装备部件的能力加成详情，包含属性加成、命中/闪避/暴击加成及特效。"""
+
     attribute: SixAttributes | None = Field(
-        default=None, description='属性加成，仅在部件有属性加成时有效'
+        default=None, description='属性加成，仅在部件有属性加成时有效，否则为 null'
     )
     other_attribute: OtherAttribute | None = Field(
-        default=None, description='其他属性加成，仅在部件有命中/闪避/暴击加成时有效'
+        default=None,
+        description='其他属性加成，仅在部件有命中/闪避/暴击加成时有效，否则为 null',
     )
 
 
@@ -126,12 +131,14 @@ class SuitBonusBase(BaseResModel):
 
 
 class SuitBonus(SuitBonusBase, EquipEffect):
+    """套装穿戴齐全后的能力加成详情，包含生效精灵限制、属性加成及特效。"""
+
     effective_pets: list[ResourceRef['Pet']] | None = Field(
         default=None,
-        description='表示套装效果仅在这些精灵上生效，null表示对所有精灵都生效',
+        description='表示套装效果仅在这些精灵上生效，null 表示对所有精灵都生效',
     )
     attribute: SixAttributes | None = Field(
-        default=None, description='属性加成，仅在套装效果为属性加成时有效'
+        default=None, description='属性加成，仅在套装效果为属性加成时有效，否则为 null'
     )
 
 
@@ -166,12 +173,12 @@ class SuitBase(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/item/cloth/suitIcon/{id}.swf',
         platform='flash',
-        description='套装图标SWF路径',
+        description='套装图标 SWF 相对路径',
     )
-    name: str = Field(description='名称')
+    name: str = Field(description='套装名称')
     transform: bool = Field(description='是否可变形')
     tran_speed: float | None = Field(
-        default=None, description='变形速度，仅当该套装可变形时有效'
+        default=None, description='变形速度，仅当该套装可变形时有效，否则为 null'
     )
     suit_desc: str = Field(description='套装描述')
 
@@ -190,7 +197,8 @@ class Suit(
 
     equips: list[ResourceRef['Equip']] = Field(description='部件列表')
     bonus: SuitBonus | None = Field(
-        default=None, description='套装效果，仅当该套装为能力加成套装时有效'
+        default=None,
+        description='套装效果，仅当该套装为能力加成套装时有效，否则为 null',
     )
 
 
@@ -216,18 +224,19 @@ class EquipBase(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/item/cloth/icon/{id}.swf',
         platform='flash',
-        description='装备图标SWF',
+        description='装备图标 SWF 相对路径',
     )
     swf_preview_path: str | None = AssetPathField(
         template='resource/item/cloth/prev/{id}.swf',
         platform='flash',
-        description='装备预览图SWF',
+        description='装备预览图 SWF 相对路径',
     )
 
     id: int = Field(primary_key=True, foreign_key='item.id', description='部件ID')
     name: str = Field(description='部件名称')
     speed: float | None = Field(
-        default=None, description='部件速度移动加成，一般只有脚部部件提供'
+        default=None,
+        description='部件移动速度加成，一般只有脚部部件提供，无速度加成时为 null',
     )
     x_position: int = Field(default=0, description='部件在UI中的X坐标偏移')
     y_position: int = Field(default=0, description='部件在UI中的Y坐标偏移')
@@ -247,13 +256,15 @@ class Equip(
 
     item: ResourceRef['Item'] = Field(description='装备部件物品资源引用')
     bonus: EquipBonus | None = Field(
-        default=None, description='部件效果，仅当该部件为能力加成部件时有效'
+        default=None,
+        description='部件效果，仅当该部件为能力加成部件时有效，否则为 null',
     )
     occasion: Optional['EquipEffectiveOccasion'] = Field(
-        default=None, description='部件生效场合，仅当该部件为能力加成部件时有效'
+        default=None,
+        description='部件生效场合，仅当该部件为能力加成部件时有效，否则为 null',
     )
     suit: ResourceRef[Suit] | None = Field(
-        default=None, description='部件所属套装，仅当该部件有套装时有效'
+        default=None, description='部件所属套装，仅当该部件归属套装时有效，否则为 null'
     )
     part_type: 'EquipType' = Field(description='部件类型')
     pk_attribute: PkAttribute | None = Field(
@@ -290,6 +301,12 @@ class EquipORM(EquipBase, table=True):
 
 
 class EquipType(BaseResModel):
+    """装备 API 中内嵌的装备部位类型信息。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='装备部位编号，由 SeerAPI 按源配置部位名映射生成：0=头部，1=面部，2=腰部，3=手部，4=脚部，5=背景，6=星际座驾',
+    )
     name: str = Field(description='部件类型名称')
 
     @classmethod
@@ -304,6 +321,12 @@ class EquipTypeORM(EquipType, table=True):
 
 
 class EquipEffectiveOccasion(BaseResModel):
+    """装备 API 中内嵌的部件能力加成生效场合信息。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='部件生效场合编号：0=全部战斗有效，1=仅赛尔间对战有效，2=仅对Boss有效',
+    )
     description: str = Field(description='部件生效场合描述')
 
     @classmethod

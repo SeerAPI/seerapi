@@ -45,9 +45,11 @@ class SkillEffectTypeTagLink(SQLModel, table=True):
 
 
 class SkillEffectParam(BaseResModel):
+    """技能效果参数类型定义，提供参数值到展示文本的映射表。"""
+
     infos: list[str] | None = Field(
         default=None,
-        description='参数类型描述列表',
+        description='参数值到描述文本的映射列表（按从 0 开始的参数值索引），无需映射表时为 null',
         sa_type=JSON,
     )
 
@@ -64,10 +66,12 @@ class SkillEffectParamORM(SkillEffectParam, table=True):
 
 
 class SkillEffectParamInTypeBase(SQLModel):
-    position: int = Field(description='参数位置')
+    position: int = Field(description='参数在效果参数列表中的位置索引，从 0 开始')
 
 
 class SkillEffectParamInType(SkillEffectParamInTypeBase):
+    """技能效果类型在指定参数位置上使用的参数类型信息。"""
+
     param: SkillEffectParam = Field(description='参数类型信息')
 
 
@@ -94,10 +98,10 @@ class SkillEffectTypeBase(BaseResModel):
     info: str = Field(description='效果描述')
     info_formatting_adjustment: str | None = Field(
         default=None,
-        description='效果描述的"可格式化版本"，用于呈现Unity端中的多行描述形式',
+        description='效果描述的「可格式化版本」，用于呈现 Unity 端中的多行描述形式，无此格式文本时为 null',
     )
     analyze_info: str = Field(description='新版 Unity 端采用的格式化技能效果描述文本')
-    pve_effective: bool = Field(description='该效果是否PVE生效')
+    pve_effective: bool = Field(description='该效果是否 PVE 生效')
 
     @classmethod
     def resource_name(cls) -> str:
@@ -113,7 +117,8 @@ class SkillEffectType(
     """技能附加效果类型定义，描述效果文案模板、参数类型、标签、PVE 生效情况及使用该效果的技能列表。"""
 
     params: list[SkillEffectParamInType] | None = Field(
-        default=None, description='参数类型列表，描述参数类型和参数位置'
+        default=None,
+        description='参数类型列表，描述参数类型和参数位置，无特殊参数类型映射时为 null',
     )
     skills: list[ResourceRef['Skill']] = Field(description='使用该效果的技能列表')
     tags: list['SkillEffectTypeTag'] = Field(description='标签列表')
@@ -142,6 +147,10 @@ class SkillEffectTypeORM(SkillEffectTypeBase, table=True):
 class SkillCategory(BaseResModel):
     """技能 API 中内嵌的分类信息。"""
 
+    id: int = Field(
+        primary_key=True,
+        description='技能分类编号（不连续，跳过 3）：1=物理攻击，2=特殊攻击，4=属性技能',
+    )
     name: str = Field(description='技能分类名称')
 
     @classmethod
@@ -156,6 +165,10 @@ class SkillCategoryORM(SkillCategory, table=True):
 class SkillHideEffect(BaseResModel):
     """技能 API 中内嵌的隐藏效果。"""
 
+    id: int = Field(
+        primary_key=True,
+        description='技能隐藏效果编号（1–9），由 SeerAPI 将源配置中多个独立隐藏效果字段归并编号生成（游戏内不存在）',
+    )
     name: str = Field(description='技能隐藏效果名称')
     description: str = Field(description='技能隐藏效果描述')
 
@@ -169,6 +182,12 @@ class SkillHideEffectORM(SkillHideEffect, table=True):
 
 
 class SkillEffectTypeTag(BaseResModel):
+    """技能效果类型 API 中内嵌的效果分类标签。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='技能效果标签ID，由 SeerAPI 对标签名 UTF-8 字节计算 CRC16 生成（游戏内不存在，不连续）',
+    )
     name: str = Field(description='标签名称')
 
     @classmethod
@@ -186,14 +205,18 @@ class SkillBase(BaseResModel):
     name: str = Field(description='技能名称')
     power: int = Field(description='技能威力')
     max_pp: int = Field(description='技能最大PP')
-    accuracy: int = Field(description='技能命中率')
+    accuracy: int = Field(description='技能命中率（百分数整数，通常为 0–100）')
     crit_rate: float | None = Field(
-        description='技能暴击率, 该技能无法暴击时为null（例如属性技能）'
+        description='技能暴击率（百分数，由游戏源数据 1/16 步长换算得出），无法暴击的技能为 null（例如属性技能）'
     )
-    priority: int = Field(description='技能优先级')
+    priority: int = Field(
+        description='技能先制等级（数值越大越先出手，普通技能为 0，负值为后手）'
+    )
     must_hit: bool = Field(description='技能是否必定命中')
-    atk_num: int = Field(default=1, description='组队对战中技能可作用目标数量，默认为1')
-    info: str | None = Field(default=None, description='技能描述')
+    atk_num: int = Field(
+        default=1, description='组队对战中技能可作用目标数量，默认为 1'
+    )
+    info: str | None = Field(default=None, description='技能描述文本，无描述时为 null')
 
     @classmethod
     def resource_name(cls) -> str:
@@ -223,7 +246,7 @@ class Skill(
     )
     advance: ResourceRef['PetAdvance'] | None = Field(
         default=None,
-        description='技能觉醒信息，仅在该技能是通过神谕觉醒开启的技能时生效',
+        description='技能觉醒信息，仅在该技能是通过神谕觉醒开启的技能时有效，否则为 null',
     )
 
 

@@ -9,6 +9,9 @@ from seerapi_models.core.assets import AssetPathField
 class ResistanceCategory(BaseResModel):
     """异常状态 API 中内嵌的抗性类型。"""
 
+    id: int = Field(
+        primary_key=True, description='抗性类型编号：0=控制类，1=弱化类，2=无'
+    )
     name: str = Field(description='抗性类型名称')
 
     @classmethod
@@ -40,7 +43,7 @@ class AbnormalEffectBase(BaseResModel):
     swf_icon_path: str | None = AssetPathField(
         template='resource/battleEffect/abnormal/{id}.swf',
         platform='flash',
-        description='异常状态SWF图标路径',
+        description='异常状态 SWF 图标相对路径',
     )
 
     name: str = Field(description='状态名称')
@@ -83,6 +86,12 @@ class AbnormalEffectORM(AbnormalEffectBase, table=True):
 
 
 class AbnormalEffectCategory(BaseResModel):
+    """异常状态 API 中内嵌的状态分类标签（如控制类、限制类）。"""
+
+    id: int = Field(
+        primary_key=True,
+        description='异常状态分类编号，由 SeerAPI 按源配置标志位映射生成（游戏内不存在）：0=控制类，1=弱化类，2=附属类，3=限制类，4=衍化类',
+    )
     name: str = Field(description='状态类型名称')
 
     @classmethod
