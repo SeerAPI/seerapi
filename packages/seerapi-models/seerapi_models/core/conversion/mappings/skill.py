@@ -6,6 +6,7 @@ from seerapi_models.common import ResourceRef
 from seerapi_models.element_type import TypeCombination
 from seerapi_models.pet.pet import Pet
 from seerapi_models.pet.pet_advance import PetAdvance
+from seerapi_models.pet.pet_partner import PetPartner
 from seerapi_models.skill import (
     Skill,
     SkillCategory,
@@ -143,6 +144,12 @@ def convert_skill(source: SkillORM) -> 'Skill':
         )
         if source.advance_id is not None
         else None,
+        partner=ResourceRef.from_model(
+            PetPartner,
+            id=loaded_id(source.partner_member, source, 'partner_member', 'partner_id'),
+        )
+        if source.partner_member is not None
+        else None,
     )
 
 
@@ -156,6 +163,7 @@ register(
             Relation('friend_skill_effects'),
             Relation('hide_effect'),
             Relation('category'),
+            Relation('partner_member', ConversionPlan(fields=('partner_id',))),
         ),
     ),
     build=convert_skill,

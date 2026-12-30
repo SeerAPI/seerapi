@@ -39,6 +39,7 @@ from seerapi_models.pet import nature as _pet_nature
 from seerapi_models.pet import pet as _pet_pet
 from seerapi_models.pet import pet_advance as _pet_pet_advance
 from seerapi_models.pet import pet_effect as _pet_pet_effect
+from seerapi_models.pet import pet_partner as _pet_pet_partner
 from seerapi_models.pet import pet_skin as _pet_pet_skin
 from seerapi_models.pet import petbook as _pet_petbook
 from seerapi_models.pet import soulmark as _pet_soulmark
@@ -1207,6 +1208,60 @@ async def to_api(
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
     include_asset_urls: bool = True,
 ) -> list[_pet_pet.Pet]: ...
+
+@overload
+async def to_api(
+    source: _pet_pet_partner.PetPartnerCategoryORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _pet_pet_partner.PetPartnerCategory: ...
+
+@overload
+async def to_api(
+    source: Sequence[_pet_pet_partner.PetPartnerCategoryORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_pet_pet_partner.PetPartnerCategory]: ...
+
+@overload
+async def to_api(
+    source: _pet_pet_partner.PetPartnerMemberORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _pet_pet_partner.PetPartnerMember: ...
+
+@overload
+async def to_api(
+    source: Sequence[_pet_pet_partner.PetPartnerMemberORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_pet_pet_partner.PetPartnerMember]: ...
+
+@overload
+async def to_api(
+    source: _pet_pet_partner.PetPartnerORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _pet_pet_partner.PetPartner: ...
+
+@overload
+async def to_api(
+    source: Sequence[_pet_pet_partner.PetPartnerORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_pet_pet_partner.PetPartner]: ...
 
 @overload
 async def to_api(

@@ -24,6 +24,15 @@ from .pet_effect import (
     VariationEffect,
     VariationEffectORM,
 )
+from .pet_partner import (
+    PetPartner,
+    PetPartnerCategory,
+    PetPartnerCategoryORM,
+    PetPartnerMember,
+    PetPartnerMemberORM,
+    PetPartnerMemberSkillLink,
+    PetPartnerORM,
+)
 from .pet_skin import (
     PetSkin,
     PetSkinCategory,
@@ -67,6 +76,13 @@ __all__ = [
     'PetMountType',
     'PetMountTypeORM',
     'PetORM',
+    'PetPartner',
+    'PetPartnerCategory',
+    'PetPartnerCategoryORM',
+    'PetPartnerMember',
+    'PetPartnerMemberORM',
+    'PetPartnerMemberSkillLink',
+    'PetPartnerORM',
     'PetSkin',
     'PetSkinCategory',
     'PetSkinCategoryORM',

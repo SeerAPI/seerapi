@@ -23,6 +23,7 @@ from seerapi_models.pet.pet import (
     SkillInPetORM,
 )
 from seerapi_models.pet.pet_advance import PetAdvance
+from seerapi_models.pet.pet_partner import PetPartner
 from seerapi_models.pet.petbook import PetArchiveStoryEntry, PetEncyclopediaEntry
 from seerapi_models.pet.soulmark import Soulmark
 from seerapi_models.skill import Skill
@@ -201,6 +202,12 @@ def convert_pet(source: PetORM) -> 'Pet':
         )
         if source.advance is not None
         else None,
+        partner=ResourceRef.from_model(
+            PetPartner,
+            id=loaded_id(source.partner_member, source, 'partner_member', 'partner_id'),
+        )
+        if source.partner_member is not None
+        else None,
     )
 
 
@@ -221,6 +228,7 @@ register(
             Relation('encyclopedia', REFERENCE),
             Relation('archive_story', REFERENCE),
             Relation('advance', REFERENCE),
+            Relation('partner_member', ConversionPlan(fields=('partner_id',))),
             Relation('base_stats'),
             Relation('yielding_ev'),
             Relation('diy_stats'),

@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
     from .pet import Pet, PetORM
     from .pet_advance import PetAdvance, PetAdvanceORM
+    from .pet_partner import PetPartner, PetPartnerMemberORM
 
 
 class PetSoulmarkLink(SQLModel, table=True):
@@ -104,6 +105,10 @@ class Soulmark(
         default=None,
         description='关联的精灵神谕觉醒信息，仅在该魂印是通过神谕觉醒开启的魂印时有效，否则为 null',
     )
+    partner: ResourceRef['PetPartner'] | None = Field(
+        default=None,
+        description='关联的精灵契约/王联伙伴组合，仅在该魂印是通过伙伴系统强化后的魂印时有效，否则为 null',
+    )
 
 
 class SoulmarkORM(SoulmarkBase, table=True):
@@ -147,6 +152,13 @@ class SoulmarkORM(SoulmarkBase, table=True):
     advance: Optional['PetAdvanceORM'] = Relationship(
         back_populates='soulmark',
         sa_relationship_kwargs={
+            'uselist': False,
+        },
+    )
+    partner_member: Optional['PetPartnerMemberORM'] = Relationship(
+        back_populates='after_soulmark',
+        sa_relationship_kwargs={
+            'foreign_keys': '[PetPartnerMemberORM.after_soulmark_id]',
             'uselist': False,
         },
     )

@@ -167,6 +167,11 @@ from seerapi_models.pet.pet_advance import (
     PetAdvance,
     PetAdvanceORM,
 )
+from seerapi_models.pet.pet_partner import (
+    PetPartner,
+    PetPartnerMemberORM,
+    PetPartnerORM,
+)
 from seerapi_models.pet.petbook import (
     PetArchiveStoryBook,
     PetArchiveStoryBookORM,
@@ -1394,6 +1399,55 @@ def filter_pet_encyclopedia_entry(
         statement = statement.where(
             col(PetEncyclopediaEntryORM.foundin).contains(
                 query.foundin, autoescape=True
+            )
+        )
+    return statement
+
+
+class PetPartnerQuery(NamedQuery):
+    """精灵契约伙伴列表筛选。"""
+
+    category_id: int | None = Field(
+        default=None, description='伙伴分类 ID：1=王联伙伴，2=契约伙伴'
+    )
+    cost_item_id: int | None = Field(default=None, description='开启所需徽章道具 ID')
+    pet_id: int | None = Field(default=None, description='组合包含的精灵 ID')
+    soulmark_id: int | None = Field(
+        default=None,
+        description='关联的魂印 ID，匹配成员强化前或强化后的魂印',
+    )
+    skill_id: int | None = Field(
+        default=None, description='成员通过伙伴效果解锁或强化的技能 ID'
+    )
+
+
+@resource_query(PetPartner)
+def filter_pet_partner(
+    statement: SelectOfScalar[PetPartnerORM], query: PetPartnerQuery
+) -> SelectOfScalar[PetPartnerORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(PetPartnerORM.name).contains(query.name, autoescape=True)
+        )
+    if query.category_id is not None:
+        statement = statement.where(PetPartnerORM.category_id == query.category_id)
+    if query.cost_item_id is not None:
+        statement = statement.where(PetPartnerORM.cost_item_id == query.cost_item_id)
+    if query.pet_id is not None:
+        statement = statement.where(col(PetPartnerORM.members).any(pet_id=query.pet_id))
+    if query.soulmark_id is not None:
+        statement = statement.where(
+            col(PetPartnerORM.members).any(
+                or_(
+                    PetPartnerMemberORM.before_soulmark_id == query.soulmark_id,
+                    PetPartnerMemberORM.after_soulmark_id == query.soulmark_id,
+                )
+            )
+        )
+    if query.skill_id is not None:
+        statement = statement.where(
+            col(PetPartnerORM.members).any(
+                col(PetPartnerMemberORM.skills).any(id=query.skill_id)
             )
         )
     return statement

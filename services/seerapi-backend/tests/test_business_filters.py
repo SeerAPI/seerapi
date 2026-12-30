@@ -351,6 +351,51 @@ def database(tmp_path_factory):
                     is_adv=False,
                     pve_effective=None,
                 ),
+                M.PetPartnerCategoryORM(
+                    id=1,
+                    name='王联伙伴',
+                    description='按单只精灵开启',
+                    is_group_unlock=False,
+                ),
+                M.PetPartnerCategoryORM(
+                    id=2,
+                    name='契约伙伴',
+                    description='整组一次性开启',
+                    is_group_unlock=True,
+                ),
+                M.PetPartnerORM(
+                    id=1,
+                    name='雷电传承',
+                    category_id=1,
+                    cost_item_id=100,
+                    cost_count=3,
+                    diamond_cost=68,
+                    bitbuf=4364,
+                    choice=1,
+                ),
+                M.PetPartnerORM(
+                    id=2,
+                    name='沐焰莲华',
+                    category_id=2,
+                    cost_item_id=101,
+                    cost_count=6,
+                    diamond_cost=None,
+                    bitbuf=11018,
+                    choice=32,
+                ),
+                M.PetPartnerMemberORM(
+                    id=1,
+                    partner_id=1,
+                    position=0,
+                    pet_id=1,
+                    before_soulmark_id=1,
+                    after_soulmark_id=2,
+                ),
+                M.PetPartnerMemberSkillLink(
+                    member_id=1,
+                    skill_id=11,
+                    position=0,
+                ),
             ]
         )
         session.commit()
@@ -462,6 +507,15 @@ def client(database, builtin_queries):
         ),
         ('factor_design', {'pet_id': 1, 'mintmark_reward_id': 301}, [3]),
         ('factor_design', {'pet_id': 1, 'reward_id': 502}, []),
+        ('pet_partner', {'name': '雷电'}, [1]),
+        ('pet_partner', {'category_id': 2}, [2]),
+        ('pet_partner', {'cost_item_id': 100}, [1]),
+        ('pet_partner', {'pet_id': 1}, [1]),
+        ('pet_partner', {'soulmark_id': 1}, [1]),
+        ('pet_partner', {'soulmark_id': 2}, [1]),
+        ('pet_partner', {'soulmark_id': 3}, []),
+        ('pet_partner', {'skill_id': 11}, [1]),
+        ('pet_partner', {'skill_id': 12}, []),
     ],
 )
 def test_business_filters_against_database(client, resource, params, expected):

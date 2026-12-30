@@ -4,6 +4,7 @@ from seerapi_models.common import ResourceRef
 from seerapi_models.core.utils import effect_alias
 from seerapi_models.pet.pet import Pet
 from seerapi_models.pet.pet_advance import PetAdvance
+from seerapi_models.pet.pet_partner import PetPartner
 from seerapi_models.pet.soulmark import (
     Soulmark,
     SoulmarkORM,
@@ -58,6 +59,12 @@ def convert_soulmark(source: SoulmarkORM) -> 'Soulmark':
         )
         if source.advance is not None
         else None,
+        partner=ResourceRef.from_model(
+            PetPartner,
+            id=loaded_id(source.partner_member, source, 'partner_member', 'partner_id'),
+        )
+        if source.partner_member is not None
+        else None,
     )
 
 
@@ -70,6 +77,7 @@ register(
             Relation('tags'),
             Relation('from_', REFERENCE),
             Relation('advance', REFERENCE),
+            Relation('partner_member', ConversionPlan(fields=('partner_id',))),
             Relation('effect_in_use'),
         ),
     ),

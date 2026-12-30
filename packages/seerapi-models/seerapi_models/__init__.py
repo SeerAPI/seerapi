@@ -191,6 +191,13 @@ from .pet import (
     PetMountType,
     PetMountTypeORM,
     PetORM,
+    PetPartner,
+    PetPartnerCategory,
+    PetPartnerCategoryORM,
+    PetPartnerMember,
+    PetPartnerMemberORM,
+    PetPartnerMemberSkillLink,
+    PetPartnerORM,
     PetSkin,
     PetSkinCategory,
     PetSkinCategoryORM,
@@ -278,6 +285,10 @@ Factor.model_rebuild()
 SomuaGene.model_rebuild()
 SomuaSoulmark.model_rebuild()
 Somua.model_rebuild()
+PetPartnerMember.model_rebuild()
+PetPartner.model_rebuild()
+Pet.model_rebuild()
+Soulmark.model_rebuild()
 
 __all__ = [
     'APIConversionError',
@@ -420,6 +431,13 @@ __all__ = [
     'PetMountType',
     'PetMountTypeORM',
     'PetORM',
+    'PetPartner',
+    'PetPartnerCategory',
+    'PetPartnerCategoryORM',
+    'PetPartnerMember',
+    'PetPartnerMemberORM',
+    'PetPartnerMemberSkillLink',
+    'PetPartnerORM',
     'PetSkin',
     'PetSkinCategory',
     'PetSkinCategoryORM',
