@@ -36,6 +36,8 @@ if TYPE_CHECKING:
         PetArchiveStoryEntryORM,
         PetEncyclopediaEntry,
         PetEncyclopediaEntryORM,
+        PetPartner,
+        PetPartnerMemberORM,
         PetSkinORM,
         Soulmark,
         SoulmarkORM,
@@ -326,6 +328,10 @@ class Pet(
     advance: ResourceRef['PetAdvance'] | None = Field(
         default=None, description='精灵神谕觉醒信息，未开放神谕觉醒时为 null'
     )
+    partner: ResourceRef['PetPartner'] | None = Field(
+        default=None,
+        description='精灵所属契约/王联伙伴组合，未加入伙伴系统时为 null',
+    )
 
 
 class PetORM(PetBase, table=True):
@@ -448,6 +454,12 @@ class PetORM(PetBase, table=True):
     peak_cost_pool_id: int | None = Field(default=None, foreign_key='peak_cost_pool.id')
     peak_cost_pool: Optional['PeakCostPoolORM'] = Relationship(back_populates='pets')
     advance: Optional['PetAdvanceORM'] = Relationship(
+        back_populates='pet',
+        sa_relationship_kwargs={
+            'uselist': False,
+        },
+    )
+    partner_member: Optional['PetPartnerMemberORM'] = Relationship(
         back_populates='pet',
         sa_relationship_kwargs={
             'uselist': False,

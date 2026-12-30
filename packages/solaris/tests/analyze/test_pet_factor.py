@@ -60,6 +60,7 @@ def _run_pet_with_factors(factors: list[FactorORM]) -> dict[int, Pet]:
                     selectinload(PetORM.encyclopedia),
                     selectinload(PetORM.archive_story),
                     selectinload(PetORM.advance),
+                    selectinload(PetORM.partner_member),
                     selectinload(PetORM.base_stats),
                     selectinload(PetORM.yielding_ev),
                     selectinload(PetORM.diy_stats),

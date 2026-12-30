@@ -11,7 +11,14 @@ if TYPE_CHECKING:
     from .element_type import TypeCombination, TypeCombinationORM
     from .items import FactorORM
     from .mintmark import MintmarkORM
-    from .pet import Pet, PetAdvance, PetAdvanceORM, SkillInPetORM
+    from .pet import (
+        Pet,
+        PetAdvance,
+        PetAdvanceORM,
+        PetPartner,
+        PetPartnerMemberORM,
+        SkillInPetORM,
+    )
 
 
 class SkillEffectLink(SQLModel, table=True):
@@ -248,6 +255,10 @@ class Skill(
         default=None,
         description='技能觉醒信息，仅在该技能是通过神谕觉醒开启的技能时有效，否则为 null',
     )
+    partner: ResourceRef['PetPartner'] | None = Field(
+        default=None,
+        description='关联的精灵契约/王联伙伴组合，仅在该技能是通过伙伴系统解锁或强化的技能时有效，否则为 null',
+    )
 
 
 class SkillORM(SkillBase, table=True):
@@ -290,3 +301,10 @@ class SkillORM(SkillBase, table=True):
 
     advance_id: int | None = Field(default=None, foreign_key='pet_advance.id')
     advance: Optional['PetAdvanceORM'] = Relationship(back_populates='skills')
+    partner_member: Optional['PetPartnerMemberORM'] = Relationship(
+        back_populates='skills',
+        sa_relationship_kwargs={
+            'secondary': 'pet_partner_member_skill_link',
+            'uselist': False,
+        },
+    )
