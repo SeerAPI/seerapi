@@ -175,6 +175,30 @@ from seerapi_models.pet.petbook import (
     PetEncyclopediaEntry,
     PetEncyclopediaEntryORM,
 )
+from seerapi_models.somua import (
+    Somua,
+    SomuaAbility,
+    SomuaAbilityKind,
+    SomuaAbilityORM,
+    SomuaAbilityTagLink,
+    SomuaAchievement,
+    SomuaAchievementORM,
+    SomuaAttributeTier,
+    SomuaAttributeTierORM,
+    SomuaGene,
+    SomuaGeneORM,
+    SomuaMainAttribute,
+    SomuaNature,
+    SomuaNatureORM,
+    SomuaORM,
+    SomuaRanking,
+    SomuaRankingORM,
+    SomuaSoulmark,
+    SomuaSoulmarkORM,
+    SomuaStackRule,
+    SomuaStatusEffect,
+    SomuaStatusEffectORM,
+)
 
 from .queries import ListQuery, resource_query
 
@@ -1728,4 +1752,214 @@ def filter_universal_mintmark(
         statement = statement.where(UniversalPartORM.is_hidden == query.is_hidden)
     if query.connect_id is not None:
         statement = statement.where(UniversalPartORM.connect_id == query.connect_id)
+    return statement
+
+
+class SomuaQuery(NamedQuery):
+    """苏摩列表筛选。"""
+
+    pet_id: int | None = Field(default=None, description='关联的原型精灵 ID')
+    resource_id: int | None = Field(default=None, description='苏摩资源编号')
+    season: int | None = Field(default=None, ge=1, description='所属赛季编号')
+    main_attribute: SomuaMainAttribute | None = Field(
+        default=None, description='苏摩主属性维度'
+    )
+
+
+@resource_query(Somua)
+def filter_somua(
+    statement: SelectOfScalar[SomuaORM], query: SomuaQuery
+) -> SelectOfScalar[SomuaORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaORM.name).contains(query.name, autoescape=True)
+        )
+    if query.pet_id is not None:
+        statement = statement.where(SomuaORM.pet_id == query.pet_id)
+    if query.resource_id is not None:
+        statement = statement.where(SomuaORM.resource_id == query.resource_id)
+    if query.season is not None:
+        statement = statement.where(SomuaORM.season == query.season)
+    if query.main_attribute is not None:
+        statement = statement.where(SomuaORM.main_attribute == query.main_attribute)
+    return statement
+
+
+class SomuaSoulmarkQuery(NamedQuery):
+    """苏摩魂印列表筛选。"""
+
+    somua_id: int | None = Field(default=None, description='所属苏摩 ID')
+    is_sp: bool | None = Field(default=None, description='是否为高阶「真·魂印」')
+    combat_style_id: int | None = Field(default=None, description='攻击流派分类 ID')
+
+
+@resource_query(SomuaSoulmark)
+def filter_somua_soulmark(
+    statement: SelectOfScalar[SomuaSoulmarkORM], query: SomuaSoulmarkQuery
+) -> SelectOfScalar[SomuaSoulmarkORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaSoulmarkORM.name).contains(query.name, autoescape=True)
+        )
+    if query.somua_id is not None:
+        statement = statement.where(SomuaSoulmarkORM.somua_id == query.somua_id)
+    if query.is_sp is not None:
+        statement = statement.where(SomuaSoulmarkORM.is_sp == query.is_sp)
+    if query.combat_style_id is not None:
+        statement = statement.where(
+            SomuaSoulmarkORM.combat_style_id == query.combat_style_id
+        )
+    return statement
+
+
+class SomuaNatureQuery(NamedQuery):
+    """苏摩性格列表筛选。"""
+
+    primary_boost: SomuaMainAttribute | None = Field(
+        default=None, description='主提升属性维度'
+    )
+    secondary_boost: SomuaMainAttribute | None = Field(
+        default=None, description='副提升属性维度'
+    )
+
+
+@resource_query(SomuaNature)
+def filter_somua_nature(
+    statement: SelectOfScalar[SomuaNatureORM], query: SomuaNatureQuery
+) -> SelectOfScalar[SomuaNatureORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaNatureORM.name).contains(query.name, autoescape=True)
+        )
+    if query.primary_boost is not None:
+        statement = statement.where(SomuaNatureORM.primary_boost == query.primary_boost)
+    if query.secondary_boost is not None:
+        statement = statement.where(
+            SomuaNatureORM.secondary_boost == query.secondary_boost
+        )
+    return statement
+
+
+class SomuaAbilityQuery(NamedQuery):
+    """苏摩特质列表筛选。"""
+
+    kind: SomuaAbilityKind | None = Field(default=None, description='特质大类')
+    rarity: int | None = Field(default=None, ge=1, description='特质稀有度品阶')
+    tag_id: int | None = Field(default=None, description='功能标签 ID')
+
+
+@resource_query(SomuaAbility)
+def filter_somua_ability(
+    statement: SelectOfScalar[SomuaAbilityORM], query: SomuaAbilityQuery
+) -> SelectOfScalar[SomuaAbilityORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaAbilityORM.name).contains(query.name, autoescape=True)
+        )
+    if query.kind is not None:
+        statement = statement.where(SomuaAbilityORM.kind == query.kind)
+    if query.rarity is not None:
+        statement = statement.where(SomuaAbilityORM.rarity == query.rarity)
+    if query.tag_id is not None:
+        statement = statement.where(
+            col(SomuaAbilityORM.tag_links).any(
+                SomuaAbilityTagLink.tag_id == query.tag_id
+            )
+        )
+    return statement
+
+
+class SomuaAttributeTierQuery(ListQuery):
+    """苏摩属性档位列表筛选。"""
+
+
+@resource_query(SomuaAttributeTier)
+def filter_somua_attribute_tier(
+    statement: SelectOfScalar[SomuaAttributeTierORM], query: SomuaAttributeTierQuery
+) -> SelectOfScalar[SomuaAttributeTierORM]:
+    return statement
+
+
+class SomuaStatusEffectQuery(NamedQuery):
+    """苏摩战斗状态列表筛选。"""
+
+    is_buff: bool | None = Field(default=None, description='是否为正面增益状态')
+    stack_rule: SomuaStackRule | None = Field(default=None, description='叠加策略')
+
+
+@resource_query(SomuaStatusEffect)
+def filter_somua_status_effect(
+    statement: SelectOfScalar[SomuaStatusEffectORM], query: SomuaStatusEffectQuery
+) -> SelectOfScalar[SomuaStatusEffectORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaStatusEffectORM.name).contains(query.name, autoescape=True)
+        )
+    if query.is_buff is not None:
+        statement = statement.where(SomuaStatusEffectORM.is_buff == query.is_buff)
+    if query.stack_rule is not None:
+        statement = statement.where(SomuaStatusEffectORM.stack_rule == query.stack_rule)
+    return statement
+
+
+class SomuaGeneQuery(NamedQuery):
+    """苏摩基因列表筛选。"""
+
+    rarity: int | None = Field(default=None, ge=0, description='基因稀有度等级')
+    food_item_id: int | None = Field(default=None, description='对应食物道具 ID')
+
+
+@resource_query(SomuaGene)
+def filter_somua_gene(
+    statement: SelectOfScalar[SomuaGeneORM], query: SomuaGeneQuery
+) -> SelectOfScalar[SomuaGeneORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaGeneORM.name).contains(query.name, autoescape=True)
+        )
+    if query.rarity is not None:
+        statement = statement.where(SomuaGeneORM.rarity == query.rarity)
+    if query.food_item_id is not None:
+        statement = statement.where(SomuaGeneORM.food_item_id == query.food_item_id)
+    return statement
+
+
+class SomuaRankingQuery(NamedQuery):
+    """苏摩段位列表筛选。"""
+
+    phase: int | None = Field(default=None, ge=1, description='大段位编号')
+    is_falling: bool | None = Field(default=None, description='是否可能掉段')
+
+
+@resource_query(SomuaRanking)
+def filter_somua_ranking(
+    statement: SelectOfScalar[SomuaRankingORM], query: SomuaRankingQuery
+) -> SelectOfScalar[SomuaRankingORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaRankingORM.name).contains(query.name, autoescape=True)
+        )
+    if query.phase is not None:
+        statement = statement.where(SomuaRankingORM.phase == query.phase)
+    if query.is_falling is not None:
+        statement = statement.where(SomuaRankingORM.is_falling == query.is_falling)
+    return statement
+
+
+class SomuaAchievementQuery(NamedQuery):
+    """苏摩成就列表筛选。"""
+
+    type_id: int | None = Field(default=None, description='成就分类 ID')
+
+
+@resource_query(SomuaAchievement)
+def filter_somua_achievement(
+    statement: SelectOfScalar[SomuaAchievementORM], query: SomuaAchievementQuery
+) -> SelectOfScalar[SomuaAchievementORM]:
+    if query.name is not None:
+        statement = statement.where(
+            col(SomuaAchievementORM.name).contains(query.name, autoescape=True)
+        )
+    if query.type_id is not None:
+        statement = statement.where(SomuaAchievementORM.type_id == query.type_id)
     return statement

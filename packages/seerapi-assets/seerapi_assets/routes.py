@@ -263,6 +263,31 @@ SOULMARK_ICON = _image(
     '魂印图标',
     'effectIcon.icon_id，不是魂印记录 ID',
 )
+SOMUA_ACHIEVEMENT_ICON = _image(
+    'somua_achievement_icon',
+    'somua/achievement/{id}.png',
+    f'{UI}/assets/dangoactivity/achievements/icon_achieve_{{id}}.png',
+    '苏摩徽章图标',
+)
+SOMUA_RANK_ICON = _image(
+    'somua_rank_icon',
+    'somua/rank/{id}.png',
+    f'{UI}/assets/dangoactivity/ranks/icon_rank_{{id}}.png',
+    '苏摩段位图标',
+)
+SOMUA_STATUS_EFFECT_ICON = _image(
+    'somua_status_effect_icon',
+    'somua/status_effect/{id}.png',
+    f'{UI}/assets/dangoactivity/buffs/icon_buff_{{id}}.png',
+    '苏摩战斗状态图标',
+)
+SOMUA_ICON = _image(
+    'somua_icon',
+    'somua/{id}.png',
+    f'{UI}/assets/dangoactivity/somua/{{id}}.png',
+    '苏摩图标',
+    '苏摩 resource_id（源配置 pet_id），不是苏摩记录 ID',
+)
 
 # 具体路径优先于 effect/{buff_type} 这样的分类参数路径。
 ASSET_ROUTES = (
@@ -295,4 +320,8 @@ ASSET_ROUTES = (
     SIGN_ICON,
     BUFF_ICON,
     SOULMARK_ICON,
+    SOMUA_ACHIEVEMENT_ICON,
+    SOMUA_RANK_ICON,
+    SOMUA_STATUS_EFFECT_ICON,
+    SOMUA_ICON,
 )

@@ -42,6 +42,15 @@ from seerapi_models.pet import pet_effect as _pet_pet_effect
 from seerapi_models.pet import pet_skin as _pet_pet_skin
 from seerapi_models.pet import petbook as _pet_petbook
 from seerapi_models.pet import soulmark as _pet_soulmark
+from seerapi_models.somua import ability as _somua_ability
+from seerapi_models.somua import achievement as _somua_achievement
+from seerapi_models.somua import attribute_tier as _somua_attribute_tier
+from seerapi_models.somua import gene as _somua_gene
+from seerapi_models.somua import nature as _somua_nature
+from seerapi_models.somua import ranking as _somua_ranking
+from seerapi_models.somua import somua as _somua_somua
+from seerapi_models.somua import soulmark as _somua_soulmark
+from seerapi_models.somua import status_effect as _somua_status_effect
 
 from .registry import ConversionInfo as ConversionInfo
 from .registry import get_conversions as get_conversions
@@ -1612,6 +1621,222 @@ async def to_api(
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
     include_asset_urls: bool = True,
 ) -> list[_items_skill_stone.SkillStone]: ...
+
+@overload
+async def to_api(
+    source: _somua_ability.SomuaAbilityORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_ability.SomuaAbility: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_ability.SomuaAbilityORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_ability.SomuaAbility]: ...
+
+@overload
+async def to_api(
+    source: _somua_ability.SomuaAbilityTagORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_ability.SomuaAbilityTag: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_ability.SomuaAbilityTagORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_ability.SomuaAbilityTag]: ...
+
+@overload
+async def to_api(
+    source: _somua_achievement.SomuaAchievementORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_achievement.SomuaAchievement: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_achievement.SomuaAchievementORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_achievement.SomuaAchievement]: ...
+
+@overload
+async def to_api(
+    source: _somua_achievement.SomuaAchievementTypeORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_achievement.SomuaAchievementType: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_achievement.SomuaAchievementTypeORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_achievement.SomuaAchievementType]: ...
+
+@overload
+async def to_api(
+    source: _somua_attribute_tier.SomuaAttributeTierORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_attribute_tier.SomuaAttributeTier: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_attribute_tier.SomuaAttributeTierORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_attribute_tier.SomuaAttributeTier]: ...
+
+@overload
+async def to_api(
+    source: _somua_soulmark.SomuaCombatStyleORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_soulmark.SomuaCombatStyle: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_soulmark.SomuaCombatStyleORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_soulmark.SomuaCombatStyle]: ...
+
+@overload
+async def to_api(
+    source: _somua_gene.SomuaGeneORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_gene.SomuaGene: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_gene.SomuaGeneORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_gene.SomuaGene]: ...
+
+@overload
+async def to_api(
+    source: _somua_nature.SomuaNatureORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_nature.SomuaNature: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_nature.SomuaNatureORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_nature.SomuaNature]: ...
+
+@overload
+async def to_api(
+    source: _somua_somua.SomuaORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_somua.Somua: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_somua.SomuaORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_somua.Somua]: ...
+
+@overload
+async def to_api(
+    source: _somua_ranking.SomuaRankingORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_ranking.SomuaRanking: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_ranking.SomuaRankingORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_ranking.SomuaRanking]: ...
+
+@overload
+async def to_api(
+    source: _somua_soulmark.SomuaSoulmarkORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_soulmark.SomuaSoulmark: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_soulmark.SomuaSoulmarkORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_soulmark.SomuaSoulmark]: ...
+
+@overload
+async def to_api(
+    source: _somua_status_effect.SomuaStatusEffectORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_status_effect.SomuaStatusEffect: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_status_effect.SomuaStatusEffectORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_status_effect.SomuaStatusEffect]: ...
 
 @overload
 async def to_api(

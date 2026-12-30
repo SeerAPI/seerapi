@@ -28,12 +28,16 @@ def test_every_business_parameter_builds_a_valid_predicate(resource, builtin_que
     for name in business_fields:
         choices = schema['properties'][name]['anyOf']
         field = next(choice for choice in choices if choice.get('type') != 'null')
-        sample = {
-            'integer': 1,
-            'number': 1.0,
-            'boolean': False,
-            'string': '示例',
-        }.get(field.get('type'), 'easy')
+        if '$ref' in field:
+            ref_name = field['$ref'].rsplit('/', 1)[-1]
+            sample = schema['$defs'][ref_name]['enum'][0]
+        else:
+            sample = {
+                'integer': 1,
+                'number': 1.0,
+                'boolean': False,
+                'string': '示例',
+            }.get(field.get('type'), 'easy')
         if name == 'active_at':
             sample = START
         query = model.model_validate({name: sample})
