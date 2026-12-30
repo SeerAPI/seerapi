@@ -87,6 +87,11 @@ ASSET_TAG_METADATA: tuple[dict[str, str], ...] = (
         'description': '群星牌卡牌、小小精灵及角色图像 PNG 资源。',
     },
     {
+        'name': 'somua',
+        'x-displayName': '苏摩',
+        'description': '苏摩图标、徽章、段位及乱斗战斗状态图标 PNG 资源。',
+    },
+    {
         'name': 'decoration',
         'x-displayName': '玩家装饰',
         'description': '玩家头像、头像框、信息页背景、名称栏背景及表情 PNG 资源。',

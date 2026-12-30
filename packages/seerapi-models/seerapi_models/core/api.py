@@ -28,6 +28,7 @@ class ResourceGroup(StrEnum):
     ACHIEVEMENT = '成就与称号'
     PEAK = '巅峰圣战'
     AUTOCARD = '群星牌'
+    SOMUA = '苏摩'
     DECORATION = '玩家装饰'
     ACTIVITY = '活动'
 

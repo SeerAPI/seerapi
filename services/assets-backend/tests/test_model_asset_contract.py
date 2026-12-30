@@ -100,6 +100,30 @@ from seerapi_models.core.assets import populate_asset_paths
                 'ui/assets/battleeffect/bosseffect/18.png',
             ],
         ),
+        (
+            models.SomuaORM,
+            {'id': 67, 'resource_id': 93311},
+            'icon_path',
+            ['ui/assets/dangoactivity/somua/93311.png'],
+        ),
+        (
+            models.SomuaAchievementORM,
+            {'id': 1},
+            'icon_path',
+            ['ui/assets/dangoactivity/achievements/icon_achieve_1.png'],
+        ),
+        (
+            models.SomuaRankingORM,
+            {'id': 16},
+            'icon_path',
+            ['ui/assets/dangoactivity/ranks/icon_rank_16.png'],
+        ),
+        (
+            models.SomuaStatusEffectORM,
+            {'id': 7001},
+            'icon_path',
+            ['ui/assets/dangoactivity/buffs/icon_buff_7001.png'],
+        ),
     ],
 )
 def test_model_paths_reach_expected_source_files(

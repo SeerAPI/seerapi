@@ -239,7 +239,7 @@ def test_openapi_uses_runtime_constraints_and_binary_responses(client):
     assert schema['info']['description']
     assert schema['info']['license']['name'] == 'MITNC-1.0'
     paths = schema['paths']
-    assert len(paths) == 29  # buff / bossbuff 共用一个枚举路径。
+    assert len(paths) == 33  # buff / bossbuff 共用一个枚举路径。
     operations = [path['get'] for path in paths.values()]
     assert len({operation['operationId'] for operation in operations}) == len(
         operations

@@ -24,6 +24,7 @@ from . import (
     pet,
     sign,
     skill,
+    somua,
 )
 
 __all__ = [
@@ -50,4 +51,5 @@ __all__ = [
     'pet',
     'sign',
     'skill',
+    'somua',
 ]
