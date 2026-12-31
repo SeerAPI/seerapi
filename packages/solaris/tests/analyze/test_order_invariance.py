@@ -14,7 +14,7 @@ from seerapi_models.achievement import (
 from seerapi_models.factor_design import FactorDesignORM
 from seerapi_models.items import FactorORM, ItemORM, SkillActivationItemORM
 from seerapi_models.pet.pet_effect import PetEffectGroupORM, PetEffectORM
-from seerapi_models.pet.pet_skin import PetSkinORM
+from seerapi_models.pet.pet_skin import PetSkinCardShopStatus, PetSkinORM
 from solaris.analyze.analyzers.achievement import AchievementAnalyzer
 from solaris.analyze.analyzers.effect import NewSeAnalyzer
 from solaris.analyze.analyzers.factor_design import DesignAnalyzer
@@ -191,10 +191,115 @@ class TestPetSkinPriceAggregation:
 
         for skin in (skin_a, skin_b):
             assert skin.card_price == 298
+            assert skin.original_card_price is None
+            assert skin.card_shop_status is PetSkinCardShopStatus.unlisted
             assert skin.diamond_price == 360
             assert skin.skinhouse_price == 600
             assert skin.discounted_skinhouse_price == 420
             assert skin.ticket_num == 20
+
+    def test_card_shop_status_and_original_price_derivation(self):
+        permanent_skin = self._run_skin_analyzer(
+            [
+                {
+                    'id': 101,
+                    'card_price': 10,
+                    'diamond_price': 0,
+                    'original_price': 0,
+                    'show': [1],
+                }
+            ],
+            [],
+            [],
+        )
+        assert permanent_skin.card_price == 10
+        assert permanent_skin.original_card_price is None
+        assert permanent_skin.card_shop_status is PetSkinCardShopStatus.permanent
+
+        limited_skin = self._run_skin_analyzer(
+            [
+                {
+                    'id': 101,
+                    'card_price': 15,
+                    'diamond_price': 0,
+                    'original_price': 30,
+                    'show': [3, 5],
+                }
+            ],
+            [],
+            [],
+        )
+        assert limited_skin.card_price == 15
+        assert limited_skin.original_card_price == 30
+        assert limited_skin.card_shop_status is PetSkinCardShopStatus.limited_return
+
+        # 存在钻石直售价时归属直售页签而非礼卡常驻页签，原价不高于现价时忽略。
+        mixed_skin = self._run_skin_analyzer(
+            [
+                {
+                    'id': 101,
+                    'card_price': 20,
+                    'diamond_price': 398,
+                    'original_price': 20,
+                    'show': [7],
+                }
+            ],
+            [],
+            [],
+        )
+        assert mixed_skin.card_price == 20
+        assert mixed_skin.original_card_price is None
+        assert mixed_skin.card_shop_status is PetSkinCardShopStatus.unlisted
+
+        # 无礼卡售价时状态与原价均为 None。
+        diamond_only_skin = self._run_skin_analyzer(
+            [
+                {
+                    'id': 101,
+                    'card_price': 0,
+                    'diamond_price': 398,
+                    'original_price': 0,
+                    'show': [7],
+                }
+            ],
+            [],
+            [],
+        )
+        assert diamond_only_skin.card_price is None
+        assert diamond_only_skin.original_card_price is None
+        assert diamond_only_skin.card_shop_status is None
+
+    def test_card_offer_tie_breaking_is_order_invariant(self):
+        shops = [
+            {
+                'id': 101,
+                'card_price': 20,
+                'diamond_price': 0,
+                'original_price': 30,
+                'show': [0],
+            },
+            {
+                'id': 101,
+                'card_price': 20,
+                'diamond_price': 0,
+                'original_price': 40,
+                'show': [3, 5],
+            },
+            {
+                'id': 101,
+                'card_price': 20,
+                'diamond_price': 0,
+                'original_price': 0,
+                'show': [2],
+            },
+        ]
+        skin_a = self._run_skin_analyzer(shops, [], [])
+        skin_b = self._run_skin_analyzer(list(reversed(shops)), [], [])
+
+        for skin in (skin_a, skin_b):
+            assert skin.card_price == 20
+            assert skin.card_shop_status is PetSkinCardShopStatus.permanent
+            assert skin.original_card_price is None
 
 
 class TestAchievementBranchAndSeriesOrder:

@@ -34,6 +34,8 @@ def convert_pet_skin(source: PetSkinORM) -> 'PetSkin':
         resource_id=source.resource_id,
         enemy_resource_id=source.enemy_resource_id,
         card_price=source.card_price,
+        original_card_price=source.original_card_price,
+        card_shop_status=source.card_shop_status,
         diamond_price=source.diamond_price,
         skinhouse_price=source.skinhouse_price,
         discounted_skinhouse_price=source.discounted_skinhouse_price,

@@ -35,6 +35,7 @@ from .pet_partner import (
 )
 from .pet_skin import (
     PetSkin,
+    PetSkinCardShopStatus,
     PetSkinCategory,
     PetSkinCategoryORM,
     PetSkinORM,
@@ -84,6 +85,7 @@ __all__ = [
     'PetPartnerMemberSkillLink',
     'PetPartnerORM',
     'PetSkin',
+    'PetSkinCardShopStatus',
     'PetSkinCategory',
     'PetSkinCategoryORM',
     'PetSkinORM',

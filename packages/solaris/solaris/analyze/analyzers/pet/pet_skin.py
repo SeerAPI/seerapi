@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from sqlmodel import Session
 
 from seerapi_models.pet.pet_skin import (
+    PetSkinCardShopStatus,
     PetSkinCategoryORM,
     PetSkinORM,
     PetSkinSeriesORM,
@@ -15,9 +16,28 @@ from ._general import BasePetAnalyzer
 if TYPE_CHECKING:
     from seer_config_parser.parsers.monsters import MonstersConfig
     from seer_config_parser.parsers.pet_skin import _SkinItem
+    from seer_config_parser.parsers.skin_shop import SkinShopItem
 
 SKIN_RESOURCE_ID_OFFSET = 1400000
 SUBTYPE_ID_STRIDE = 1000
+_PERMANENT_SHOP_TABS = (1, 2, 7)
+_LIMITED_RETURN_SHOP_TAB = 3
+_CARD_SHOP_STATUS_PRIORITY = {
+    PetSkinCardShopStatus.permanent: 0,
+    PetSkinCardShopStatus.limited_return: 1,
+    PetSkinCardShopStatus.unlisted: 2,
+}
+
+
+def _resolve_card_shop_status(shop: 'SkinShopItem') -> PetSkinCardShopStatus:
+    show = shop.get('show') or ()
+    show_tab = show[0] if show else 0
+    # 有钻石直售价的记录归属直售页签而非礼卡页签。
+    if show_tab in _PERMANENT_SHOP_TABS and not shop.get('diamond_price'):
+        return PetSkinCardShopStatus.permanent
+    if show_tab == _LIMITED_RETURN_SHOP_TAB:
+        return PetSkinCardShopStatus.limited_return
+    return PetSkinCardShopStatus.unlisted
 
 
 class PetSkinAnalyzer(BasePetAnalyzer):
@@ -89,7 +109,33 @@ class PetSkinAnalyzer(BasePetAnalyzer):
         shops = self.skin_shop_data.get(skin.id, ())
         gachas = self.skin_store_gacha_data.get(skin.id, ())
         # 商城和抽取渠道（含同渠道多条配置）统一采用较低的有效价格；商城的 0 表示未配置售价。
-        card_prices = [price for shop in shops if (price := shop.get('card_price'))]
+        card_offers = [
+            (
+                card_price,
+                _resolve_card_shop_status(shop),
+                original_price if original_price > card_price else None,
+            )
+            for shop in shops
+            if (card_price := shop.get('card_price'))
+            for original_price in (shop.get('original_price') or 0,)
+        ]
+        if card_offers:
+            card_price, card_shop_status, original_card_price = min(
+                card_offers,
+                key=lambda offer: (
+                    offer[0],
+                    _CARD_SHOP_STATUS_PRIORITY[offer[1]],
+                    offer[2] is None,
+                    offer[2] or 0,
+                ),
+            )
+            skin.card_price = card_price
+            skin.card_shop_status = card_shop_status
+            skin.original_card_price = original_card_price
+        else:
+            skin.card_price = None
+            skin.card_shop_status = None
+            skin.original_card_price = None
         diamond_prices = [
             *(price for shop in shops if (price := shop.get('diamond_price'))),
             *(
@@ -98,7 +144,6 @@ class PetSkinAnalyzer(BasePetAnalyzer):
                 if (price := gacha.get('diamondprice')) is not None
             ),
         ]
-        skin.card_price = min(card_prices, default=None)
         skin.diamond_price = min(diamond_prices, default=None)
 
     def _apply_skinhouse_prices(self, skin: PetSkinORM) -> None:
