@@ -3,6 +3,7 @@ services:
     build:
       context: ../..
       dockerfile: services/assets-backend/dockerfile
+      target: runner
     image: ghcr.io/seerapi/seerapi-assets-backend:latest
     container_name: assets-server
     restart: unless-stopped
@@ -10,35 +11,40 @@ services:
       # 宿主机端口:容器端口（容器内服务监听 8099）
       - "${HOST_PORT:-8099}:8099"
     volumes:
-      # 将资源 git 仓库根目录挂载到 /app/assets，服务只读访问。
+      # 共享数据目录只读挂载到 /app/assets；服务仅对外暴露 served/current 指向的版本快照。
       - "${ASSETS_HOST_DIR:-./assets}:/app/assets:ro"
     environment:
-      SEERAPI_ASSET_ROOT: /app/assets
+      SEERAPI_ASSET_ROOT: /app/assets/served/current
 
-  # 定时同步资源 git 仓库。它是共享目录的唯一写入方，assets-server 只读挂载，
-  # server 每请求读取当前文件，无需重启；此配置不保证多文件更新的原子性。
+  # 定时同步上游资源仓库与可选补丁仓库，并在同卷内物化版本快照（硬链接 + 相对软链原子切换）。
   assets-updater:
-    image: alpine/git:latest
+    build:
+      context: ../..
+      dockerfile: services/assets-backend/dockerfile
+      target: updater
+    image: ghcr.io/seerapi/seerapi-assets-updater:latest
     container_name: assets-updater
     restart: unless-stopped
-    # 以 root 运行：需要写入宿主 bind mount 并设置全局 git 配置
+    # 以 root 运行：需要写入宿主 bind mount 并设置 git safe.directory
     user: "0:0"
-    entrypoint: ["/bin/sh", "/usr/local/bin/sync-assets.sh"]
-    # 清空镜像默认 CMD（alpine/git 自带 CMD ["--help"]，会作为参数传给脚本）
-    command: []
     environment:
       ASSETS_REPO_URL: ${ASSETS_REPO_URL:?缺少资源仓库地址，请参考 .env.example 配置}
       ASSETS_GIT_REF: ${ASSETS_GIT_REF:-main}
       GH_TOKEN: ${GH_TOKEN:-}
+      PATCH_REPO_URL: ${PATCH_REPO_URL:-}
+      PATCH_GIT_REF: ${PATCH_GIT_REF:-main}
+      PATCH_SUBDIR: ${PATCH_SUBDIR:-assets}
+      PATCH_GH_TOKEN: ${PATCH_GH_TOKEN:-}
+      PATCH_STRICT: ${PATCH_STRICT:-false}
+      KEEP_RELEASES: ${KEEP_RELEASES:-2}
       PULL_INTERVAL: ${PULL_INTERVAL:-600}
       GIT_DEPTH: ${GIT_DEPTH:-1}
     volumes:
-      # 与 assets-server 挂载同一宿主目录（此处可写，server 侧只读）
-      - "${ASSETS_HOST_DIR:-./assets}:/data/assets"
+      # 与 assets-server 挂载同一宿主目录（此处可写，保证 upstream 与 served 同文件系统可硬链接）
+      - "${ASSETS_HOST_DIR:-./assets}:/data"
       - updater-state:/state
-      - ./docker/updater/sync-assets.sh:/usr/local/bin/sync-assets.sh:ro
     healthcheck:
-      # last_success 的时间戳超过 max_age 未更新即判为不健康（拉取静默失败）
+      # last_success 的时间戳超过 max_age 未更新即判为不健康（拉取或物化静默失败）
       test:
         - CMD
         - sh

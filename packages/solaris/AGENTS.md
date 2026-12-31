@@ -61,7 +61,7 @@ class ErrorCodeAnalyzer(BaseDataSourceAnalyzer):
 
 - `get_data_import_config()` 声明用到的 html5 / unity / flash 源文件，以及显式依赖的外部补充表（`patch_paths`，仅限无法由客户端推导且可能随版本扩展的补充表，如 `battle_effects_custom.json`、`pet_archive_story_book.json`）。
 - 与代码逻辑强绑定的封闭枚举（如精灵性别/骑乘/VIP 加成、技能分类/隐藏效果、刻印类型、装备部位/生效场合、异常状态分类/抗性分类、群星牌类型）直接内置于对应分析器模块，不依赖外部补丁文件。
-- `SourceStore`（`solaris/analyze/store.py`）负责统一读取并缓存源文件，自动扫描 `PATCH_DIR` 中针对 `unity` / `flash` / `html5` 的热修补丁（兼容遗留 `append`/`create` 与结构化主键操作 `add_missing`/`replace`/`merge`/`remove`），并在首次加载目标源文件时透明应用；分析器无需在 `patch_paths` 中声明热修补丁，单元测试可直接用 `SourceStore.from_memory(...)` 注入夹具。
+- `SourceStore`（`solaris/analyze/store.py`）负责统一读取并缓存源文件，自动扫描 `PATCH_DIR` 中针对 `unity` / `flash` / `html5` 的热修补丁（兼容遗留 `append`/`create` 与结构化主键操作 `add_missing`/`replace`/`merge`/`remove`），并在首次加载目标源文件时透明应用；分析器无需在 `patch_paths` 中声明热修补丁，单元测试可直接用 `SourceStore.from_memory(...)` 注入夹具。`PATCH_DIR/assets/` 子目录保留给 `seerapi-assets` 的二进制素材补丁，`SourceStore` 扫描时会自动忽略。
 - 源数据类型从 `seer_config_parser.parsers.*` 的 TypedDict 导入，放 `TYPE_CHECKING` 块，避免运行时依赖。
 - 文件即注册：`import_all_classes` 扫描包内 `BaseAnalyzer` 子类，没有登记表；执行顺序按模块名、类名排序。
 - 解析失败时抛原始异常即可，调度层会补上分析器名称和位置。

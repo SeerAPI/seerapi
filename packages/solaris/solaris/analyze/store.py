@@ -27,6 +27,7 @@ from .typing_ import DataSourceType
 logger = logging.getLogger(__name__)
 
 _CLIENT_PLATFORMS: frozenset[str] = frozenset(('unity', 'flash', 'html5'))
+_NON_DATA_PATCH_DIRS: frozenset[str] = frozenset(('assets',))
 _NUM_START_CHARS = frozenset('0123456789-+.')
 
 PatchIssueKind: TypeAlias = Literal[
@@ -445,6 +446,8 @@ class SourceStore:
                     part.startswith('.')
                     for part in file_path.relative_to(patch_dir).parts
                 )
+                and file_path.relative_to(patch_dir).parts[0]
+                not in _NON_DATA_PATCH_DIRS
             ),
             key=lambda p: p.relative_to(patch_dir).as_posix(),
         )

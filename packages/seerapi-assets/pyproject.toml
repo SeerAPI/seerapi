@@ -22,6 +22,12 @@ classifiers = [
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+patch = ["pillow>=11.0"]
+
+[project.scripts]
+seerapi-assets = "seerapi_assets.cli:run_cli"
+
 [tool.uv.build-backend]
 module-root = ""
 module-name = "seerapi_assets"

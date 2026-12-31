@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS builder
+FROM python:3.12-slim AS base-builder
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 WORKDIR /app
 
@@ -7,8 +7,33 @@ COPY pyproject.toml uv.lock ./
 COPY packages ./packages
 COPY sdks ./sdks
 COPY services ./services
+
+# 仅安装静态资源服务依赖（不含 Pillow / updater 依赖）。
+FROM base-builder AS server-builder
 RUN uv sync --frozen --package seerapi-assets-backend --no-dev --no-editable
 
+# 安装素材同步与补丁物化更新器依赖（含 seerapi-assets[patch] 与 Pillow）。
+FROM base-builder AS updater-builder
+RUN uv sync --frozen --package seerapi-assets-backend --extra updater --no-dev --no-editable
+
+# Target: updater —— 定时同步资源/补丁仓库并执行原子版本物化。
+FROM python:3.12-slim AS updater
+WORKDIR /app
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=updater-builder /app/.venv /app/.venv
+COPY services/assets-backend/docker/updater/sync-assets.sh /usr/local/bin/sync-assets.sh
+RUN chmod +x /usr/local/bin/sync-assets.sh
+
+CMD ["/bin/sh", "/usr/local/bin/sync-assets.sh"]
+
+# Target: runner（默认构建目标）—— 只读静态图片服务。
 FROM python:3.12-slim AS runner
 WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH" \
@@ -18,7 +43,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
 
 RUN groupadd --system --gid 1001 assets && \
     useradd --system --uid 1001 --gid assets assets
-COPY --from=builder /app/.venv /app/.venv
+COPY --from=server-builder /app/.venv /app/.venv
 
 USER assets
 EXPOSE 8099

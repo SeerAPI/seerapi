@@ -1,6 +1,87 @@
-"""供数据模型与图片服务共享的资源声明，不依赖 ORM 或 Web 框架。"""
+"""供数据模型与图片服务共享的资源声明与素材补丁契约，不依赖 ORM 或 Web 框架。"""
 
-from . import routes
-from .declarations import AssetParameter, AssetRoute
+from . import fingerprint, patches, routes
+from .declarations import (
+    AssetParameter,
+    AssetRoute,
+    ResolvedAssetRoute,
+    match_asset_routes,
+    validate_relative_path,
+)
+from .fingerprint import (
+    DEFAULT_TOLERANCE,
+    CorruptAssetError,
+    FingerprintComparison,
+    FingerprintTolerance,
+    MissingPatchDependencyError,
+    VisualFingerprint,
+    compare_fingerprints,
+    compute_visual_fingerprint,
+    verify_image_strict,
+)
+from .patches import (
+    ASSET_PATCH_REPORT_SCHEMA,
+    ASSET_PATCH_SCHEMA,
+    DEFAULT_MANIFEST_FILENAME,
+    AddMissingPatch,
+    AliasPatch,
+    AssetPatchEntry,
+    AssetPatchEntryResult,
+    AssetPatchError,
+    AssetPatchIssue,
+    AssetPatchManifest,
+    AssetPatchReport,
+    MaterializeAction,
+    ReleaseMaterializationResult,
+    ReplacePatch,
+    SwapPatch,
+    audit_asset_patches,
+    load_asset_patch_manifest,
+    materialize_directory,
+    materialize_release,
+    parse_asset_patch_manifest,
+    plan_asset_patches,
+)
+from .routes import resolve_public_path
 
-__all__ = ['AssetParameter', 'AssetRoute', 'routes']
+__all__ = [
+    'ASSET_PATCH_REPORT_SCHEMA',
+    'ASSET_PATCH_SCHEMA',
+    'DEFAULT_MANIFEST_FILENAME',
+    'DEFAULT_TOLERANCE',
+    'AddMissingPatch',
+    'AliasPatch',
+    'AssetParameter',
+    'AssetPatchEntry',
+    'AssetPatchEntryResult',
+    'AssetPatchError',
+    'AssetPatchIssue',
+    'AssetPatchManifest',
+    'AssetPatchReport',
+    'AssetRoute',
+    'CorruptAssetError',
+    'FingerprintComparison',
+    'FingerprintTolerance',
+    'MaterializeAction',
+    'MissingPatchDependencyError',
+    'ReleaseMaterializationResult',
+    'ReplacePatch',
+    'ResolvedAssetRoute',
+    'SwapPatch',
+    'VisualFingerprint',
+    'audit_asset_patches',
+    'compare_fingerprints',
+    'compute_visual_fingerprint',
+    'fingerprint',
+    'load_asset_patch_manifest',
+    'match_asset_routes',
+    'materialize_directory',
+    'materialize_release',
+    'parse_asset_patch_manifest',
+    'patches',
+    'plan_asset_patches',
+    'resolve_public_path',
+    'routes',
+    'validate_relative_path',
+    'verify_image_strict',
+]

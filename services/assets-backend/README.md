@@ -8,9 +8,9 @@
 
 独立的赛尔号静态图片服务。
 
-基于 FastAPI 与共享路径契约包 `seerapi-assets` 构建，直接读取本地资源仓库中的 PNG 文件并对外提供统一的公开访问路径。不依赖数据库或主 API 服务，可单独部署。
+基于 FastAPI 与共享路径契约包 `seerapi-assets` 构建，读取本地资源目录（纯净上游仓库或经补丁物化后的版本目录）中的 PNG 文件并对外提供统一的公开访问路径。不依赖数据库或主 API 服务，可单独部署。
 
-所有公开路由、参数校验与源文件映射统一定义在 `packages/seerapi-assets/seerapi_assets/routes.py`。
+所有公开路由、参数校验、源文件映射及素材补丁契约统一定义在 `packages/seerapi-assets`。
 
 ## 快速开始
 
@@ -24,24 +24,37 @@ SEERAPI_ASSET_ROOT=/path/to/seer-unity-assets \
   uv run --package seerapi-assets-backend uvicorn seerapi_assets_backend.app:create_default_app --factory --host 127.0.0.1 --port 8099 --reload
 ```
 
-- `SEERAPI_ASSET_ROOT` 指向 `seer-unity-assets` 仓库根目录，默认为当前目录下的 `assets`。
-- 服务允许启动时资源目录尚未创建；每次请求直接读取当前文件，资源更新后无需重启。
+- `SEERAPI_ASSET_ROOT` 可指向纯净的 `seer-unity-assets` 目录，也可指向 `seerapi-assets materialize` 产出的 `served/current` 符号链接（默认为当前目录下的 `assets`）。
+- 服务允许启动时资源目录尚未创建；每次请求都会按当前真实目录读取文件，上游更新或切换版本软链后无需重启。
 - 交互文档：http://127.0.0.1:8099/docs/v2
 - OpenAPI Schema：http://127.0.0.1:8099/docs/v2/openapi.json
 
-### Docker Compose 部署
+### Docker Compose 部署（定时同步 + 补丁物化与原子切换）
 
-Compose 配置包含两个容器：
+Compose 包含两个协作容器，共享同一个宿主机数据目录（`ASSETS_HOST_DIR`）：
 
-- **`assets-server`**：非 root 用户运行，以只读方式挂载资源目录，监听 `8099` 端口。
-- **`assets-updater`**：定时从 Git 仓库拉取最新资源并写入共享目录，内置健康检查（同步失败时保留旧资源继续服务）。
+- **`assets-server`**（基于 `dockerfile` 的 `runner` 目标，精简镜像，不含 `git` 与 `Pillow`）：非 root 用户运行，以只读方式挂载共享目录并将 `SEERAPI_ASSET_ROOT` 指向 `/app/assets/served/current`，动态解析相对软链目标，监听 `8099` 端口。
+- **`assets-updater`**（基于 `dockerfile` 的 `updater` 目标，包含 `git` 与 `seerapi-assets-backend[updater]`）：定时拉取上游资源仓库（`SeerAPI/seer-unity-assets`）与可选补丁仓库（`SeerAPI/patch-sources`），校验视觉指纹并物化版本快照目录，完成后原子切换 `served/current` 相对软链；内置健康检查，任一步失败时保留现有版本继续对外服务。
+
+共享目录布局如下（均位于同一宿主机卷内，确保硬链接零拷贝生效）：
+
+```text
+${ASSETS_HOST_DIR}/
+├── upstream/                        # 上游纯净资源镜像（SeerAPI/seer-unity-assets，永不手改）
+├── patches/                         # 可选的补丁源镜像（SeerAPI/patch-sources，只读 PATCH_SUBDIR）
+└── served/
+    ├── releases/
+    │   └── <upstream_sha>[-<patch_sha>]/  # 物化版本目录（未改动文件硬链接，补丁文件独立复制）
+    ├── current -> releases/<rev>          # 相对符号链接，原子切换
+    └── patch-report.json                  # 最近一次物化的补丁审计报告
+```
 
 在 `services/assets-backend` 目录执行：
 
 ```bash
 cd services/assets-backend
 cp .env.example .env
-# 编辑 .env，至少填写 ASSETS_REPO_URL
+# 编辑 .env，至少填写 ASSETS_REPO_URL；如需启用素材补丁再填写 PATCH_REPO_URL
 docker compose up --build -d
 ```
 
@@ -49,15 +62,23 @@ docker compose up --build -d
 
 | 变量名 | 默认值 | 说明 |
 | --- | --- | --- |
-| `ASSETS_REPO_URL` | *(必填)* | 资源 Git 仓库地址（如 `https://github.com/SeerAPI/seer-unity-assets.git`） |
-| `ASSETS_GIT_REF` | `main` | 跟踪的分支名 |
+| `ASSETS_REPO_URL` | *(必填)* | 上游纯净资源 Git 仓库地址（如 `https://github.com/SeerAPI/seer-unity-assets.git`） |
+| `ASSETS_GIT_REF` | `main` | 资源仓库跟踪的分支名 |
 | `GH_TOKEN` | 空 | 私有仓库访问令牌（推荐只读 fine-grained PAT，仅对 `https://` URL 生效且不落盘） |
+| `PATCH_REPO_URL` | 空 | 可选，补丁 Git 仓库地址（如 `https://github.com/SeerAPI/patch-sources.git`）；留空时仅同步上游资源并做原子版本切换，不应用补丁 |
+| `PATCH_GIT_REF` | `main` | 补丁仓库跟踪分支 |
+| `PATCH_SUBDIR` | `assets` | 补丁仓库内的二进制素材补丁子目录（读取其下的 `manifest.json` 与 `files/`，格式见 `packages/seerapi-assets/README.md`） |
+| `PATCH_GH_TOKEN` | 空 | 补丁仓库专用只读令牌（留空时回退使用 `GH_TOKEN`） |
+| `PATCH_STRICT` | `false` | 存在 `stale`/`expect_mismatch`/`upstream_corrupt` 等补丁告警时是否中止物化（默认 `false`，自动跳过失配补丁并保留其余生效补丁） |
+| `KEEP_RELEASES` | `2` | 保留的物化历史版本目录数量 |
 | `HOST_PORT` | `8099` | 宿主机映射端口 |
-| `ASSETS_HOST_DIR` | `./assets` | 宿主机资源目录路径，首次运行由 `assets-updater` 自动克隆 |
+| `ASSETS_HOST_DIR` | `./assets` | 宿主机共享目录路径（包含 `upstream/`、`patches/`、`served/`） |
 | `PULL_INTERVAL` | `600` | 自动同步间隔（秒） |
 | `GIT_DEPTH` | `1` | 浅克隆深度；设为 `0` 表示拉取完整历史 |
 
-> **说明**：`assets-updater` 通过 `git reset --hard` 原地更新共享目录，不保证多文件跨版本更新的原子性。如需严格的快照一致性，请改用版本目录切换方案。
+> **原子切换与只读安全边界**：`assets-updater` 在 `served/releases/<rev>` 构建完成后通过相对软链原子切换 `served/current`，保证多文件更新与补丁切换的原子性（且不暴露 `.git` 目录）；`assets-server` 按 `SEERAPI_ASSET_ROOT` 当前解析到的真实版本目录提供静态文件服务，禁止通过符号链接或路径穿越读取该版本目录之外的任何文件。
+>
+> **从旧版原地同步升级**：如果宿主机 `ASSETS_HOST_DIR` 根目录是旧版直接克隆的 `.git` 仓库，启动时 `assets-updater` 会明确报错退出以防误覆盖，清空旧目录或更换新的 `ASSETS_HOST_DIR` 后重启即可。
 
 ## 可用路由
 
@@ -137,7 +158,7 @@ docker compose up --build -d
 - **缓存与条件请求**：返回 `ETag`、`Last-Modified` 以及 `Cache-Control: public, max-age=0, must-revalidate`，支持 `304 Not Modified`。
 - **字节范围请求**：支持 HTTP `Range`，返回 `206 Partial Content` 或 `416 Range Not Satisfiable`。
 - **错误响应**：路径参数不符合格式或枚举时返回 `422`；文件缺失或路由未匹配返回 `404`；服务端读取文件失败返回 `500`。
-- **安全边界**：流式发送原始资源二进制，不暴露源目录结构，禁止通过路径穿越或符号链接读取 `SEERAPI_ASSET_ROOT` 以外的文件。
+- **安全边界**：流式发送原始资源二进制，不暴露源目录结构与 `.git` 元数据，禁止通过路径穿越或符号链接读取当前版本目录以外的文件。
 
 ## 嵌入已有应用
 
