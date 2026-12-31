@@ -188,6 +188,10 @@ from seerapi_models.somua import (
     SomuaAbilityTagLink,
     SomuaAchievement,
     SomuaAchievementORM,
+    SomuaAction,
+    SomuaActionORM,
+    SomuaActionSomuaLink,
+    SomuaActionTrigger,
     SomuaAttributeTier,
     SomuaAttributeTierORM,
     SomuaGene,
@@ -2016,4 +2020,56 @@ def filter_somua_achievement(
         )
     if query.type_id is not None:
         statement = statement.where(SomuaAchievementORM.type_id == query.type_id)
+    return statement
+
+
+class SomuaActionQuery(ListQuery):
+    """苏摩互动动作列表筛选。"""
+
+    trigger_type: SomuaActionTrigger | None = Field(
+        default=None, description='互动触发类型'
+    )
+    expression: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=50,
+        description='Spine 表情动画名（精确匹配，如 happy、power、sad、pain）',
+    )
+    text: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description='台词包含的文本（% 和 _ 按普通字符匹配）',
+    )
+    somua_id: int | None = Field(
+        default=None,
+        description='限定触发方苏摩 ID；只匹配明确限定该苏摩的互动动作',
+    )
+    target_somua_id: int | None = Field(
+        default=None, description='相遇或彩蛋目标苏摩 ID'
+    )
+
+
+@resource_query(SomuaAction)
+def filter_somua_action(
+    statement: SelectOfScalar[SomuaActionORM], query: SomuaActionQuery
+) -> SelectOfScalar[SomuaActionORM]:
+    if query.trigger_type is not None:
+        statement = statement.where(SomuaActionORM.trigger_type == query.trigger_type)
+    if query.expression is not None:
+        statement = statement.where(SomuaActionORM.expression == query.expression)
+    if query.text is not None:
+        statement = statement.where(
+            col(SomuaActionORM.text).contains(query.text, autoescape=True)
+        )
+    if query.somua_id is not None:
+        statement = statement.where(
+            col(SomuaActionORM.somua_links).any(
+                SomuaActionSomuaLink.somua_id == query.somua_id
+            )
+        )
+    if query.target_somua_id is not None:
+        statement = statement.where(
+            SomuaActionORM.target_somua_id == query.target_somua_id
+        )
     return statement

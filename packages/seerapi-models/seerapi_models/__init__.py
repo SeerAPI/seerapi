@@ -248,6 +248,10 @@ from .somua import (
     SomuaAchievementORM,
     SomuaAchievementType,
     SomuaAchievementTypeORM,
+    SomuaAction,
+    SomuaActionORM,
+    SomuaActionSomuaLink,
+    SomuaActionTrigger,
     SomuaAttributeLevels,
     SomuaAttributeTier,
     SomuaAttributeTierORM,
@@ -285,6 +289,7 @@ Factor.model_rebuild()
 SomuaGene.model_rebuild()
 SomuaSoulmark.model_rebuild()
 Somua.model_rebuild()
+SomuaAction.model_rebuild()
 PetPartnerMember.model_rebuild()
 PetPartner.model_rebuild()
 Pet.model_rebuild()
@@ -499,6 +504,10 @@ __all__ = [
     'SomuaAchievementORM',
     'SomuaAchievementType',
     'SomuaAchievementTypeORM',
+    'SomuaAction',
+    'SomuaActionORM',
+    'SomuaActionSomuaLink',
+    'SomuaActionTrigger',
     'SomuaAttributeLevels',
     'SomuaAttributeTier',
     'SomuaAttributeTierORM',
