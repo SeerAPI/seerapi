@@ -1,3 +1,4 @@
+from enum import StrEnum
 from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
@@ -10,6 +11,14 @@ from seerapi_models.core.assets import AssetPathField
 
 if TYPE_CHECKING:
     from . import Pet, PetORM
+
+
+class PetSkinCardShopStatus(StrEnum):
+    """精灵皮肤在礼卡商店中的上架状态。"""
+
+    permanent = 'permanent'
+    limited_return = 'limited_return'
+    unlisted = 'unlisted'
 
 
 class PetSkinSeries(BaseResModel):
@@ -90,7 +99,15 @@ class PetSkinBase(BaseResModel):
     )
     card_price: int | None = Field(
         default=None,
-        description='该皮肤使用礼卡购买时的价格，当皮肤未上架礼卡商店时为null',
+        description='该皮肤使用礼卡购买时的价格（存在多条定价记录时取最低正值），包含常驻礼卡商店、旧版限时回归及未上架的历史定价，未配置时为 null；判断当前是否常驻礼卡商店在售请使用 card_shop_status',
+    )
+    original_card_price: int | None = Field(
+        default=None,
+        description='该皮肤在礼卡商店打折前的原价，仅在存在高于 card_price 的折前原价时有值（目前仅见于旧版限时回归与未上架记录），其余情况为 null',
+    )
+    card_shop_status: PetSkinCardShopStatus | None = Field(
+        default=None,
+        description='该皮肤在礼卡商店中的上架状态：permanent=常驻礼卡商店在售（无钻石直售价的常驻礼卡页签），limited_return=旧版限时回归（新版皮肤商店已不再展示），unlisted=未上架；未配置礼卡价格时为 null',
     )
     diamond_price: int | None = Field(
         default=None,
@@ -106,7 +123,7 @@ class PetSkinBase(BaseResModel):
     )
     ticket_num: int | None = Field(
         default=None,
-        description='该皮肤在神秘屋购买时可使用的优惠券数量，当皮肤未上架神秘屋时为null',
+        description='该皮肤在神秘屋购买时可使用的风尚券（道具 ID 1727935）数量上限，每张固定抵扣 10 钻石，抵扣后实付最低可为 0；当皮肤未上架神秘屋时为 null',
     )
 
     @classmethod
