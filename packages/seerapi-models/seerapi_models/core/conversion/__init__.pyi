@@ -45,6 +45,7 @@ from seerapi_models.pet import petbook as _pet_petbook
 from seerapi_models.pet import soulmark as _pet_soulmark
 from seerapi_models.somua import ability as _somua_ability
 from seerapi_models.somua import achievement as _somua_achievement
+from seerapi_models.somua import action as _somua_action
 from seerapi_models.somua import attribute_tier as _somua_attribute_tier
 from seerapi_models.somua import gene as _somua_gene
 from seerapi_models.somua import nature as _somua_nature
@@ -1748,6 +1749,24 @@ async def to_api(
     asset_base_urls: Mapping[AssetPlatform, str] | None = None,
     include_asset_urls: bool = True,
 ) -> list[_somua_achievement.SomuaAchievementType]: ...
+
+@overload
+async def to_api(
+    source: _somua_action.SomuaActionORM,
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> _somua_action.SomuaAction: ...
+
+@overload
+async def to_api(
+    source: Sequence[_somua_action.SomuaActionORM],
+    *,
+    session: AsyncSession | None = None,
+    asset_base_urls: Mapping[AssetPlatform, str] | None = None,
+    include_asset_urls: bool = True,
+) -> list[_somua_action.SomuaAction]: ...
 
 @overload
 async def to_api(

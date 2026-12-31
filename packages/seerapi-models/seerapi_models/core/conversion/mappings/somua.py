@@ -13,6 +13,8 @@ from seerapi_models.somua import (
     SomuaAchievementORM,
     SomuaAchievementType,
     SomuaAchievementTypeORM,
+    SomuaAction,
+    SomuaActionORM,
     SomuaAttributeLevels,
     SomuaAttributeTier,
     SomuaAttributeTierORM,
@@ -263,4 +265,39 @@ register(
         ),
     ),
     build=convert_somua,
+)
+
+
+def convert_somua_action(source: SomuaActionORM) -> SomuaAction:
+    somuas = [
+        ResourceRef.from_model(
+            Somua,
+            id=loaded_id(link, source, 'somua_links', 'somua_id'),
+        )
+        for link in ordered(source.somua_links, 'position', source, 'somua_links')
+    ]
+    return SomuaAction(
+        id=source.id,
+        trigger_type=source.trigger_type,
+        expression=source.expression,
+        text=source.text,
+        somuas=somuas or None,
+        target_somua=ResourceRef.from_model(
+            Somua,
+            id=required(source.target_somua_id, source, 'target_somua_id'),
+        )
+        if source.target_somua_id is not None
+        else None,
+    )
+
+
+register(
+    SomuaActionORM,
+    plan=ConversionPlan(
+        fields=('target_somua_id',),
+        relations=(
+            Relation('somua_links', ConversionPlan(fields=('position', 'somua_id'))),
+        ),
+    ),
+    build=convert_somua_action,
 )

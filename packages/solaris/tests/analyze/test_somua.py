@@ -9,6 +9,8 @@ from seerapi_models import (
     SomuaAbilityKind,
     SomuaAbilityORM,
     SomuaAchievementORM,
+    SomuaActionORM,
+    SomuaActionTrigger,
     SomuaAttributeTierORM,
     SomuaGeneORM,
     SomuaMainAttribute,
@@ -494,6 +496,40 @@ def _make_store() -> SourceStore:
                     }
                 ]
             },
+            'dangoAction.json': {
+                'data': [
+                    {
+                        'id': 1,
+                        'action_team': 1,
+                        'action': 'happy',
+                        'describ': '今天天气真好！',
+                        'dango_id': None,
+                        'limit_dango': 0,
+                        'limit_type': 1,
+                        'value': 30,
+                    },
+                    {
+                        'id': 127,
+                        'action_team': 2,
+                        'action': 'power',
+                        'describ': '遇到大块头了！',
+                        'dango_id': [1],
+                        'limit_dango': 50,
+                        'limit_type': 1,
+                        'value': 30,
+                    },
+                    {
+                        'id': 204,
+                        'action_team': 3,
+                        'action': '',
+                        'describ': '别戳我啦~',
+                        'dango_id': [67],
+                        'limit_dango': 0,
+                        'limit_type': 1,
+                        'value': 30,
+                    },
+                ]
+            },
         }
     )
 
@@ -724,6 +760,35 @@ def test_somua_analyzer_and_to_api_roundtrip(tmp_path) -> None:
                 assert ach.type.id == 1
                 assert ach.type.name == '基因血统'
                 assert ach.icon_path == 'somua/achievement/1.png'
+
+                # 互动动作（通用定时、限定相遇彩蛋、无表情点击反馈）
+                act1_orm = await session.get(SomuaActionORM, 1)
+                assert act1_orm is not None
+                act1 = await to_api(act1_orm, session=session)
+                assert act1.trigger_type is SomuaActionTrigger.interval
+                assert act1.expression == 'happy'
+                assert act1.text == '今天天气真好！'
+                assert act1.somuas is None
+                assert act1.target_somua is None
+
+                act2_orm = await session.get(SomuaActionORM, 127)
+                assert act2_orm is not None
+                act2 = await to_api(act2_orm, session=session)
+                assert act2.trigger_type is SomuaActionTrigger.meet
+                assert act2.expression == 'power'
+                assert act2.somuas is not None
+                assert [ref.id for ref in act2.somuas] == [1]
+                assert act2.target_somua is not None
+                assert act2.target_somua.id == 50
+
+                act3_orm = await session.get(SomuaActionORM, 204)
+                assert act3_orm is not None
+                act3 = await to_api(act3_orm, session=session)
+                assert act3.trigger_type is SomuaActionTrigger.click
+                assert act3.expression is None
+                assert act3.somuas is not None
+                assert [ref.id for ref in act3.somuas] == [67]
+                assert act3.target_somua is None
         finally:
             await async_engine.dispose()
 
@@ -758,4 +823,5 @@ def test_somua_analyzer_sqlalchemy_and_bulk_counts(tmp_path) -> None:
         assert len(session.exec(select(SomuaGeneORM)).all()) == 2
         assert len(session.exec(select(SomuaRankingORM)).all()) == 2
         assert len(session.exec(select(SomuaAchievementORM)).all()) == 1
+        assert len(session.exec(select(SomuaActionORM)).all()) == 3
     engine.dispose()

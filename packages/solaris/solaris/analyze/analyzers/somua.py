@@ -11,6 +11,9 @@ from seerapi_models.somua import (
     SomuaAbilityTagORM,
     SomuaAchievementORM,
     SomuaAchievementTypeORM,
+    SomuaActionORM,
+    SomuaActionSomuaLink,
+    SomuaActionTrigger,
     SomuaAttributeTierORM,
     SomuaCombatStyleORM,
     SomuaGeneORM,
@@ -29,6 +32,7 @@ from solaris.analyze.base import BaseDataSourceAnalyzer, DataImportConfig
 from solaris.analyze.bulk_sqlite import build_record
 
 if TYPE_CHECKING:
+    from seer_config_parser.parsers.dango_action import DangoActionConfig
     from seer_config_parser.parsers.somua_achievement import (
         SomuaAchievementConfig,
     )
@@ -93,6 +97,12 @@ _STACK_RULE_MAP: dict[str, SomuaStackRule] = {
     'replaceStronger': SomuaStackRule.replace_stronger,
 }
 
+_ACTION_TRIGGER_MAP: dict[int, SomuaActionTrigger] = {
+    1: SomuaActionTrigger.interval,
+    2: SomuaActionTrigger.meet,
+    3: SomuaActionTrigger.click,
+}
+
 SOMUA_ACHIEVEMENT_TYPES: tuple[tuple[int, str], ...] = (
     (1, '基因血统'),
     (2, '世代传承'),
@@ -144,7 +154,7 @@ def _extract_available_parts(row: 'SomuaModelInfo') -> list[SomuaPartSlot]:
 
 
 class SomuaAnalyzer(BaseDataSourceAnalyzer):
-    """解析苏摩系统核心配置（图鉴品种、魂印、性格、特质、属性档位、战斗状态、基因、段位与徽章成就）。"""
+    """解析苏摩系统核心配置（图鉴品种、魂印、性格、特质、属性档位、战斗状态、基因、段位、徽章成就与互动动作）。"""
 
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
@@ -158,6 +168,7 @@ class SomuaAnalyzer(BaseDataSourceAnalyzer):
                 'SomuaGeneConfig.json',
                 'SomuaRankingConfig.json',
                 'SomuaAchievementConfig.json',
+                'dangoAction.json',
             )
         )
 
@@ -184,6 +195,7 @@ class SomuaAnalyzer(BaseDataSourceAnalyzer):
         self._add_genes(session)
         self._add_rankings(session)
         self._add_achievements(session)
+        self._add_actions(session)
 
     def _add_attribute_tiers(
         self, session: Session
@@ -535,5 +547,38 @@ class SomuaAnalyzer(BaseDataSourceAnalyzer):
                     desc=row['desc'],
                     condition=row['condition'],
                     type_id=row['type'],
+                )
+            )
+
+    def _add_actions(self, session: Session) -> None:
+        config: 'DangoActionConfig' = self._get_data('unity', 'dangoAction.json')
+        for row in config['data']:
+            trigger_type = _ACTION_TRIGGER_MAP.get(row['action_team'])
+            if trigger_type is None:
+                raise ValueError(
+                    f'未知的苏摩互动动作触发类型：id={row["id"]}, action_team={row["action_team"]}'
+                )
+            expression = row['action'].strip() or None
+            target_somua_id = row['limit_dango'] or None
+            somua_ids = list(dict.fromkeys(row['dango_id'])) if row['dango_id'] else []
+            session.add(
+                build_record(
+                    session,
+                    SomuaActionORM,
+                    id=row['id'],
+                    trigger_type=trigger_type,
+                    expression=expression,
+                    text=row['describ'],
+                    target_somua_id=target_somua_id,
+                    somua_links=[
+                        build_record(
+                            session,
+                            SomuaActionSomuaLink,
+                            action_id=row['id'],
+                            somua_id=somua_id,
+                            position=pos,
+                        )
+                        for pos, somua_id in enumerate(somua_ids)
+                    ],
                 )
             )
