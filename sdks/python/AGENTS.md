@@ -2,10 +2,10 @@
 
 `seerapi2`（发行名 `seerapi2`）：SeerAPI V2 的自动生成式异步 Python SDK，附 `seerapi2` CLI（紧凑 JSON 输出，面向脚本和 LLM）。
 
-## 阶段：V2 beta 预发布中（正式版未发布）
+## 阶段：V2 正式版（200.0.0）
 
 - 已完成 V2 重写：由 OpenAPI 3.1 契约自动生成资源子客户端、客户端绑定模型（`.assets`）与静态注册表。
-- 当前版本为 `200.0.0b3`（已打全量预发布标签 `v200.0.0b3`，实时版本见 [pyproject.toml](pyproject.toml)），`pyproject.toml` 对 `seerapi-models` 的约束为 `>=200.0.0b3,<201.0.0`；发布与版本变更由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
+- 当前版本为 `200.0.0`（实时版本见 [pyproject.toml](pyproject.toml)），`pyproject.toml` 对 `seerapi-models` 的约束为 `>=200.0.0,<201.0.0`；发布与版本变更由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
 
 ## 结构
 

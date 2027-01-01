@@ -5,7 +5,7 @@
 ## 阶段：V2 新增包，独立 CalVer 发布线
 
 - 独立版本线与标签：CalVer `YYYY.M.D`，标签 `seer-config-parser/vYYYY.M.D`；根仓库的 `v*` 标签**不会**发布本包。
-- 当前版本为 `2026.12.25`（已打标签 `seer-config-parser/v2026.12.25`，此前为 `seer-config-parser/v2026.12.18`；实时版本见 [pyproject.toml](pyproject.toml)）。
+- 当前版本为 `2026.12.31`（已打标签 `seer-config-parser/v2026.12.31`；实时版本见 [pyproject.toml](pyproject.toml)）。
 
 发布由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
 

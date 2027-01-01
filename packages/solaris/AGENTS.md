@@ -2,14 +2,14 @@
 
 `solaris`（发行名 `seerapi-solaris`）：把 `source/` 下的赛尔号客户端配置整理成一份 SQLite 数据快照。
 
-## 阶段：V2 beta 预发布中（正式版未发布）
+## 阶段：V2 正式版（200.0.0）
 
 V2 已把执行模型从「分析器返回 API 模型 → 多格式输出」改为「分析器直接写 ORM → 单事务快照」：
 
 - `solaris/analyze/output/`（JSON / DB / OpenAPI / Schema 输出）已删除。
 - `solaris/parse/` 已拆到独立的 `seer-config-parser` 包，本包不再有 `parse` 命令。
 - 当前只有 `solaris data` 一个子命令。
-- 当前版本为 `200.0.0b3`（已打全量预发布标签 `v200.0.0b3`，此前另有单包标签 `solaris/200.0.0b2`；实时版本见 [pyproject.toml](pyproject.toml)）。发布与版本变更由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
+- 当前版本为 `200.0.0`（实时版本见 [pyproject.toml](pyproject.toml)）。发布与版本变更由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
 
 ## 命令
 

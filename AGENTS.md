@@ -2,13 +2,13 @@
 
 赛尔号游戏数据开放 API 平台。数据链路：客户端配置 → 解析 → SQLite 快照 → API 模型 → 多语言 SDK。
 
-## 当前阶段：V2 beta 预发布中（正式版未发布）
+## 当前阶段：V2 正式版（200.0.0）
 
-`v2` 分支为 V2 主开发线，已进入 beta 预发布阶段；正式版 `200.0.0` 尚未发布（`main` 分支上仍为 v1，`1xx` 版本号、`/v1/` API）。
+`v2` 分支为 V2 主开发线，已进入正式版 `200.0.0`（`main` 分支上仍为 v1，`1xx` 版本号、`/v1/` API）。
 
-- **统一版本线**：`seerapi-assets`、`seerapi-models`、`seerapi-solaris`、`seerapi2`、`@seerapi/client-v2`、`seerapi-backend`、`seerapi-assets-backend` 及根 `pyproject.toml` 当前均为 `200.0.0b3`（TS SDK `package.json` 为 `200.0.0-beta3`），已打全量预发布标签 `v200.0.0b3`（此前另有单包标签 `seerapi-models/v200.0.0b2`、`solaris/200.0.0b2`）。
-- **独立 CalVer 版本线**：`seer-config-parser` 当前为 `2026.12.25`，已打标签 `seer-config-parser/v2026.12.25`（此前为 `seer-config-parser/v2026.12.18`）；根 `v*` 标签不包含该包。
-- **未发版提交与版本核对**：`v2` 分支在 `v200.0.0b3`（`seer-config-parser` 在 `v2026.12.25`）之后仍有未发版提交；具体版本以各包 `pyproject.toml` / `package.json` 为准，注 `release-ts.yml` 对全量标签 `v*` 做严格字符串匹配，`@seerapi/client-v2` 的 `200.0.0-beta3` 与 `v200.0.0b3` 存在格式差异且仓库暂无 `client-v2/*` 标签。
+- **统一版本线**：`seerapi-assets`、`seerapi-models`、`seerapi-solaris`、`seerapi2`、`@seerapi/client-v2`、`seerapi-backend`、`seerapi-assets-backend` 及根 `pyproject.toml` 当前均为 `200.0.0`（对应全量发布标签 `v200.0.0`）。
+- **独立 CalVer 版本线**：`seer-config-parser` 当前为 `2026.12.31`，已打标签 `seer-config-parser/v2026.12.31`；根 `v*` 标签不包含该包。
+- **版本核对**：具体版本始终以各包 `pyproject.toml` / `package.json` 为准；`release-python.yml`、`release-ts.yml` 与 `release-docker.yml` 对全量标签 `v*` 均执行版本号严格匹配校验。
 - **发布与文档流水线**：Python（`release-python.yml`）、TS（`release-ts.yml`）、Docker（`release-docker.yml`）与文档部署（`deploy-docs.yml`）工作流均已就绪。
 
 因此：

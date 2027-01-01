@@ -2,7 +2,7 @@
 
 `seerapi_models`（发行名 `seerapi-models`）：所有数据的唯一形状来源。V2 起每个资源同时定义 **ORM 模型** 与 **API 模型**，二者由统一的 `to_api()` 转换。
 
-> 当前处于 V2 beta 预发布阶段（正式版未发布；已打全量预发布标签 `v200.0.0b3`，此前另有单包标签 `seerapi-models/v200.0.0b2`，实时版本见 [pyproject.toml](pyproject.toml)）。发布与版本变更由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
+> 当前为 V2 正式版 `200.0.0`（实时版本见 [pyproject.toml](pyproject.toml)）。发布与版本变更由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
 
 **按需查阅 [docs/model-design.md](docs/model-design.md)**：新建模型、源表重构与多态拆分、编写主键/特殊来源字段描述、处理字段命名或改名、排查 ORM 隐蔽类型约定时先读对应章节。
 

@@ -2,9 +2,9 @@
 
 `@seerapi/client-v2`：SeerAPI 的 TypeScript SDK。两部分都是生成物——`src/client` 来自 OpenAPI（`@hey-api/openapi-ts`），`src/db` 来自 SQLite schema（`drizzle-kit pull`）。
 
-## 阶段：V2 beta 预发布中（正式版未发布）
+## 阶段：V2 正式版（200.0.0）
 
-- 当前版本为 `200.0.0-beta3`（实时版本见 [package.json](package.json)）；仓库已打全量预发布标签 `v200.0.0b3`，暂无 `client-v2/*` 标签，且 `release-ts.yml` 对标签版本与 `package.json` 的 `version` 做严格相等校验（`200.0.0b3` ≠ `200.0.0-beta3`）。
+- 当前版本为 `200.0.0`（实时版本见 [package.json](package.json)），与全量发布标签 `v200.0.0` 的 `release-ts.yml` 版本校验保持一致。
 - 仓库中已提交的 `src/db` 已同步至 V2 SQLite schema（`ac6069e`），`src/client` 仍是 v1 契约的产物；V2 OpenAPI 现已可通过根脚本 `scripts/export_openapi.py`（从 `seerapi-backend` 内存导出到 `output/v2/openapi.json`）与 `scripts/create_schema_db.py` 产出，CI、发布流水线与根 `pnpm run build:ts` 均基于 V2 契约构建。
 - 发布由维护者人工决定，见根 [AGENTS.md](../../AGENTS.md)。
 
