@@ -19,6 +19,7 @@ def _make_pet_analyzer() -> PetAnalyzer:
             'pvp_ban_expert.json': {'data': []},
             'pvp_vote.json': {'data': []},
             'pvpCostMode_cost.json': {'item': []},
+            'petCompositio.json': {'data': []},
         },
     )
     analyzer = PetAnalyzer(store)

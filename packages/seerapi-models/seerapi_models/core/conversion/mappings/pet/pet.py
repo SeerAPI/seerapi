@@ -208,6 +208,24 @@ def convert_pet(source: PetORM) -> 'Pet':
         )
         if source.partner_member is not None
         else None,
+        main_form=ResourceRef.from_model(
+            Pet, id=required(source.main_form_id, source, 'main_form_id')
+        )
+        if source.main_form_id is not None
+        else None,
+        forms=[
+            ResourceRef.from_model(
+                Pet, id=loaded_id(item, source, 'main_form.form_members', 'id')
+            )
+            for item in ordered(
+                required(source.main_form, source, 'main_form').form_members,
+                'form_index',
+                source,
+                'main_form.form_members',
+            )
+        ]
+        if source.main_form_id is not None
+        else [],
     )
 
 
@@ -220,6 +238,7 @@ register(
             'peak_pool_id',
             'peak_expert_pool_id',
             'peak_cost_pool_id',
+            'main_form_id',
         ),
         relations=(
             Relation('skill_links'),
@@ -229,6 +248,18 @@ register(
             Relation('archive_story', REFERENCE),
             Relation('advance', REFERENCE),
             Relation('partner_member', ConversionPlan(fields=('partner_id',))),
+            Relation(
+                'main_form',
+                ConversionPlan(
+                    fields=('id',),
+                    relations=(
+                        Relation(
+                            'form_members', ConversionPlan(fields=('id', 'form_index'))
+                        ),
+                    ),
+                ),
+                when=lambda source: source.main_form_id is not None,
+            ),
             Relation('base_stats'),
             Relation('yielding_ev'),
             Relation('diy_stats'),
