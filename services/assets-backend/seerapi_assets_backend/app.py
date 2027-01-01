@@ -12,6 +12,7 @@ from fastapi import Path as PathParameter
 from fastapi.staticfiles import StaticFiles
 from scalar_fastapi import add_scalar_reference
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import Scope
 
 from seerapi_assets import AssetRoute
 from seerapi_assets.routes import ASSET_ROUTES
@@ -108,8 +109,29 @@ def _build_asset_openapi_tags() -> list[dict[str, str]]:
     return tags
 
 
+class _DynamicAssetFiles:
+    """按 asset_root 当前真实路径缓存 StaticFiles，支持原子软链版本切换。"""
+
+    def __init__(self, asset_root: str | Path) -> None:
+        self._root = Path(asset_root)
+        # 用单个不可变元组保存 (resolved_dir, StaticFiles)，避免多线程下读写撕裂。
+        self._cache: tuple[Path, StaticFiles] | None = None
+
+    def _current_files(self) -> StaticFiles:
+        resolved = self._root.resolve()
+        cache = self._cache
+        if cache is None or cache[0] != resolved:
+            files = StaticFiles(directory=resolved, check_dir=False)
+            self._cache = (resolved, files)
+            return files
+        return cache[1]
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        return await self._current_files().get_response(path, scope)
+
+
 def _create_endpoint(
-    route: AssetRoute, files: StaticFiles
+    route: AssetRoute, files: _DynamicAssetFiles
 ) -> Callable[..., Awaitable[Response]]:
     async def get_asset(request: Request, **parameters: str) -> Response:
         try:
@@ -155,8 +177,11 @@ def _create_endpoint(
 
 
 def create_app(asset_root: str | Path) -> FastAPI:
-    """asset_root 指向资源仓库根目录；允许同步容器稍后创建该目录。"""
-    files = StaticFiles(directory=Path(asset_root).resolve(), check_dir=False)
+    """asset_root 可指向普通资源目录或物化产出的 current 符号链接。
+
+    允许同步容器稍后创建目录或原子切换版本软链；服务无需重启即可感知新版本。
+    """
+    files = _DynamicAssetFiles(asset_root)
     app = FastAPI(
         title='SeerAPI 二进制资源访问接口',
         summary=API_SUMMARY,

@@ -74,6 +74,29 @@ class TestSourceStorePatchEngine:
         with pytest.raises(SourcePatchError, match=r'unity/skillEffect\.json'):
             SourceStore(settings, strict_patches=True)
 
+    def test_scan_patch_dir_ignores_assets_patch_directory(self, tmp_path: Path):
+        settings = _make_disk_dirs(tmp_path)
+        assets_dir = settings.PATCH_DIR / 'assets'
+        assets_dir.mkdir()
+        # 即使 assets/ 下存在包含 target/ops 或非数据补丁格式的 JSON，也不应被 SourceStore 误解析。
+        (assets_dir / 'manifest.json').write_text(
+            json.dumps(
+                {
+                    'schema': 'seerapi-asset-patch/v1',
+                    'patches': [],
+                }
+            ),
+            encoding='utf-8',
+        )
+        (assets_dir / 'ignored_even_with_target_ops.json').write_text(
+            json.dumps({'target': 'invalid', 'ops': 'invalid'}),
+            encoding='utf-8',
+        )
+
+        store = SourceStore(settings, strict_patches=True)
+        assert store.patch_report.issues == []
+        assert store.patch_report.applications == []
+
     def test_missing_path_warns_or_raises_when_strict(self):
         patch = {
             'type': 'unity',

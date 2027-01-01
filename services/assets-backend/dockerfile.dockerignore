@@ -13,6 +13,7 @@
 !services/*/pyproject.toml
 !services/assets-backend/LICENSE
 !services/assets-backend/README.md
+!services/assets-backend/docker/updater/sync-assets.sh
 !services/assets-backend/seerapi_assets_backend/**
 **/__pycache__/
 **/*.pyc

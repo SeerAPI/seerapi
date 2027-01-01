@@ -17,6 +17,9 @@ dependencies = [
     "scalar-fastapi>=1.15.0",
 ]
 
+[project.optional-dependencies]
+updater = ["seerapi-assets[patch]>=200.0.0b3,<201.0.0"]
+
 [dependency-groups]
 dev = ["pytest>=9.0.1", "httpx2>=2.9.1"]
 

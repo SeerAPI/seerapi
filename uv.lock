@@ -1614,6 +1614,15 @@ name = "seerapi-assets"
 version = "200.0.0b3"
 source = { editable = "packages/seerapi-assets" }
 
+[package.optional-dependencies]
+patch = [
+    { name = "pillow" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pillow", marker = "extra == 'patch'", specifier = ">=11.0" }]
+provides-extras = ["patch"]
+
 [[package]]
 name = "seerapi-assets-backend"
 version = "200.0.0b3"
@@ -1623,6 +1632,11 @@ dependencies = [
     { name = "scalar-fastapi" },
     { name = "seerapi-assets" },
     { name = "uvicorn" },
+]
+
+[package.optional-dependencies]
+updater = [
+    { name = "seerapi-assets", extra = ["patch"] },
 ]
 
 [package.dev-dependencies]
@@ -1636,8 +1650,10 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.162,<1.0" },
     { name = "scalar-fastapi", specifier = ">=1.15.0" },
     { name = "seerapi-assets", editable = "packages/seerapi-assets" },
+    { name = "seerapi-assets", extras = ["patch"], marker = "extra == 'updater'", editable = "packages/seerapi-assets" },
     { name = "uvicorn", specifier = ">=0.30,<1.0" },
 ]
+provides-extras = ["updater"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1747,8 +1763,8 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
     { name = "seer-config-parser" },
-    { name = "seerapi-assets" },
-    { name = "seerapi-assets-backend" },
+    { name = "seerapi-assets", extra = ["patch"] },
+    { name = "seerapi-assets-backend", extra = ["updater"] },
     { name = "seerapi-backend", extra = ["updater"] },
     { name = "seerapi-models" },
     { name = "seerapi-solaris" },
@@ -1777,8 +1793,8 @@ dev = [
     { name = "pytest", specifier = ">=9.0.1" },
     { name = "ruff", specifier = ">=0.13.0" },
     { name = "seer-config-parser", editable = "packages/seer-config-parser" },
-    { name = "seerapi-assets", editable = "packages/seerapi-assets" },
-    { name = "seerapi-assets-backend", editable = "services/assets-backend" },
+    { name = "seerapi-assets", extras = ["patch"], editable = "packages/seerapi-assets" },
+    { name = "seerapi-assets-backend", extras = ["updater"], editable = "services/assets-backend" },
     { name = "seerapi-backend", extras = ["updater"], editable = "services/seerapi-backend" },
     { name = "seerapi-models", editable = "packages/seerapi-models" },
     { name = "seerapi-solaris", editable = "packages/solaris" },

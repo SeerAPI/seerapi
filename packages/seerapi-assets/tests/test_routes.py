@@ -6,7 +6,13 @@ from string import Formatter
 
 import pytest
 
-from seerapi_assets import AssetParameter, AssetRoute, routes
+from seerapi_assets import (
+    AssetParameter,
+    AssetRoute,
+    resolve_public_path,
+    routes,
+    validate_relative_path,
+)
 
 
 def _extract_placeholders(template: str) -> tuple[str, ...]:
@@ -134,3 +140,74 @@ def test_custom_route_without_value_maps():
     )
     assert route.template(id='{icon_id}') == 'custom/{icon_id}.png'
     assert route.source_path(id='42') == 'assets/custom/42.png'
+
+
+@pytest.mark.parametrize('route', routes.ASSET_ROUTES, ids=lambda r: r.name)
+def test_resolve_public_path_round_trips_every_route(route: AssetRoute):
+    examples = {param.name: param.example for param in route.parameters}
+    enumerated_params = [param for param in route.parameters if param.values]
+    combos = (
+        list(product(*(param.values for param in enumerated_params)))
+        if enumerated_params
+        else [()]
+    )
+    for combo in combos:
+        params = dict(examples)
+        for param, value in zip(enumerated_params, combo, strict=True):
+            params[param.name] = value
+        public_path = route.template(**params)
+        resolved = resolve_public_path(public_path)
+        assert resolved.route == route
+        assert resolved.public_path == public_path
+        assert resolved.parameters == params
+        assert resolved.source_path == route.source_path(**params)
+
+
+def test_resolve_public_path_respects_effect_route_precedence():
+    assert resolve_public_path('effect/abnormal/12.png').route == routes.ABNORMAL_ICON
+    assert resolve_public_path('effect/sign/107_9.png').route == routes.SIGN_ICON
+    assert resolve_public_path('effect/buff/7.png').route == routes.BUFF_ICON
+    assert resolve_public_path('effect/bossbuff/18.png').route == routes.BUFF_ICON
+
+
+@pytest.mark.parametrize(
+    'bad_path',
+    [
+        '',
+        '/pet/1/head.png',
+        'pet/1/head.png/',
+        'pet//head.png',
+        'pet/../head.png',
+        'pet/1/head.png\n',
+        'pet/-1/head.png',
+        'pet/abc/head.png',
+        'pet/１/head.png',
+        'pet/gender/3.png',
+        'item/7/123.png',
+        'effect/unknown/123.png',
+        'effect/sign/1_2_3.png',
+        'mintmark/1.png.png',
+        'pet/1/head.jpg',
+        'newseer/assets/art/ui/assets/pet/head/1.png',
+    ],
+)
+def test_resolve_public_path_rejects_invalid_paths(bad_path: str):
+    with pytest.raises(ValueError, match=r'相对路径|未匹配任何已注册资源路由'):
+        resolve_public_path(bad_path)
+
+
+def test_validate_relative_path_rejects_traversal_and_special_chars():
+    assert validate_relative_path('files/pet/head/1.png') == 'files/pet/head/1.png'
+    for invalid in (
+        '',
+        '/abs/path.png',
+        '../escape.png',
+        'a/./b.png',
+        'a\\b.png',
+        'a:b.png',
+        'a?b.png',
+        'a#b.png',
+        'a\x00b.png',
+    ):
+        with pytest.raises(ValueError, match='相对路径'):
+            validate_relative_path(invalid)

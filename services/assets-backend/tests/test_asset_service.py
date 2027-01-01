@@ -276,3 +276,110 @@ def test_openapi_uses_runtime_constraints_and_binary_responses(client):
     assert '/docs/v2/openapi.json' in docs_response.text
     for legacy_path in ('/docs', '/doc', '/openapi', '/openapi.json', '/redoc'):
         assert client.get(legacy_path).status_code == 404
+
+
+def test_dynamic_root_tracks_atomic_release_symlink_switch(tmp_path):
+    """验证 assets-server 无需重启即可感知原子版本软链切换且不触发错误 304。"""
+    PIL = pytest.importorskip('PIL')
+    from io import BytesIO
+    import json
+
+    from PIL import Image
+
+    from seerapi_assets import (
+        ASSET_PATCH_SCHEMA,
+        compute_visual_fingerprint,
+        materialize_release,
+        resolve_public_path,
+    )
+
+    def _solid_png(color: tuple[int, int, int, int]) -> bytes:
+        buf = BytesIO()
+        Image.new('RGBA', (32, 32), color).save(buf, format='PNG')
+        return buf.getvalue()
+
+    assert PIL is not None
+    upstream = tmp_path / 'upstream'
+    patch_root = tmp_path / 'patch' / 'assets'
+    served = tmp_path / 'served'
+    (patch_root / 'files').mkdir(parents=True)
+
+    img_101_wrong = _solid_png((220, 20, 20, 255))
+    img_102_wrong = _solid_png((20, 80, 220, 255))
+    img_sup = _solid_png((20, 200, 80, 255))
+    img_official_sup = _solid_png((230, 200, 30, 255))
+
+    src_101 = upstream / resolve_public_path('pet/101/head.png').source_path
+    src_102 = upstream / resolve_public_path('pet/102/head.png').source_path
+    src_sup = upstream / resolve_public_path('pet/5432/head.png').source_path
+    src_101.parent.mkdir(parents=True)
+    src_101.write_bytes(img_101_wrong)
+    src_102.write_bytes(img_102_wrong)
+    (patch_root / 'files' / '5432.png').write_bytes(img_sup)
+
+    (patch_root / 'manifest.json').write_text(
+        json.dumps(
+            {
+                'schema': ASSET_PATCH_SCHEMA,
+                'patches': [
+                    {
+                        'op': 'swap',
+                        'paths': ['pet/101/head.png', 'pet/102/head.png'],
+                        'expect': {
+                            'pet/101/head.png': compute_visual_fingerprint(
+                                img_101_wrong
+                            ).to_dict(),
+                            'pet/102/head.png': compute_visual_fingerprint(
+                                img_102_wrong
+                            ).to_dict(),
+                        },
+                    },
+                    {
+                        'op': 'add_missing',
+                        'path': 'pet/5432/head.png',
+                        'file': 'files/5432.png',
+                    },
+                ],
+            }
+        ),
+        encoding='utf-8',
+    )
+
+    r1 = materialize_release(
+        upstream, served, release_id='rev1', patch_root=patch_root, keep_releases=1
+    )
+    with TestClient(create_app(served / 'current')) as client:
+        resp_101 = client.get('/pet/101/head.png')
+        assert resp_101.status_code == 200
+        assert resp_101.content == img_102_wrong
+        etag_101_v1 = resp_101.headers['etag']
+
+        assert client.get('/pet/102/head.png').content == img_101_wrong
+        resp_sup_v1 = client.get('/pet/5432/head.png')
+        assert resp_sup_v1.content == img_sup
+        etag_sup_v1 = resp_sup_v1.headers['etag']
+
+        # 模拟上游官方修复互换并补齐 5432，切换至 rev2 并立即清理 rev1。
+        src_101.write_bytes(img_102_wrong)
+        src_102.write_bytes(img_101_wrong)
+        src_sup.write_bytes(img_official_sup)
+
+        r2 = materialize_release(
+            upstream, served, release_id='rev2', patch_root=patch_root, keep_releases=1
+        )
+        assert not r1.release_dir.exists()
+        assert r2.report.applied_count == 0
+        assert r2.report.skipped_count == 2
+
+        # 无需重启应用即可读到 rev2 内容，且 5432 自动切换为官方资源而不误命中旧 ETag。
+        resp_101_v2 = client.get('/pet/101/head.png')
+        assert resp_101_v2.status_code == 200
+        assert resp_101_v2.content == img_102_wrong
+        assert client.get('/pet/102/head.png').content == img_101_wrong
+        resp_sup_v2 = client.get(
+            '/pet/5432/head.png', headers={'If-None-Match': etag_sup_v1}
+        )
+        assert resp_sup_v2.status_code == 200
+        assert resp_sup_v2.content == img_official_sup
+        assert resp_sup_v2.headers['etag'] != etag_sup_v1
+        assert etag_101_v1 != etag_sup_v1

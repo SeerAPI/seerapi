@@ -82,7 +82,12 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --all-packages --no-default-groups --group tests
+        run: |
+          if [[ "${{ matrix.python-version }}" == 3.15* ]]; then
+            uv sync --all-packages --no-default-groups --group tests
+          else
+            uv sync --all-packages --extra patch --no-default-groups --group tests
+          fi
 
       - name: Generate Python SDK
         run: uv run --no-sync --with ruff python sdks/python/scripts/generate_sdk.py
@@ -94,6 +99,7 @@ jobs:
       - name: Run pytest
         run: >-
           uv run --no-sync --with ruff pytest --import-mode=importlib
+          packages/seerapi-assets/tests
           packages/seer-config-parser/tests
           packages/seerapi-models/tests
           packages/solaris/tests
@@ -194,6 +200,10 @@ jobs:
             dockerfile: services/assets-backend/dockerfile
             target: runner
             smoke_cmd: python -c "import seerapi_assets_backend.app"
+          - image: seerapi-assets-updater
+            dockerfile: services/assets-backend/dockerfile
+            target: updater
+            smoke_cmd: sh -c "git --version >/dev/null && seerapi-assets --help >/dev/null && python -c 'import PIL'"
     steps:
       - uses: actions/checkout@v4
 

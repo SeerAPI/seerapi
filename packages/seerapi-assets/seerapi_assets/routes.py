@@ -1,6 +1,13 @@
 """资源根目录是 seer-unity-assets 仓库根目录，公开路径不含部署前缀。"""
 
-from .declarations import AssetParameter, AssetRoute
+from collections.abc import Sequence
+
+from .declarations import (
+    AssetParameter,
+    AssetRoute,
+    ResolvedAssetRoute,
+    match_asset_routes,
+)
 
 UI = 'newseer/assets/art/ui'
 ART = 'newseer/assets/art'
@@ -325,3 +332,12 @@ ASSET_ROUTES = (
     SOMUA_STATUS_EFFECT_ICON,
     SOMUA_ICON,
 )
+
+
+def resolve_public_path(
+    public_path: str,
+    *,
+    asset_routes: Sequence[AssetRoute] = ASSET_ROUTES,
+) -> ResolvedAssetRoute:
+    """将公开相对路径按注册优先级解析为对应路由与底层源文件路径。"""
+    return match_asset_routes(public_path, asset_routes)
