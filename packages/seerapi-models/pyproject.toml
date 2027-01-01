@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "seerapi-models"
-version = "200.0.0b3"
+version = "200.0.0"
 description = "SeerAPI 数据模型/ORM 定义"
 authors = [{ name = "Nattsu39", email = "Nattsu39@outlook.com" }]
 license = "LicenseRef-MITNC-1.0"
@@ -24,7 +24,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "pydantic>=2.12.5",
-  "seerapi-assets>=200.0.0b3,<201.0.0",
+  "seerapi-assets>=200.0.0,<201.0.0",
   "sqlalchemy[asyncio]>=2.0.49",
   "sqlmodel>=0.0.45",
 ]
