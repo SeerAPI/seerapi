@@ -85,6 +85,8 @@ def _pet_payload(
         'pet_advance': None,
         'factors': [],
         'skins': [],
+        'main_form': None,
+        'forms': [],
     }
 
 
