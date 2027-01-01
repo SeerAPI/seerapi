@@ -83,6 +83,8 @@ def seed_pets_and_skills(session):
             base_stats=M.BaseStatORM(id=identity, **stats),
             yielding_ev=M.YieldingEvORM(id=identity, **stats),
             peak_pool_id=1 if identity < 3 else 2,
+            main_form_id=1 if identity < 3 else None,
+            form_index=identity - 1 if identity < 3 else None,
         )
         session.add(pet)
         pets.append(pet)
@@ -455,6 +457,10 @@ def client(database, builtin_queries):
         ('achievement_branch', {'offset': 1, 'limit': 1}, [1]),
         ('pet_archive_story_book', {'name': '%'}, [0]),
         ('pet_archive_story_book', {'name': '故事', 'offset': 1, 'limit': 1}, [1]),
+        ('pet', {'main_form_id': 1}, [1, 2]),
+        ('pet', {'main_form_id': 3}, []),
+        ('pet', {'has_multi_form': True}, [1, 2]),
+        ('pet', {'has_multi_form': False}, [3]),
         ('achievement', {'min_point': 10}, [2, 3]),
         ('achievement', {'max_point': 10}, [1, 2]),
         ('achievement', {'min_point': 0, 'max_point': 0}, [1]),
