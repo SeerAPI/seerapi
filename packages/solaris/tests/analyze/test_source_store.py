@@ -418,6 +418,7 @@ class TestBuiltinClosedEnums:
                 'pvp_ban_expert.json': {'data': []},
                 'pvp_vote.json': {'data': []},
                 'pvpCostMode_cost.json': {'item': []},
+                'petCompositio.json': {'data': []},
                 # Skill
                 'effectInfo.json': {'root': {'param_type': [], 'effect': []}},
                 'skill_effect.json': {'data': []},

@@ -23,6 +23,7 @@ from solaris.utils import get_nested_value, split_string_arg
 from ._general import BasePetAnalyzer
 
 if TYPE_CHECKING:
+    from seer_config_parser.parsers.pet_compositio import PetCompositioConfig
     from seer_config_parser.parsers.pvp_ban import PvpBanConfig
     from seer_config_parser.parsers.pvp_ban_expert import PvpBanExpertConfig
     from seer_config_parser.parsers.pvp_cost_mode_cost import PvpCostModeCostConfig
@@ -102,7 +103,11 @@ class PetAnalyzer(BasePetAnalyzer):
     @classmethod
     def get_data_import_config(cls) -> DataImportConfig:
         return super().get_data_import_config() + DataImportConfig(
-            unity_paths=('pvpCostMode_cost.json', 'pvp_vote.json'),
+            unity_paths=(
+                'pvpCostMode_cost.json',
+                'pvp_vote.json',
+                'petCompositio.json',
+            ),
         )
 
     def analyze(self, session: Session) -> None:
@@ -110,8 +115,15 @@ class PetAnalyzer(BasePetAnalyzer):
         classes: dict[int, PetClassORM] = {}
         class_counts: dict[int, int] = defaultdict(int)
         memberships = self._collect_peak_memberships()
+        forms = self._collect_pet_forms()
         for pet_id, item in self.pet_origin_data.items():
-            pet = self._create_pet(session, pet_id, item, memberships.get(pet_id, {}))
+            pet = self._create_pet(
+                session,
+                pet_id,
+                item,
+                memberships.get(pet_id, {}),
+                forms.get(pet_id),
+            )
             if pet.pet_class_id is not None:
                 if pet.pet_class_id not in classes:
                     classes[pet.pet_class_id] = self._create_pet_class(
@@ -255,6 +267,28 @@ class PetAnalyzer(BasePetAnalyzer):
                 memberships[int(pet_id)]['peak_cost_pool_id'] = pool['cost']
         return memberships
 
+    def _collect_pet_forms(self) -> dict[int, tuple[int, int]]:
+        """解析多形态归属表（Unity petCompositio.json），返回 {pet_id: (main_form_id, form_index)}。"""
+        config: 'PetCompositioConfig' = self._get_data('unity', 'petCompositio.json')
+        forms: dict[int, tuple[int, int]] = {}
+        for item in sorted(config['data'], key=lambda entry: entry['id']):
+            main_form_id = item['id']
+            pet_ids = list(dict.fromkeys(item['allpet']))
+            if not pet_ids:
+                raise ValueError(f'多形态组 {main_form_id} 的 allpet 为空')
+            if main_form_id not in pet_ids:
+                raise ValueError(
+                    f'多形态组 {main_form_id} 的 allpet={pet_ids} 不包含主形态自身'
+                )
+            for index, pet_id in enumerate(pet_ids):
+                if pet_id in forms:
+                    raise ValueError(
+                        f'精灵 {pet_id} 同时出现在多个多形态组中：'
+                        f'{forms[pet_id][0]} 与 {main_form_id}'
+                    )
+                forms[pet_id] = (main_form_id, index)
+        return forms
+
     def _add_dictionaries(self, session: Session) -> None:
         for gender_id, name, description in PET_GENDERS:
             session.add(
@@ -277,6 +311,7 @@ class PetAnalyzer(BasePetAnalyzer):
         pet_id: int,
         item: dict[str, Any],
         membership: dict[str, int],
+        form_info: tuple[int, int] | None,
     ) -> PetORM:
         atk, def_, sp_atk, sp_def, spd, hp = _parse_hp_first_six_attrs(
             item['YieldingEV']
@@ -322,6 +357,8 @@ class PetAnalyzer(BasePetAnalyzer):
             peak_expert_pool_id=membership.get('peak_expert_pool_id'),
             peak_pool_vote_id=membership.get('peak_pool_vote_id'),
             peak_cost_pool_id=membership.get('peak_cost_pool_id'),
+            main_form_id=form_info[0] if form_info is not None else None,
+            form_index=form_info[1] if form_info is not None else None,
         )
 
     @staticmethod

@@ -273,7 +273,7 @@ class Pet(
     summary='精灵',
     group=ResourceGroup.PET,
 ):
-    """精灵基础数据资源，包含种族值、属性、学习力、技能表、魂印、觉醒、巅峰池及立绘/头像相对路径。
+    """精灵基础数据资源，包含种族值、属性、学习力、技能表、魂印、觉醒、巅峰池、多形态关联及立绘/头像相对路径。
 
     如需按资源编号自行拼接图像或 SWF 素材路径，请使用 `resource_id`（而非 `id`）。
     """
@@ -331,6 +331,13 @@ class Pet(
     partner: ResourceRef['PetPartner'] | None = Field(
         default=None,
         description='精灵所属契约/王联伙伴组合，未加入伙伴系统时为 null',
+    )
+    main_form: ResourceRef['Pet'] | None = Field(
+        default=None,
+        description='所属多形态组的主形态精灵，多形态精灵的主形态自身也指向自己；单形态精灵为 null',
+    )
+    forms: list[ResourceRef['Pet']] = Field(
+        description='所属多形态组内的全部精灵列表；单形态精灵为空列表',
     )
 
 
@@ -469,6 +476,32 @@ class PetORM(PetBase, table=True):
         back_populates='pets',
         sa_relationship_kwargs={
             'secondary': 'petglossaryentrylink',
+        },
+    )
+    main_form_id: int | None = Field(
+        default=None,
+        foreign_key='pet.id',
+        index=True,
+        description='多形态组主形态精灵ID，仅多形态精灵有效',
+    )
+    form_index: int | None = Field(
+        default=None,
+        description='在多形态组内的顺序索引（从 0 开始），仅多形态精灵有效',
+    )
+    main_form: Optional['PetORM'] = Relationship(
+        back_populates='form_members',
+        sa_relationship_kwargs={
+            'foreign_keys': '[PetORM.main_form_id]',
+            'primaryjoin': 'PetORM.main_form_id == PetORM.id',
+            'remote_side': 'PetORM.id',
+            'uselist': False,
+        },
+    )
+    form_members: list['PetORM'] = Relationship(
+        back_populates='main_form',
+        sa_relationship_kwargs={
+            'foreign_keys': '[PetORM.main_form_id]',
+            'order_by': '[PetORM.form_index, PetORM.id]',
         },
     )
 

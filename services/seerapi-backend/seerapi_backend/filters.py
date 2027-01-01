@@ -1225,6 +1225,14 @@ class PetQuery(NamedQuery):
     releaseable: bool | None = Field(default=None, description='是否可放生')
     skill_id: int | None = Field(default=None, description='可学习的技能 ID')
     soulmark_id: int | None = Field(default=None, description='关联的魂印 ID')
+    main_form_id: int | None = Field(
+        default=None,
+        description='多形态组主形态精灵 ID，匹配该组下的全部精灵（含主形态自身与 SP 等子形态）',
+    )
+    has_multi_form: bool | None = Field(
+        default=None,
+        description='是否属于多形态组；true 仅返回存在多形态配置的精灵，false 仅返回单形态精灵',
+    )
 
 
 @resource_query(Pet)
@@ -1251,6 +1259,14 @@ def filter_pets(
         )
     if query.soulmark_id is not None:
         statement = statement.where(col(PetORM.soulmarks).any(id=query.soulmark_id))
+    if query.main_form_id is not None:
+        statement = statement.where(PetORM.main_form_id == query.main_form_id)
+    if query.has_multi_form is not None:
+        statement = statement.where(
+            col(PetORM.main_form_id).is_not(None)
+            if query.has_multi_form
+            else col(PetORM.main_form_id).is_(None)
+        )
     return statement
 
 
