@@ -69,6 +69,8 @@ def _pet_payload(pet_id: int, name: str = '布布种子') -> dict[str, Any]:
         'pet_advance': None,
         'factors': [],
         'skins': [],
+        'main_form': None,
+        'forms': [],
     }
 
 
