@@ -77,12 +77,14 @@ jobs:
             {"image": "seerapi-snapshot-updater", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "updater", "description": "SeerAPI V2 sidecar PostgreSQL snapshot updater"}
           ]'
           ASSETS_TARGETS='[
-            {"image": "seerapi-assets-backend", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "runner", "description": "SeerAPI standalone static asset service"}
+            {"image": "seerapi-assets-backend", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "runner", "description": "SeerAPI standalone static asset service"},
+            {"image": "seerapi-assets-updater", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "updater", "description": "SeerAPI asset sync and patch materialization updater"}
           ]'
           ALL_TARGETS='[
             {"image": "seerapi-backend", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "server", "description": "SeerAPI V2 read-only game data API service"},
             {"image": "seerapi-snapshot-updater", "service_path": "services/seerapi-backend", "dockerfile": "services/seerapi-backend/dockerfile", "target": "updater", "description": "SeerAPI V2 sidecar PostgreSQL snapshot updater"},
-            {"image": "seerapi-assets-backend", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "runner", "description": "SeerAPI standalone static asset service"}
+            {"image": "seerapi-assets-backend", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "runner", "description": "SeerAPI standalone static asset service"},
+            {"image": "seerapi-assets-updater", "service_path": "services/assets-backend", "dockerfile": "services/assets-backend/dockerfile", "target": "updater", "description": "SeerAPI asset sync and patch materialization updater"}
           ]'
 
           MODE=""
