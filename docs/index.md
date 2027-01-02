@@ -6,6 +6,10 @@ SeerAPI 是面向赛尔号游戏数据的开放 API 平台，将客户端数据�
 
 [GitHub 仓库](https://github.com/SeerAPI/seerapi) · [Scalar 交互式 API 参考](https://api.seerapi.com/docs/v2) · [零基础教程](tutorial/前言.md)
 
+/// warning | SeerAPI v1 将于 2027 年 3 月 1 日下线
+届时 `/v1/` 接口与 v1 API 参考、`seerapi` / `@seerapi/client` 等 `1xx` 旧包、`config-sources` 的 `main` 分支、`api-data` 的 JSON 数据与 Schema、`eo-seerapi` 仓库将停止服务或归档，CNB 上的 `seer-unity-assets` 仓库将转为私有（**GitHub 上的 `SeerAPI/seer-unity-assets` 不会下线**）。请尽快参考 [迁移指南](迁移指南.md#v1) 完成升级。
+///
+
 /// tip | 给 AI Agent 的快速入口 🤖
 想让你的 Coding Agent 直接用？我们提供了配套的离线自发现 CLI 与 Agent Skill：
 

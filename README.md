@@ -170,7 +170,7 @@ pnpm add @seerapi/client-v2
 ## 相关链接
 
 - [在线文档](https://docs.seerapi.com)
-- [API 参考](https://api.seerapi.com/docs/v1/api_reference.html)
+- [API 参考](https://api.seerapi.com/docs/v2)
 - [GitHub 仓库](https://github.com/SeerAPI/seerapi)
 
 ## 许可证
